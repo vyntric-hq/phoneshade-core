@@ -41,7 +41,14 @@ const SETUP_WINDOW_MS = 7 * 24 * 60 * 60_000;
 /** Downloads per link: enough for several security delays, few enough to bound identities minted. */
 const MAX_PROFILE_DOWNLOADS = 10;
 
-export type SetupLinkState = "ready" | "downloadAgain" | "done" | "expired";
+/** iPhone's Stolen Device Protection delay. Apple doesn't expose it; an hour is its documented length. */
+export const SECURITY_DELAY_MS = 60 * 60_000;
+
+export type SetupLinkState =
+  | { kind: "ready" }
+  | { kind: "downloadAgain"; waitEndsAt: Date | null }
+  | { kind: "done" }
+  | { kind: "expired" };
 const DRIFT_CHECK_EVERY_MS = 6 * 60 * 60_000;
 const BASIC_QUERIES = ["OSVersion", "ProductName", "IsSupervised", "IsActivationLockEnabled"].filter((q) => ALLOWED_DEVICE_QUERIES.has(q));
 
@@ -114,7 +121,14 @@ export class DeviceService {
       const e = await enrollments.findByEnrollSecret(tx, sha256(enrollSecret), this.d.clock.now());
       if (!e || !this.linkCanDownload(e)) return null;
       const identity = await issueIdentity(this.d.deviceCa, e.id, this.d.clock.now());
-      await enrollments.updateEnrollment(tx, e.id, { profileDownloads: e.profileDownloads + 1 });
+      const now = this.d.clock.now();
+      // A download starts iPhone's security delay unless one is already running or still
+      // open (its hour plus the hour after). We can't see iOS's timer; this is the estimate.
+      const startsWait = !e.setupWaitStartedAt || now.getTime() - e.setupWaitStartedAt.getTime() > 2 * SECURITY_DELAY_MS;
+      await enrollments.updateEnrollment(tx, e.id, {
+        profileDownloads: e.profileDownloads + 1,
+        ...(startsWait ? { setupWaitStartedAt: now } : {}),
+      });
       await audit(tx, e.id, "you", "setup.profileDownloaded");
       return compileEnrollmentProfile({
         enrollmentId: e.id,
@@ -129,9 +143,9 @@ export class DeviceService {
   async setupLink(enrollSecret: string): Promise<SetupLinkState> {
     return inTx(this.d.sql, async (tx) => {
       const e = await enrollments.findBySetupLink(tx, sha256(enrollSecret));
-      if (e?.status === "active") return "done";
-      if (!e || !this.linkCanDownload(e)) return "expired";
-      return e.profileDownloads > 0 ? "downloadAgain" : "ready";
+      if (e?.status === "active") return { kind: "done" };
+      if (!e || !this.linkCanDownload(e)) return { kind: "expired" };
+      return e.profileDownloads > 0 ? { kind: "downloadAgain", waitEndsAt: this.waitEndsAt(e) } : { kind: "ready" };
     });
   }
 
@@ -541,7 +555,17 @@ export class DeviceService {
       enrollments.listChecklist(tx, e.id),
       recentAudit(tx, e.id, 30),
     ]);
-    return buildView({ enrollment: e, plan: desiredState(this.d.catalog, e).plan, profiles, checklist, activity, enrollUrl, setupLinkLive: this.linkCanDownload(e) });
+    return buildView({ enrollment: e, plan: desiredState(this.d.catalog, e).plan, profiles, checklist, activity, enrollUrl, setupLinkLive: this.linkCanDownload(e), setupWaitEndsAt: this.waitEndsAt(e) });
+  }
+
+  /**
+   * When iPhone's security delay should be over, while it's worth saying: from the download
+   * that started it until an hour after it ends (when iPhone would ask for a new one).
+   */
+  private waitEndsAt(e: Enrollment): Date | null {
+    if (e.status !== "waiting" || !e.setupWaitStartedAt) return null;
+    const ends = new Date(e.setupWaitStartedAt.getTime() + SECURITY_DELAY_MS);
+    return this.d.clock.now().getTime() < ends.getTime() + SECURITY_DELAY_MS ? ends : null;
   }
 
   /** Whether the setup's current link still downloads (the same rule enrollmentProfile applies). */

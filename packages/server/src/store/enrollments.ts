@@ -22,6 +22,8 @@ export interface Enrollment {
   linkIssuedAt: Date | null;
   /** How many times the current setup link has been downloaded. */
   profileDownloads: number;
+  /** The download that most likely started iPhone's security delay. */
+  setupWaitStartedAt: Date | null;
   createdAt: Date;
 }
 
@@ -40,7 +42,7 @@ export interface DeviceProfile {
 export type ChecklistState = "todo" | "done" | "skipped" | "later";
 
 const COLUMNS = `id, status, udid, preset, camera_off, bluetooth_off, paused_at, pause_until, supervised, os_version,
-  model, passcode_present, activation_lock, last_seen_at, enroll_secret_expires_at, link_issued_at, profile_downloads, created_at`;
+  model, passcode_present, activation_lock, last_seen_at, enroll_secret_expires_at, link_issued_at, profile_downloads, setup_wait_started_at, created_at`;
 
 export async function insertEnrollment(
   tx: Tx,
@@ -109,6 +111,7 @@ type Patch = Partial<{
   enrollSecretExpiresAt: Date | null;
   linkIssuedAt: Date | null;
   profileDownloads: number;
+  setupWaitStartedAt: Date | null;
 }>;
 
 const PATCH_COLUMNS: Record<keyof Patch, string> = {
@@ -129,6 +132,7 @@ const PATCH_COLUMNS: Record<keyof Patch, string> = {
   enrollSecretExpiresAt: "enroll_secret_expires_at",
   linkIssuedAt: "link_issued_at",
   profileDownloads: "profile_downloads",
+  setupWaitStartedAt: "setup_wait_started_at",
 };
 
 export async function updateEnrollment(tx: Tx, id: string, patch: Patch): Promise<void> {

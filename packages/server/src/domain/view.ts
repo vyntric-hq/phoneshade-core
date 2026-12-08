@@ -16,6 +16,8 @@ export interface DeviceState {
     setupStep: "download" | "approve" | null;
     /** While waiting: whether the last link issued still downloads. If not, the app asks for a new one. */
     setupLinkLive: boolean;
+    /** While waiting: when iPhone's security delay should be over (an estimate; null if none is likely running). */
+    setupWaitEndsAt: string | null;
     supervised: boolean | null;
     osVersion: string | null;
     model: string | null;
@@ -49,6 +51,7 @@ export function buildView(args: {
   activity: AuditEntry[];
   enrollUrl: string | null;
   setupLinkLive: boolean;
+  setupWaitEndsAt: Date | null;
 }): DeviceState {
   const { enrollment: e, plan, profiles } = args;
   const states = new Map(args.checklist.map((c) => [c.key, c.state]));
@@ -66,6 +69,7 @@ export function buildView(args: {
       enrollUrl: e.status === "waiting" ? args.enrollUrl : null,
       setupStep: e.status !== "waiting" ? null : e.profileDownloads > 0 ? "approve" : "download",
       setupLinkLive: args.setupLinkLive,
+      setupWaitEndsAt: args.setupWaitEndsAt?.toISOString() ?? null,
       supervised: e.supervised,
       osVersion: e.osVersion,
       model: e.model,

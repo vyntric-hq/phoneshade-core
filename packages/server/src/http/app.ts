@@ -4,10 +4,10 @@ import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { parsePlistXml } from "@phoneshade/profile-engine";
 import { z } from "zod";
-import { ConflictError, type DeviceService, type MdmEvent } from "../app/device-service.js";
+import { ConflictError, type DeviceService, type MdmEvent, type SetupLinkState } from "../app/device-service.js";
 import type { Sql } from "../db.js";
 import { enrollmentIdFromSignature } from "../mdm/signature.js";
-import { setupPage, setupPageExpired, setupPageDone } from "./setup-page.js";
+import { SETUP_SCRIPT_CSP, setupPage, setupPageExpired, setupPageDone } from "./setup-page.js";
 import { hit } from "../store/rate-limits.js";
 
 export interface HttpDeps {
@@ -126,14 +126,18 @@ export function createApp(d: HttpDeps): Hono {
     const tooMany = await limited(c, "enroll", 3600, 30);
     if (tooMany) return tooMany;
     const secret = c.req.param("secret");
-    const state = SETUP_SECRET.test(secret) ? await d.service.setupLink(secret) : "expired";
-    c.header("content-security-policy", "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+    const state: SetupLinkState = SETUP_SECRET.test(secret) ? await d.service.setupLink(secret) : { kind: "expired" };
+    c.header(
+      "content-security-policy",
+      `default-src 'none'; style-src 'unsafe-inline'; script-src ${SETUP_SCRIPT_CSP}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+    );
     c.header("referrer-policy", "no-referrer");
     c.header("cache-control", "no-store");
-    switch (state) {
+    switch (state.kind) {
       case "ready":
+        return c.html(setupPage(secret, { downloadedBefore: false, waitEndsAt: null, now: d.now() }), 200);
       case "downloadAgain":
-        return c.html(setupPage(secret, state === "downloadAgain"), 200);
+        return c.html(setupPage(secret, { downloadedBefore: true, waitEndsAt: state.waitEndsAt, now: d.now() }), 200);
       case "done":
         return c.html(setupPageDone(), 200);
       case "expired":

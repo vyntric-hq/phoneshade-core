@@ -2,6 +2,7 @@ import forge from "node-forge";
 import { assertEnrollmentProfileSafe, isDict, parsePlistXml, type PlistData, type SafeCommand } from "@phoneshade/profile-engine";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import type { Sql } from "../src/db.js";
+import { SETUP_SCRIPT_CSP } from "../src/http/setup-page.js";
 import { startWorker } from "../src/worker.js";
 // Test assertions walk loosely typed JSON replies.
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -300,7 +301,9 @@ describe.skipIf(!TEST_DB)("a phone's life with Phone Shade, through the HTTP API
       expect(page.headers.get("content-security-policy")).toContain("default-src 'none'");
       const html = await page.text();
       expect(html).toContain(`href="${downloadPath(url)}"`);
-      expect(html).not.toMatch(/<script/i);
+      // One script, allowed by its hash and nothing else.
+      expect(html.match(/<script/gi)?.length).toBe(1);
+      expect(page.headers.get("content-security-policy")).toContain(`script-src ${SETUP_SCRIPT_CSP};`);
       // "MDM" appears only inside the closed explainer that defines it.
       expect(html.match(/\bMDM\b/g)?.length).toBe(2);
       expect(html).toContain("<summary>What is device management?</summary>");
@@ -338,6 +341,32 @@ describe.skipIf(!TEST_DB)("a phone's life with Phone Shade, through the HTTP API
     const done = await h.app.request(after.headers.get("location")!);
     expect(done.status).toBe(200);
     expect(await done.text()).toContain("You're all set.");
+  });
+
+  it("estimates when iPhone's security delay ends, from the download that started it", async () => {
+    const created = await call("POST", "/v1/devices", undefined, { preset: "basic" });
+    const token = created.json["deviceToken"];
+    const url = created.json["state"].enrollment.enrollUrl as string;
+    expect(created.json["state"].enrollment.setupWaitEndsAt).toBeNull();
+    const started = h.clock.now();
+    await h.app.request(downloadPath(url));
+    const ends = new Date(started.getTime() + 60 * 60_000).toISOString();
+    expect((await call("GET", "/v1/device", token)).json["enrollment"].setupWaitEndsAt).toBe(ends);
+
+    // A download during the wait (iPhone says it's still running) doesn't move it.
+    h.clock.advance(20 * 60_000);
+    await h.app.request(downloadPath(url));
+    expect((await call("GET", "/v1/device", token)).json["enrollment"].setupWaitEndsAt).toBe(ends);
+    const page = await (await h.app.request(new URL(url).pathname)).text();
+    expect(page).toContain(`<time datetime="${ends}">40 minutes from now</time>`);
+
+    // Past the wait and the hour after it, there's nothing to estimate until a new download.
+    h.clock.advance(101 * 60_000);
+    expect((await call("GET", "/v1/device", token)).json["enrollment"].setupWaitEndsAt).toBeNull();
+    await h.app.request(downloadPath(url));
+    expect((await call("GET", "/v1/device", token)).json["enrollment"].setupWaitEndsAt).toBe(
+      new Date(h.clock.now().getTime() + 60 * 60_000).toISOString(),
+    );
   });
 
   it("a setup link stops after too many downloads or a day, and the app's new link works", async () => {

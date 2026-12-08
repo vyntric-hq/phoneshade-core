@@ -1,9 +1,14 @@
+import { createHash } from "node:crypto";
+
 /**
  * The page the app opens in Safari to turn on protection. It guides the person through
  * iOS's own screens (download, Apple's safety wait, approving in Settings) so none of them
  * arrives as a surprise. It holds no script and nothing personal. It knows where the setup
  * stands (SetupLinkState): ready, waiting to download again after iPhone's security delay,
  * done, or expired, and every state ends with a way back to the app.
+ *
+ * Its one script (allowed by hash in the CSP, see SETUP_SCRIPT_CSP) only formats times in the
+ * phone's own clock and reveals the note under Download. Without it the page still reads.
  *
  * Wording follows brand/brief.md: no "profile" or "MDM" in our own words, with one
  * exception: the "What is device management?" explainer names MDM, because iOS's own
@@ -29,18 +34,23 @@ p{margin:0}
 .lead{margin-bottom:26px}
 ol{list-style:none;margin:0;padding:0;display:grid;gap:14px}
 li{background:#F6F1E7;border:1px solid #E9E4D8;border-radius:18px;padding:18px;display:grid;grid-template-columns:32px 1fr;gap:4px 14px}
-.n{grid-row:span 3;width:32px;height:32px;border-radius:50%;background:#5B5794;color:#F6F1E7;display:grid;place-items:center;font-weight:600;font-size:15px}
+li>*:not(.n){grid-column:2}
+li p+p{margin-top:8px}
+.n{grid-row:1 / span 2;width:32px;height:32px;border-radius:50%;background:#5B5794;color:#F6F1E7;display:grid;place-items:center;font-weight:600;font-size:15px}
 h2{font-size:17px;font-weight:600;margin:3px 0 2px}
 .btn{display:block;margin-top:12px;text-align:center;background:#5B5794;color:#F6F1E7;text-decoration:none;font-weight:500;padding:15px;border-radius:14px}
 .btn.quiet{background:transparent;color:inherit;border:1px solid currentColor}
 .note{margin-top:24px;font-size:15px;opacity:.8}
 .welcome{background:#F5D98B;color:#363366;border-radius:18px;padding:16px 18px;margin-bottom:22px}
 .welcome h2{margin-top:0}
+.welcome p+p{margin-top:8px}
+.after{margin:14px 0 0}
 details{margin-top:10px;font-size:15px}
 summary{cursor:pointer;font-weight:500;padding:4px 0}
-details p{margin-top:6px}
+details p{margin-top:10px}
 .more{margin-top:26px;display:grid;gap:4px;border-top:1px solid #E9E4D8;padding-top:14px}
 .more details{margin-top:0;padding:6px 0;border-bottom:1px solid #E9E4D8}
+.more details[open]{padding-bottom:14px}
 @media (prefers-color-scheme:dark){.mark .frame{fill:#F6F1E7}body{background:#363366;color:#F6F1E7}li{background:#363366;border-color:#5B5794}.n,.btn{background:#F5D98B;color:#363366}}
 `;
 
@@ -57,12 +67,17 @@ const steps = (downloadHref: string) => `
 <ol>
   <li><span class="n">1</span><h2>Download Phone Shade's settings.</h2>
     <p>Tap Download, then tap Allow.</p>
-    <a class="btn" href="${downloadHref}">Download</a>
+    <a class="btn" id="download" href="${downloadHref}">Download</a>
+    <div class="welcome after" id="after" hidden>
+      <h2>Did iPhone ask you to wait?</h2>
+      <p>If Safari says it couldn't install, tap OK. That's expected while iPhone's wait runs. It should be over around <time data-in-hour>an hour from now</time>. Come back here then and tap Download again. Phone Shade can remind you too.</p>
+      <p>No wait? Open Settings to finish (step 3).</p>
+    </div>
   </li>
   <li><span class="n">2</span><h2>If iPhone asks you to wait</h2>
     <p>iPhone may ask you to start a security delay of about an hour. Start it. This is Apple's Stolen Device Protection, and nothing is wrong. If Safari then says it couldn't install, that's expected too.</p>
     <p>When iPhone tells you the wait is over, come back here and tap Download again. Do it soon: after about an hour, iPhone asks you to wait again.</p>
-    <details><summary>Why does iPhone make me wait?</summary>
+    <details><summary>Why does my iPhone make me wait?</summary>
       <p>Stolen Device Protection holds back big changes for an hour when you're away from places iPhone knows, like home, so someone who learns your passcode can't make them on the spot. It's a good sign: your iPhone is looking after you. At home, you usually won't see a wait at all.</p>
     </details>
   </li>
@@ -94,16 +109,33 @@ const MORE = `
 const TITLE = "Turn on Phone Shade";
 
 /** A link that can be downloaded. After a first download, it opens with what to do next. */
-export function setupPage(secret: string, downloadedBefore: boolean): string {
-  const intro = downloadedBefore
-    ? `<div class="welcome"><h2>Welcome back.</h2><p>If iPhone's wait is over, tap Download again, then finish in Settings.</p></div>`
-    : "";
+/**
+ * Formats times in the phone's clock and shows the note under Download a moment after it's
+ * tapped, once iOS's own sheets have had their turn. Nothing is sent anywhere.
+ */
+const SCRIPT = `(function(){var f=function(d){return d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})};document.querySelectorAll("time[datetime]").forEach(function(t){t.textContent=f(new Date(t.getAttribute("datetime")))});var b=document.getElementById("download"),n=document.getElementById("after");if(b&&n)b.addEventListener("click",function(){n.querySelectorAll("time[data-in-hour]").forEach(function(t){t.textContent=f(new Date(Date.now()+36e5))});setTimeout(function(){n.hidden=false},1500)})})();`;
+
+/** The CSP source that allows exactly SCRIPT. */
+export const SETUP_SCRIPT_CSP = `'sha256-${createHash("sha256").update(SCRIPT).digest("base64")}'`;
+
+/** After a download: when iPhone's wait should be over, if one is likely running. */
+function welcomeBack(waitEndsAt: Date | null, now: Date): string {
+  const when =
+    waitEndsAt && waitEndsAt > now
+      ? `<p>If iPhone asked you to wait, it should be over around <time datetime="${waitEndsAt.toISOString()}">${Math.ceil((waitEndsAt.getTime() - now.getTime()) / 60_000)} minutes from now</time>. Come back then and tap Download again.</p>`
+      : `<p>If iPhone asked you to wait, it should be over now. Tap Download again soon, then finish in Settings.</p>`;
+  return `<div class="welcome"><h2>Welcome back.</h2>${when}</div>`;
+}
+
+/** A link that can be downloaded. After a first download, it opens with what to do next. */
+export function setupPage(secret: string, after: { downloadedBefore: boolean; waitEndsAt: Date | null; now: Date }): string {
   return page(
     TITLE,
-    `${intro}<h1>Turn on protection.</h1>
+    `${after.downloadedBefore ? welcomeBack(after.waitEndsAt, after.now) : ""}<h1>Turn on protection.</h1>
 <p class="lead">You've installed the app. Now iPhone needs your OK to let Phone Shade manage its privacy settings. It's Apple's built-in way to do this, and you can remove it anytime.</p>
 ${steps(`/enroll/${secret}`)}
-${MORE}`,
+${MORE}
+<script>${SCRIPT}</script>`,
   );
 }
 
