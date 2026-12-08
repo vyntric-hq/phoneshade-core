@@ -9,13 +9,13 @@ public struct QueryResolver: Sendable {
     private let rules: FilterRules
     private let forwarder: any DNSForwarder
     private let isFilteringSuspended: @Sendable () -> Bool
-    private let onBlocked: @Sendable () -> Void
+    private let onBlocked: @Sendable (BlockCategory) -> Void
 
     public init(
         rules: FilterRules,
         forwarder: any DNSForwarder,
         isFilteringSuspended: @escaping @Sendable () -> Bool,
-        onBlocked: @escaping @Sendable () -> Void
+        onBlocked: @escaping @Sendable (BlockCategory) -> Void
     ) {
         self.rules = rules
         self.forwarder = forwarder
@@ -37,8 +37,8 @@ public struct QueryResolver: Sendable {
             return DNSResponse.formatError(forUnparsable: message)
         }
 
-        if rules.verdict(for: query.normalizedName, filteringSuspended: isFilteringSuspended()) == .block {
-            onBlocked()
+        if case .block(let category) = rules.verdict(for: query.normalizedName, filteringSuspended: isFilteringSuspended()) {
+            onBlocked(category)
             return DNSResponse.blocked(for: query)
         }
 

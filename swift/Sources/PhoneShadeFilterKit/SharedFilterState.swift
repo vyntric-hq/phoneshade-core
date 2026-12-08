@@ -30,8 +30,8 @@ public final class SharedFilterState: Sendable {
     public enum Key {
         public static let filterOffUntil = "filterOffUntil"
         public static let filterOffLocally = "filterOffLocally"
-        public static let blockedCount = "blockedCount"
-        public static let blockedCountDay = "blockedCountDay"
+        /// `{"2026-12-08": {"ads": 812, …}, …}`: the last eight days, counts only.
+        public static let blockedDays = "blockedDays"
         public static let confirmedFeatures = "confirmedFeatures"
     }
 
@@ -83,23 +83,44 @@ public final class SharedFilterState: Sendable {
         }
     }
 
-    /// Counts one blocked lookup against today, starting over on a new day.
-    public func recordBlocked(now: Date, calendar: Calendar) {
+    /// How many days of counts are kept: a week back, plus today.
+    static let keptDays = 8
+
+    /// Counts one blocked lookup of this kind against today. Days older than a week are dropped.
+    public func recordBlocked(_ category: BlockCategory, now: Date, calendar: Calendar) {
         let today = Self.dayStamp(for: now, calendar: calendar)
+        let oldest = Self.dayStamp(for: calendar.date(byAdding: .day, value: -(Self.keptDays - 1), to: now) ?? now, calendar: calendar)
         counterLock.withLock { _ in
-            let storedDay = defaults.string(forKey: Key.blockedCountDay)
-            let current = storedDay == today ? defaults.integer(forKey: Key.blockedCount) : 0
-            defaults.set(current + 1, forKey: Key.blockedCount)
-            if storedDay != today { defaults.set(today, forKey: Key.blockedCountDay) }
+            var days = readDays()
+            days[today, default: [:]][category.rawValue, default: 0] += 1
+            days = days.filter { $0.key >= oldest }
+            if let data = try? JSONEncoder().encode(days) {
+                defaults.set(data, forKey: Key.blockedDays)
+            }
         }
     }
 
-    /// Lookups blocked today; zero when the stored count is from an earlier day.
-    public func blockedToday(now: Date, calendar: Calendar) -> Int {
-        guard defaults.string(forKey: Key.blockedCountDay) == Self.dayStamp(for: now, calendar: calendar) else {
-            return 0
+    /// Lookups blocked today, by kind. Kinds with none are left out.
+    public func blockedToday(now: Date, calendar: Calendar) -> [BlockCategory: Int] {
+        let counts = readDays()[Self.dayStamp(for: now, calendar: calendar)] ?? [:]
+        return Dictionary(uniqueKeysWithValues: counts.compactMap { key, value in
+            BlockCategory(rawValue: key).map { ($0, value) }
+        })
+    }
+
+    /// Lookups blocked over the last seven days, today included.
+    public func blockedThisWeek(now: Date, calendar: Calendar) -> Int {
+        let days = readDays()
+        return (0..<7).reduce(0) { total, back in
+            guard let date = calendar.date(byAdding: .day, value: -back, to: now) else { return total }
+            return total + (days[Self.dayStamp(for: date, calendar: calendar)]?.values.reduce(0, +) ?? 0)
         }
-        return defaults.integer(forKey: Key.blockedCount)
+    }
+
+    /// A damaged store reads as empty: counts are a nicety and never worth failing over.
+    private func readDays() -> [String: [String: Int]] {
+        guard let data = defaults.data(forKey: Key.blockedDays) else { return [:] }
+        return (try? JSONDecoder().decode([String: [String: Int]].self, from: data)) ?? [:]
     }
 
     /// "2026-12-07" in the given calendar's time zone.

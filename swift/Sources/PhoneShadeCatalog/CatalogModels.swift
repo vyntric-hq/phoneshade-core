@@ -109,6 +109,9 @@ public struct ManualStep: Codable, Sendable, Equatable {
     public let set: String
     public let verify: Verification
     public let readsFrom: String?
+    /// Set on the few steps the app puts in front of the person as finishing touches; the
+    /// rank orders them (1 first). Nil for everything in the optional "go further" list.
+    public let touch: Int?
 
     /// "Settings › Privacy & Security › Analytics & Improvements".
     public var settingsPathText: String {

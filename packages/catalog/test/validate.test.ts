@@ -172,6 +172,18 @@ describe("validateCatalog", () => {
     ).toContainEqual(expect.stringContaining("must say what it reads"));
   });
 
+  it("keeps finishing touches few, ranked once each, and inside a preset", () => {
+    const touch = (key: string, rank: number, presets: EntrySource["presets"] = ["maximum"]) =>
+      entry({ key, presets, manual: { path: ["Wi-Fi"], set: "Off", undo: "On", verify: "self", touch: rank } });
+    expect(problems([touch("manual.t.one", 1), touch("manual.t.two", 2)])).toEqual([]);
+    expect(problems([touch("manual.t.one", 1), touch("manual.t.two", 1)])).toContainEqual(
+      expect.stringContaining("rank 1 is used twice"),
+    );
+    expect(problems([touch("manual.t.none", 3, [])])).toContainEqual(expect.stringContaining("must be in a preset"));
+    const many = Array.from({ length: 9 }, (_, i) => touch(`manual.t.n${i}`, i + 1));
+    expect(problems(many)).toContainEqual(expect.stringContaining("maximum has 9 finishing touches"));
+  });
+
   it("rejects duplicate keys and duplicate Apple keys", () => {
     expect(problems([entry({ key: "manual.a.basic", presets: ["basic", "enhanced", "maximum"] })])).toContainEqual(
       expect.stringContaining("duplicate key"),

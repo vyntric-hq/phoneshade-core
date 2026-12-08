@@ -155,3 +155,11 @@ Development builds reference this repo as a local Swift package (`../../phonesha
 ## 29. Checks the server can confirm
 
 Passcode set (SecurityInfo) and Find My (Activation Lock) are confirmed from the phone. "Latest iOS" needs Apple's release feed, which is served under Apple's own root certificate. It moves to confirmed in Phase 4 with that root pinned; until then it is self-reported.
+
+## 30. Finishing touches, not a checklist
+
+Device testing showed the full manual list (77 items at Enhanced, 114 at Maximum) reads as a chore and hides what Phone Shade does by itself. No management profile can change those settings, supervised or not, so the app stops presenting them as work. Manual entries carry an optional `touch` rank; each preset holds at most 8 (the build fails otherwise). The app shows those one at a time as finishing touches, lists what the server confirms as "already right", and keeps the rest in an optional "Go further" list with no progress count.
+
+## 31. What was stopped, by kind
+
+The filter counts blocked lookups by kind (ads, trackers, reports to app makers, scam sites) per day, for the last eight days, in the app group. Counts only: names are never stored, so Home can show "1,284 things stopped" and the week's total without keeping any browsing history. Per-app counts are possible on iOS but are not collected.

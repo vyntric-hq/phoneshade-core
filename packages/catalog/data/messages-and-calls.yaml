@@ -23,6 +23,7 @@ entries:
       set: "On"
       undo: "Off"
       verify: self
+      touch: 6
 
   - key: manual.messages.shareNameAndPhoto
     name: Your name and photo go to contacts only

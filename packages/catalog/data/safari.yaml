@@ -91,6 +91,7 @@ entries:
       set: All Browsing
       undo: Private Browsing
       verify: self
+      touch: 5
 
   - key: manual.safari.lockPrivateTabs
     name: Private tabs stay locked
@@ -113,6 +114,7 @@ entries:
       set: DuckDuckGo
       undo: Your previous search engine
       verify: self
+      touch: 8
 
   - key: manual.safari.searchSuggestions
     name: Typing isn't sent before you search

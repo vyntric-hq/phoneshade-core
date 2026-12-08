@@ -67,6 +67,7 @@ entries:
       set: All switches on
       undo: Switches off
       verify: self
+      touch: 7
 
   - key: manual.protection.findMy
     name: Find My iPhone
@@ -80,6 +81,7 @@ entries:
       undo: "Off"
       verify: server
       readsFrom: "DeviceInformation query: IsActivationLockEnabled"
+      touch: 2
 
   - key: manual.protection.findMyNetwork
     name: Findable even when off
@@ -114,6 +116,7 @@ entries:
       undo: Turn Passcode Off
       verify: server
       readsFrom: "SecurityInfo query: PasscodePresent"
+      touch: 1
 
   - key: manual.protection.latestIos
     name: The newest iOS
@@ -128,6 +131,7 @@ entries:
       undo: Nothing to undo
       verify: server
       readsFrom: "DeviceInformation query: OSVersion, compared with Apple's newest release for the model"
+      touch: 3
 
   - key: manual.protection.twoFactor
     name: Two-step sign-in for your Apple Account

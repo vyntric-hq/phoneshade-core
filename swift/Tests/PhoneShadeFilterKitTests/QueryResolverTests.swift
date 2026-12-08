@@ -44,7 +44,7 @@ struct QueryResolverTests {
     }
 
     private func resolver(_ forwarder: RecordingForwarder, suspended: Bool = false, blocked: Counter = Counter()) -> QueryResolver {
-        QueryResolver(rules: rules, forwarder: forwarder, isFilteringSuspended: { suspended }, onBlocked: { blocked.increment() })
+        QueryResolver(rules: rules, forwarder: forwarder, isFilteringSuspended: { suspended }, onBlocked: { _ in blocked.increment() })
     }
 
     @Test func blockedLookupsAreAnsweredLocallyAndCounted() async throws {

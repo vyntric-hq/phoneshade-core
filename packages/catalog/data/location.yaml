@@ -45,6 +45,7 @@ entries:
       set: "Off"
       undo: "On"
       verify: self
+      touch: 4
 
   - key: manual.location.appleAds
     name: Apple's ads don't use your location

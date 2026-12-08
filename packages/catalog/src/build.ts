@@ -45,6 +45,9 @@ export class CatalogError extends Error {
 }
 
 /** Reads and schema-checks every YAML file in a catalog data directory. */
+/** The most finishing touches any one preset may ask of the person. */
+export const MAX_TOUCHES = 8;
+
 export function readCatalogSources(dataDir: string): CatalogSources {
   const problems: string[] = [];
   const areas: AreaFileSource[] = [];
@@ -128,6 +131,7 @@ function toEntry(area: string, src: EntrySource, apple: Map<string, AppleKey>): 
       set: src.manual.set,
       verify: src.manual.verify,
       readsFrom: src.manual.readsFrom ?? null,
+      touch: src.manual.touch ?? null,
     },
     reversal: { kind: "manual", settingsPath: src.manual.path, set: src.manual.undo },
   };
@@ -228,6 +232,21 @@ export function validateCatalog(catalog: Catalog, apple: AppleSnapshot): string[
         problems.push(`${where}: ${e.enforcement.verify} verification must say what it reads`);
       }
     }
+  }
+
+  // Finishing touches stay few: the person should never face a long list of manual work.
+  const touches = catalog.entries.flatMap((e) =>
+    e.enforcement.kind === "manual" && e.enforcement.touch !== null ? [{ e, rank: e.enforcement.touch }] : [],
+  );
+  const ranks = new Set<number>();
+  for (const { e, rank } of touches) {
+    if (ranks.has(rank)) problems.push(`${e.key}: finishing-touch rank ${rank} is used twice`);
+    ranks.add(rank);
+    if (e.presets.length === 0) problems.push(`${e.key}: a finishing touch must be in a preset`);
+  }
+  for (const preset of ["basic", "enhanced", "maximum"] as const) {
+    const n = touches.filter(({ e }) => e.presets.includes(preset)).length;
+    if (n > MAX_TOUCHES) problems.push(`${preset} has ${n} finishing touches; at most ${MAX_TOUCHES}`);
   }
 
   // Every Apple key is either in the catalog or excluded on purpose, with a reason.

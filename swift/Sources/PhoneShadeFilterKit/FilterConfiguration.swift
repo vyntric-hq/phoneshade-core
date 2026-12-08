@@ -22,6 +22,29 @@ public enum FilterFeature: String, CaseIterable, Sendable {
     }
 }
 
+/// What a blocked lookup counts as on Home: one of four kinds a person understands.
+/// Counts only; which names were blocked is never kept.
+public enum BlockCategory: String, CaseIterable, Sendable, Codable {
+    case ads
+    case trackers
+    /// Usage reports apps send back to their makers.
+    case appReports
+    /// Scam, harmful and crypto-mining sites.
+    case scams
+}
+
+extension FilterFeature {
+    /// How a lookup this feature's list blocks is counted.
+    public var category: BlockCategory {
+        switch self {
+        case .ads: .ads
+        case .trackers, .socialTrackers, .resolverBypass, .encryptedResolver: .trackers
+        case .telemetry: .appReports
+        case .malicious, .scams, .cryptomining: .scams
+        }
+    }
+}
+
 /// What the managed DNS proxy payload's `ProviderConfiguration` asks for:
 /// `{ "Features": [String], "Resolver": "https://dns.quad9.net/dns-query" }`.
 ///
@@ -79,7 +102,14 @@ public struct FilterConfiguration: Sendable, Equatable {
     /// The list files to load for these features, in a stable order. The allow list is
     /// always included, separately, by `FilterRules`.
     public var blockListFileNames: [String] {
-        FilterFeature.allCases.filter(features.contains).compactMap(\.listFileName)
+        blockLists.map(\.fileName)
+    }
+
+    /// Each list file to load with what its blocks count as, in a stable order.
+    public var blockLists: [(fileName: String, category: BlockCategory)] {
+        FilterFeature.allCases.filter(features.contains).compactMap { feature in
+            feature.listFileName.map { ($0, feature.category) }
+        }
     }
 }
 

@@ -79,6 +79,11 @@ export const manualSource = z.object({
     verify: z.enum(VERIFICATIONS),
     /** For server or app verification: what is read, for maintainers. */
     readsFrom: z.string().optional(),
+    /**
+     * A finishing touch: one of the few manual steps the app puts in front of the person,
+     * ranked (1 first). Everything else stays in the optional "go further" list.
+     */
+    touch: z.number().int().min(1).max(50).optional(),
   }),
 });
 
@@ -125,6 +130,7 @@ export type Enforcement =
       set: string;
       verify: Verification;
       readsFrom: string | null;
+      touch: number | null;
     };
 
 export type Reversal =

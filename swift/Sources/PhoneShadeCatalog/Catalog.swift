@@ -52,6 +52,14 @@ public struct Catalog: Sendable, Equatable {
         entries.filter { $0.presets.contains(preset) && $0.manualStep != nil }
     }
 
+    /// The few manual steps put in front of the person for a preset, most important first.
+    public func finishingTouches(for preset: Preset) -> [CatalogEntry] {
+        checklist(for: preset)
+            .compactMap { entry in entry.manualStep?.touch.map { (entry, $0) } }
+            .sorted { $0.1 < $1.1 }
+            .map(\.0)
+    }
+
     public func area(id: String) -> CatalogArea? {
         areas.first { $0.id == id }
     }

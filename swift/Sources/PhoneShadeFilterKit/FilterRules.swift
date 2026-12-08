@@ -2,19 +2,31 @@ import Foundation
 
 /// What the filter does with one lookup.
 public enum FilterVerdict: Sendable, Equatable {
-    case block
+    /// Blocked by a list of this kind.
+    case block(BlockCategory)
     case forward
+
+    public var isBlock: Bool {
+        if case .block = self { return true }
+        return false
+    }
 }
 
 /// The loaded lists and the one rule that combines them: the allow list always wins, then
-/// any feature list blocks, otherwise the lookup is forwarded.
+/// the first feature list that matches blocks (and names the kind), otherwise the lookup is
+/// forwarded.
 public struct FilterRules: Sendable {
     public let allow: Blocklist?
     public let block: [Blocklist]
+    /// What each list in `block` counts as, index for index.
+    public let categories: [BlockCategory]
 
-    public init(allow: Blocklist?, block: [Blocklist]) {
+    /// `categories` defaults to trackers for every list.
+    public init(allow: Blocklist?, block: [Blocklist], categories: [BlockCategory]? = nil) {
+        precondition(categories == nil || categories?.count == block.count, "one category per list")
         self.allow = allow
         self.block = block
+        self.categories = categories ?? Array(repeating: .trackers, count: block.count)
     }
 
     public static let empty = FilterRules(allow: nil, block: [])
@@ -26,7 +38,7 @@ public struct FilterRules: Sendable {
     public func verdict(for name: [UInt8], filteringSuspended: Bool) -> FilterVerdict {
         if filteringSuspended { return .forward }
         if let allow, allow.matches(name) { return .forward }
-        for list in block where list.matches(name) { return .block }
+        for (index, list) in block.enumerated() where list.matches(name) { return .block(categories[index]) }
         return .forward
     }
 
@@ -53,8 +65,8 @@ public struct FilterRules: Sendable {
             }
         }
         let allow = open(FilterConfiguration.allowListFileName)
-        let block = configuration.blockListFileNames.compactMap(open)
-        return FilterRules(allow: allow, block: block)
+        let loaded = configuration.blockLists.compactMap { list in open(list.fileName).map { ($0, list.category) } }
+        return FilterRules(allow: allow, block: loaded.map(\.0), categories: loaded.map(\.1))
     }
 }
 

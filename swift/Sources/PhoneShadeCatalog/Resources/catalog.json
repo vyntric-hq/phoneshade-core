@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentHash": "ac3818636968fbe81e371ef84d809be239746b405ae66f39f252792c57d08f7c",
+  "contentHash": "2053b867b7a60a7b85b90b509b831562ce5d8c96ce8fa81fb376ad4a8e0a61bd",
   "appleSchema": {
     "source": "https://github.com/apple/device-management",
     "commit": "9e7fdbe23990b2551c4b29b39bc8b0de956805eb"
@@ -317,7 +317,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -354,7 +355,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -391,7 +393,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -428,7 +431,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -465,7 +469,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -502,7 +507,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -539,7 +545,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -575,7 +582,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -609,7 +617,8 @@
         ],
         "set": "Only apps that need it",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -643,7 +652,8 @@
         ],
         "set": "Limited Access or None",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -677,7 +687,8 @@
         ],
         "set": "Only apps that need it",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -711,7 +722,8 @@
         ],
         "set": "Only apps that need it",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -745,7 +757,8 @@
         ],
         "set": "Only apps that need it",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -779,7 +792,8 @@
         ],
         "set": "Only apps that need it",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -813,7 +827,8 @@
         ],
         "set": "Only apps that need it",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -846,7 +861,8 @@
         ],
         "set": "Only apps that need it",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -879,7 +895,8 @@
         ],
         "set": "Only data each app needs",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -912,7 +929,8 @@
         ],
         "set": "Only apps that need it",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -945,7 +963,8 @@
         ],
         "set": "Only apps that need it",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -978,7 +997,8 @@
         ],
         "set": "Only apps that need it",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -1011,7 +1031,8 @@
         ],
         "set": "Only apps that need it",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -1044,7 +1065,8 @@
         ],
         "set": "Only apps that need it",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -1077,7 +1099,8 @@
         ],
         "set": "Only apps that need it",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -1110,7 +1133,8 @@
         ],
         "set": "Only apps that need it",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -1143,7 +1167,8 @@
         ],
         "set": "Only studies you're in",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -1176,7 +1201,8 @@
         ],
         "set": "Only apps that need it",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -1209,7 +1235,8 @@
         ],
         "set": "Only browsers you use",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -1244,7 +1271,8 @@
         ],
         "set": "On",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -1280,7 +1308,8 @@
         ],
         "set": "Use Country and Time Zone",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -1316,7 +1345,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -1351,7 +1381,8 @@
         ],
         "set": "Stop using it for apps you no longer use",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -1491,7 +1522,8 @@
         ],
         "set": "Turn On Lockdown Mode",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -1525,7 +1557,8 @@
         ],
         "set": "On",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -1560,7 +1593,8 @@
         ],
         "set": "On",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -1594,7 +1628,8 @@
         ],
         "set": "Custom Alphanumeric Code",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -1631,7 +1666,8 @@
         ],
         "set": "All switches on",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": 7
       },
       "reversal": {
         "kind": "manual",
@@ -1668,7 +1704,8 @@
         ],
         "set": "On",
         "verify": "server",
-        "readsFrom": "DeviceInformation query: IsActivationLockEnabled"
+        "readsFrom": "DeviceInformation query: IsActivationLockEnabled",
+        "touch": 2
       },
       "reversal": {
         "kind": "manual",
@@ -1706,7 +1743,8 @@
         ],
         "set": "On",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -1745,7 +1783,8 @@
         ],
         "set": "On",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -1782,7 +1821,8 @@
         ],
         "set": "On",
         "verify": "server",
-        "readsFrom": "SecurityInfo query: PasscodePresent"
+        "readsFrom": "SecurityInfo query: PasscodePresent",
+        "touch": 1
       },
       "reversal": {
         "kind": "manual",
@@ -1817,7 +1857,8 @@
         ],
         "set": "Update Now",
         "verify": "server",
-        "readsFrom": "DeviceInformation query: OSVersion, compared with Apple's newest release for the model"
+        "readsFrom": "DeviceInformation query: OSVersion, compared with Apple's newest release for the model",
+        "touch": 3
       },
       "reversal": {
         "kind": "manual",
@@ -1853,7 +1894,8 @@
         ],
         "set": "On",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -1889,7 +1931,8 @@
         ],
         "set": "On",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -1923,7 +1966,8 @@
         ],
         "set": "1 Minute",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -1958,7 +2002,8 @@
         ],
         "set": "Added",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -1992,7 +2037,8 @@
         ],
         "set": "Add Security Keys",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -2024,7 +2070,8 @@
         ],
         "set": "On",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -2059,7 +2106,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -2094,7 +2142,8 @@
         ],
         "set": "Reviewed",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -2129,7 +2178,8 @@
         ],
         "set": "Remove devices you don't use",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -2163,7 +2213,8 @@
         ],
         "set": "Remove anything you don't recognize",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -2679,7 +2730,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -2712,7 +2764,8 @@
         ],
         "set": "Only You",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -2836,7 +2889,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -2954,7 +3008,8 @@
         ],
         "set": "While Using, Ask, or Never for each app",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -2990,7 +3045,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -3029,7 +3085,8 @@
         ],
         "set": "On",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -3067,7 +3124,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": 4
       },
       "reversal": {
         "kind": "manual",
@@ -3106,7 +3164,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -3144,7 +3203,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -3181,7 +3241,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -3220,7 +3281,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -3259,7 +3321,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -3298,7 +3361,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -3337,7 +3401,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -3374,7 +3439,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -3411,7 +3477,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -3448,7 +3515,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -3484,7 +3552,8 @@
         ],
         "set": "Never",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -3517,7 +3586,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -3724,7 +3794,8 @@
         ],
         "set": "When Unlocked",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -3757,7 +3828,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -3791,7 +3863,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -3826,7 +3899,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -3861,7 +3935,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -3897,7 +3972,8 @@
         ],
         "set": "On",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": 6
       },
       "reversal": {
         "kind": "manual",
@@ -3934,7 +4010,8 @@
         ],
         "set": "Contacts Only",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -3970,7 +4047,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -4005,7 +4083,8 @@
         ],
         "set": "On",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -4038,7 +4117,8 @@
         ],
         "set": "1 Year",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -4076,7 +4156,8 @@
         ],
         "set": "On",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -4113,7 +4194,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -4146,7 +4228,8 @@
         ],
         "set": "Silence",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -4240,7 +4323,8 @@
         ],
         "set": "Fixed or Rotating",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -4275,7 +4359,8 @@
         ],
         "set": "Rotating",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -4312,7 +4397,8 @@
         ],
         "set": "On",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -4349,7 +4435,8 @@
         ],
         "set": "On",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -4384,7 +4471,8 @@
         ],
         "set": "Ask to Join",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -4417,7 +4505,8 @@
         ],
         "set": "Forget networks you no longer use",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -4541,7 +4630,8 @@
         ],
         "set": "On",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -4578,7 +4668,8 @@
         ],
         "set": "On",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -4613,7 +4704,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -4851,7 +4943,8 @@
         ],
         "set": "On",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -4887,7 +4980,8 @@
         ],
         "set": "Trackers and Websites",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -4924,7 +5018,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -4960,7 +5055,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -4997,7 +5093,8 @@
         ],
         "set": "All Browsing",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": 5
       },
       "reversal": {
         "kind": "manual",
@@ -5035,7 +5132,8 @@
         ],
         "set": "On",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -5070,7 +5168,8 @@
         ],
         "set": "DuckDuckGo",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": 8
       },
       "reversal": {
         "kind": "manual",
@@ -5106,7 +5205,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -5142,7 +5242,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -5178,7 +5279,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -5215,7 +5317,8 @@
         ],
         "set": "On",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -5252,7 +5355,8 @@
         ],
         "set": "Ask",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -5289,7 +5393,8 @@
         ],
         "set": "Ask",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -5326,7 +5431,8 @@
         ],
         "set": "Ask",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -5359,7 +5465,8 @@
         ],
         "set": "On",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -5657,7 +5764,8 @@
         ],
         "set": "Contacts Only",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -5692,7 +5800,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -5728,7 +5837,8 @@
         ],
         "set": "Never",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -5764,7 +5874,8 @@
         ],
         "set": "A name without your own name",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -5799,7 +5910,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -5834,7 +5946,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -5868,7 +5981,8 @@
         ],
         "set": "At least 12 characters",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -6022,7 +6136,8 @@
         ],
         "set": "Deleted",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -6058,7 +6173,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -6094,7 +6210,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -6129,7 +6246,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -6161,7 +6279,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -6609,7 +6728,8 @@
         ],
         "set": "Turn On App Privacy Report",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -6644,7 +6764,8 @@
         ],
         "set": "Off",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -6679,7 +6800,8 @@
         ],
         "set": "Last 7 Days",
         "verify": "self",
-        "readsFrom": null
+        "readsFrom": null,
+        "touch": null
       },
       "reversal": {
         "kind": "manual",

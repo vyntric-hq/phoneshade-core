@@ -21,8 +21,8 @@ struct FilterRulesTests {
     }
 
     @Test func blocksWhatAnyListBlocks() {
-        #expect(verdict("cdn.tracker.example") == .block)
-        #expect(verdict("ads.example") == .block)
+        #expect(verdict("cdn.tracker.example") .isBlock)
+        #expect(verdict("ads.example") .isBlock)
     }
 
     @Test func forwardsWhatNoListBlocks() {
@@ -34,7 +34,7 @@ struct FilterRulesTests {
         #expect(verdict("sso.login.tracker.example") == .forward)
         #expect(verdict("keep.example") == .forward)
         // The allow entry doesn't spill over to its parent.
-        #expect(verdict("tracker.example") == .block)
+        #expect(verdict("tracker.example") .isBlock)
     }
 
     @Test func suspendedFilteringForwardsEverything() {
@@ -60,7 +60,7 @@ struct FilterRulesTests {
 
         #expect(loaded.allow != nil)
         #expect(loaded.block.count == 1)
-        #expect(loaded.verdict(for: Array("x.tracker.example".utf8), filteringSuspended: false) == .block)
+        #expect(loaded.verdict(for: Array("x.tracker.example".utf8), filteringSuspended: false) .isBlock)
         #expect(loaded.verdict(for: Array("ok.tracker.example".utf8), filteringSuspended: false) == .forward)
         #expect(reports.contains { $0.contains("scams.bin is missing") })
         #expect(reports.contains { $0.contains("ads.bin couldn't be read") })
@@ -162,7 +162,7 @@ struct LocalOffSwitchTests {
         #expect(defaults.object(forKey: SharedFilterState.Key.filterOffUntil) == nil)
     }
 
-    @Test func blockedCountStartsOverEachDay() throws {
+    @Test func countsByKindStartOverEachDayAndAddUpOverAWeek() throws {
         let suite = "psfk-test-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
@@ -172,16 +172,37 @@ struct LocalOffSwitchTests {
 
         // 2027-01-15 08:00 UTC is 03:00 in New York.
         let morning = Date(timeIntervalSince1970: 1_800_000_000)
-        #expect(state.blockedToday(now: morning, calendar: calendar) == 0)
-        state.recordBlocked(now: morning, calendar: calendar)
-        state.recordBlocked(now: morning, calendar: calendar)
-        #expect(state.blockedToday(now: morning, calendar: calendar) == 2)
+        #expect(state.blockedToday(now: morning, calendar: calendar).isEmpty)
+        state.recordBlocked(.ads, now: morning, calendar: calendar)
+        state.recordBlocked(.ads, now: morning, calendar: calendar)
+        state.recordBlocked(.scams, now: morning, calendar: calendar)
+        #expect(state.blockedToday(now: morning, calendar: calendar) == [.ads: 2, .scams: 1])
 
         let nextDay = morning.addingTimeInterval(24 * 3600)
-        #expect(state.blockedToday(now: nextDay, calendar: calendar) == 0)
-        state.recordBlocked(now: nextDay, calendar: calendar)
-        #expect(state.blockedToday(now: nextDay, calendar: calendar) == 1)
-        #expect(defaults.string(forKey: SharedFilterState.Key.blockedCountDay) == SharedFilterState.dayStamp(for: nextDay, calendar: calendar))
+        #expect(state.blockedToday(now: nextDay, calendar: calendar).isEmpty)
+        state.recordBlocked(.trackers, now: nextDay, calendar: calendar)
+        #expect(state.blockedToday(now: nextDay, calendar: calendar) == [.trackers: 1])
+        #expect(state.blockedThisWeek(now: nextDay, calendar: calendar) == 4)
+
+        // A week later the first day has left the week, and old days are dropped from storage.
+        let weekLater = morning.addingTimeInterval(7 * 24 * 3600)
+        #expect(state.blockedThisWeek(now: weekLater, calendar: calendar) == 1)
+        let muchLater = morning.addingTimeInterval(30 * 24 * 3600)
+        state.recordBlocked(.ads, now: muchLater, calendar: calendar)
+        let stored = try #require(defaults.data(forKey: SharedFilterState.Key.blockedDays))
+        let days = try JSONDecoder().decode([String: [String: Int]].self, from: stored)
+        #expect(days.keys.sorted() == [SharedFilterState.dayStamp(for: muchLater, calendar: calendar)])
+    }
+
+    @Test func aDamagedStoreReadsAsEmpty() throws {
+        let suite = "psfk-test-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(Data("not json".utf8), forKey: SharedFilterState.Key.blockedDays)
+        let state = SharedFilterState(defaults: defaults)
+        #expect(state.blockedToday(now: now, calendar: Calendar(identifier: .gregorian)).isEmpty)
+        state.recordBlocked(.ads, now: now, calendar: Calendar(identifier: .gregorian))
+        #expect(state.blockedToday(now: now, calendar: Calendar(identifier: .gregorian)) == [.ads: 1])
     }
 
     @Test func concurrentBlocksAreAllCounted() async throws {
@@ -192,10 +213,20 @@ struct LocalOffSwitchTests {
         let now = self.now
         await withTaskGroup(of: Void.self) { group in
             for _ in 0..<200 {
-                group.addTask { state.recordBlocked(now: now, calendar: Calendar(identifier: .gregorian)) }
+                group.addTask { state.recordBlocked(.trackers, now: now, calendar: Calendar(identifier: .gregorian)) }
             }
         }
-        #expect(state.blockedToday(now: now, calendar: Calendar(identifier: .gregorian)) == 200)
+        #expect(state.blockedToday(now: now, calendar: Calendar(identifier: .gregorian)) == [.trackers: 200])
+    }
+
+    @Test func eachListBlocksAsItsKind() throws {
+        let rules = FilterRules(
+            allow: nil,
+            block: [try Blocklist(data: Fixture.blocklist(["ads.example"])), try Blocklist(data: Fixture.blocklist(["scam.example"]))],
+            categories: [.ads, .scams]
+        )
+        #expect(rules.verdict(for: Array("x.ads.example".utf8), filteringSuspended: false) == .block(.ads))
+        #expect(rules.verdict(for: Array("scam.example".utf8), filteringSuspended: false) == .block(.scams))
     }
 }
 
@@ -218,6 +249,7 @@ struct BundledListsTests {
         #expect(rules.allow != nil)
         #expect(rules.block.count == FilterFeature.allCases.count - 1)
         for list in rules.block { #expect(list.count > 0) }
+        #expect(Set(rules.categories) == Set(BlockCategory.allCases))
     }
 }
 
