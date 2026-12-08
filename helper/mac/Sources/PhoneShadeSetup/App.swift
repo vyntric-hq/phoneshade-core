@@ -1,0 +1,26 @@
+import AppKit
+import FullSetupKit
+import SwiftUI
+
+@main
+struct PhoneShadeSetupApp: App {
+    @State private var model = SetupModel(runner: ProcessRunner.locate())
+
+    var body: some Scene {
+        Window("Phone Shade Setup", id: "setup") {
+            SetupView(model: model)
+                .onAppear {
+                    // Launched from the command line during development, the
+                    // process is not yet a regular app with a window in front.
+                    NSApplication.shared.setActivationPolicy(.regular)
+                    NSApplication.shared.activate()
+                    model.begin()
+                }
+                .onDisappear { model.stop() }
+                .onChange(of: model.wantsToQuit) { _, quit in
+                    if quit { NSApplication.shared.terminate(nil) }
+                }
+        }
+        .windowResizability(.contentSize)
+    }
+}

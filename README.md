@@ -7,7 +7,17 @@ The open parts of [Phone Shade](https://phoneshade.app): the list of every priva
 | [`packages/catalog`](packages/catalog) | Every setting, in plain English: what it does, which presets include it, how it's enforced, and how to undo it. YAML in `data/`, checked against Apple's published schema. |
 | [`packages/profile-engine`](packages/profile-engine) | Turns a preset plus the user's own toggles into a plan (settings, filtering, checklist) and compiles the settings into an Apple configuration file. |
 
-Later phases add the management server, the Mac supervision helper, and the filtering extension (a Swift package).
+Later phases add the management server and the filtering extension (a Swift package).
+
+## Full setup helper
+
+[`helper/`](helper) is the Mac app for full setup: it makes sure a copy of the iPhone exists, erases the phone, sets it up so Phone Shade can change the settings Apple reserves for phones set up this way, gets everything back, and checks the result. The rules live in a Go command (`helper/core`); the window is SwiftUI (`helper/mac`). It needs Go and Xcode, not pnpm:
+
+```sh
+cd helper && ./build.sh test
+```
+
+It has not yet been run on a real iPhone. See [helper/README.md](helper/README.md) for what is and is not verified.
 
 ## Run it
 

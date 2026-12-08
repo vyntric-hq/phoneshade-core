@@ -1,0 +1,134 @@
+import Foundation
+
+/// Where the copy of the phone is kept.
+public enum CopyPlace: String, Equatable, Sendable { case thisMac = "local", iCloud = "icloud" }
+
+/// What the window is showing. One case per thing the person can be looking at.
+public enum Screen: Equatable, Sendable {
+    case starting
+    case connect(ConnectIssue)
+    case blocked(Blocker)
+    case plan(CopyPlace)
+    case password(PasswordNeed)
+    case working(Work, fraction: Double?)
+    case backUpToICloud
+    case confirmErase(phoneName: String, copy: CopyPlace)
+    case signInOnPhone
+    case restoreOnPhone(askPerson: Bool)
+    case problem(Problem)
+    case done(Ending, copyOnThisMac: Bool)
+    case stopped(Stop)
+
+    public enum ConnectIssue: Equatable, Sendable { case notConnected, locked, moreThanOne, differentPhone }
+
+    public enum Blocker: Equatable, Sendable {
+        case managedBySomeoneElse(String)
+        case needsUpdate
+        case notSetUp
+        case findMyOn
+        case findMyCannotBeChecked
+        case batteryLow
+        case iCloudBackupOff
+        case macStorageLow(gigabytes: Int)
+    }
+
+    public enum PasswordNeed: Equatable, Sendable {
+        case choose
+        case enter
+        /// `copySafe` is true once the phone has been erased.
+        case wrong(copySafe: Bool)
+    }
+
+    public enum Work: String, Equatable, Sendable { case checking, copying, erasing, settingUp, puttingBack }
+
+    public enum Problem: Equatable, Sendable {
+        /// Nothing on the phone has changed.
+        case nothingChanged
+        case eraseDidNotStart
+        /// The phone is erased; its copy is intact.
+        case copyIsSafe(CopyPlace)
+    }
+
+    public enum Ending: Equatable, Sendable { case fullSetupOn, alreadyOn, didNotStay }
+
+    public enum Stop: Equatable, Sendable { case commandMissing, alreadyRunning, failed(String) }
+}
+
+/// Turns the command's events into screens. It holds only what it needs to
+/// word the next screen; every decision about the phone stays in the command.
+public struct ScreenReducer: Equatable, Sendable {
+    public private(set) var phone: SetupEvent.Phone?
+    public private(set) var copy: CopyPlace = .thisMac
+
+    public init() {}
+
+    /// The screen to show after `event`, or nil to leave the current one.
+    public mutating func screen(after event: SetupEvent) -> Screen? {
+        if let phone = event.phone { self.phone = phone }
+        if let method = event.method, let place = CopyPlace(rawValue: method) { copy = place }
+        switch event.type {
+        case "step_started":
+            return event.step.flatMap(Self.work).map { .working($0, fraction: nil) }
+        case "progress":
+            return event.step.flatMap(Self.work).map { .working($0, fraction: event.fraction) }
+        case "paused":
+            return event.pause.map(screen(for:))
+        case "finished":
+            let ending: Screen.Ending = switch event.outcome {
+            case "supervised": .fullSetupOn
+            case "already_supervised": .alreadyOn
+            default: .didNotStay
+            }
+            return .done(ending, copyOnThisMac: event.backup?.method == CopyPlace.thisMac.rawValue)
+        case "copies_removed":
+            return nil
+        case "error":
+            return .stopped(event.busy == true ? .alreadyRunning : .failed(event.message ?? ""))
+        default:
+            return nil
+        }
+    }
+
+    private static func work(for step: String) -> Screen.Work? {
+        switch step {
+        case "connect", "check", "verify": .checking
+        case "backup": .copying
+        case "erase": .erasing
+        case "supervise": .settingUp
+        case "restore": .puttingBack
+        default: nil
+        }
+    }
+
+    private func screen(for pause: SetupEvent.Pause) -> Screen {
+        // From "supervise" on, the phone is empty and its copy is what matters.
+        let erased = ["supervise", "restore", "verify"].contains(pause.step)
+        switch pause.reason {
+        case "phone_not_connected": return .connect(.notConnected)
+        case "phone_not_trusted": return .connect(.locked)
+        case "more_than_one_phone": return .connect(.moreThanOne)
+        case "wrong_phone": return .connect(.differentPhone)
+        case "managed_by_someone_else": return .blocked(.managedBySomeoneElse(pause.detail ?? ""))
+        case "ios_too_old": return .blocked(.needsUpdate)
+        case "phone_not_set_up": return .blocked(.notSetUp)
+        case "find_my_on": return .blocked(.findMyOn)
+        case "find_my_unknown": return .blocked(.findMyCannotBeChecked)
+        case "battery_low": return .blocked(.batteryLow)
+        case "icloud_backup_off": return .blocked(.iCloudBackupOff)
+        case "computer_storage_low":
+            let bytes = Double(pause.needBytes ?? 0)
+            return .blocked(.macStorageLow(gigabytes: max(1, Int((bytes / 1_000_000_000).rounded(.up)))))
+        case "ready_to_begin": return .plan(copy)
+        case "backup_not_protected": return .password(.choose)
+        case "backup_password_needed": return .password(.enter)
+        case "backup_password_wrong": return .password(.wrong(copySafe: erased))
+        case "icloud_backup_stale": return .backUpToICloud
+        case "confirm_erase": return .confirmErase(phoneName: phone?.name ?? "", copy: copy)
+        case "activation_locked": return .signInOnPhone
+        case "restore_on_phone": return .restoreOnPhone(askPerson: pause.detail == "unknown")
+        case "erase_did_not_start": return .problem(.eraseDidNotStart)
+        default:
+            return .problem(erased ? .copyIsSafe(copy) : .nothingChanged)
+        }
+    }
+}
