@@ -71,10 +71,11 @@ const MORE = `
   </details>
   <details><summary>What can Phone Shade see and change?</summary>
     <p>Phone Shade can switch on the privacy settings you picked, and check basics like your iPhone model, iOS version, and whether a passcode is set.</p>
-    <p>It can't see your messages, photos, email, contacts, location, or the websites you visit, and it can't see which apps you have. It can't erase or lock your phone or install apps. iPhone itself enforces these limits.</p>
+    <p>It can't see your messages, photos, email, contacts, or location, or which apps you have. It can't erase or lock your phone or install apps. iPhone itself enforces these limits.</p>
+    <p>To block trackers, Phone Shade checks website names on your iPhone. That check stays on your phone; the names are never sent to Phone Shade.</p>
   </details>
   <details><summary>Can I undo this?</summary>
-    <p>Yes, anytime. Remove it in the Phone Shade app, or in Settings under General, then VPN &amp; Device Management. Phone Shade's settings come off with it.</p>
+    <p>Yes, anytime. Remove it in the Phone Shade app, or in Settings under General, then VPN &amp; Device Management. Phone Shade's settings come off with it. If you switched Bluetooth off with Phone Shade, switch it back on in Settings.</p>
   </details>
 </section>`;
 
