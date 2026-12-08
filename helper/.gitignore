@@ -1,0 +1,3 @@
+# Build output of the full setup helper
+/build/
+/mac/.build/

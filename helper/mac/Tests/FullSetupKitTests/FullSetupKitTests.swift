@@ -1,0 +1,275 @@
+import Foundation
+import Testing
+
+@testable import FullSetupKit
+
+/// Plays back scripted runs and records what was asked for.
+final class ScriptedRunner: SetupRunning, @unchecked Sendable {
+    private let lock = NSLock()
+    private var scripts: [[SetupEvent]]
+    private var asked: [Invocation] = []
+
+    init(_ scripts: [[SetupEvent]]) { self.scripts = scripts }
+
+    var invocations: [Invocation] { lock.withLock { asked } }
+
+    func run(_ invocation: Invocation) -> AsyncThrowingStream<SetupEvent, Error> {
+        let events: [SetupEvent] = lock.withLock {
+            asked.append(invocation)
+            return scripts.isEmpty ? [] : scripts.removeFirst()
+        }
+        return AsyncThrowingStream { continuation in
+            events.forEach { continuation.yield($0) }
+            continuation.finish()
+        }
+    }
+}
+
+private let phone = SetupEvent.Phone(id: "PHONE-1", name: "Sam's iPhone")
+
+private func paused(_ reason: String, step: String = "check", retry: Int? = nil, detail: String? = nil, method: String? = nil) -> [SetupEvent] {
+    [
+        SetupEvent(type: "phone", phone: phone),
+        SetupEvent(type: "paused", step: step, method: method, pause: .init(reason: reason, step: step, detail: detail, retryAfterSeconds: retry)),
+    ]
+}
+
+@MainActor
+private func settle(_ model: SetupModel, until done: @MainActor () -> Bool) async {
+    for _ in 0..<2000 where !done() { await Task.yield() }
+}
+
+@Test func decodesTheCommandsOwnLines() throws {
+    // Lines as printed by `phoneshade-setup run --device fake`.
+    let lines = [
+        #"{"v":1,"type":"phone","at":"2026-12-08T16:47:29.4-05:00","step":"check","phone":{"id":"FAKE-PHONE-0001","name":"Sam's iPhone","model":"iPhone17,1","os_version":"27.1","activated":true,"setup_finished":"yes","supervised":false,"find_my":"no","battery_percent":80,"used_bytes":68719476736,"local_backup_encrypted":"no","cloud_backup_on":"no"}}"#,
+        #"{"v":1,"type":"progress","at":"2026-12-08T16:47:30-05:00","step":"backup","fraction":0.4}"#,
+        #"{"v":1,"type":"paused","at":"2026-12-08T16:47:31-05:00","step":"check","method":"local","pause":{"reason":"computer_storage_low","step":"check","need_bytes":30125828505}}"#,
+        #"{"v":1,"type":"finished","at":"2026-12-08T16:47:32-05:00","step":"done","method":"local","outcome":"supervised","backup":{"method":"local","local":{"dir":"/x","phone":"FAKE-PHONE-0001"},"confirmed_at":"2026-12-08T16:47:31-05:00"}}"#,
+        #"{"busy":true,"message":"the helper is already running","type":"error","v":1}"#,
+    ]
+    let events = try lines.map { try JSONDecoder().decode(SetupEvent.self, from: Data($0.utf8)) }
+    var reducer = ScreenReducer()
+    let screens = events.map { reducer.screen(after: $0) }
+    #expect(reducer.phone?.id == "FAKE-PHONE-0001")
+    #expect(screens[0] == nil)
+    #expect(screens[1] == .working(.copying, fraction: 0.4))
+    #expect(screens[2] == .blocked(.macStorageLow(gigabytes: 31)))
+    #expect(screens[3] == .done(.fullSetupOn, copyOnThisMac: true))
+    #expect(screens[4] == .stopped(.alreadyRunning))
+}
+
+@Test func afterTheEraseProblemsSayTheCopyIsSafe() {
+    var reducer = ScreenReducer()
+    _ = reducer.screen(after: SetupEvent(type: "step_started", step: "backup", method: "icloud"))
+    func pause(_ reason: String, _ step: String) -> Screen? {
+        reducer.screen(after: SetupEvent(type: "paused", pause: .init(reason: reason, step: step)))
+    }
+    #expect(pause("step_failed", "backup") == .problem(.nothingChanged))
+    #expect(pause("timed_out", "erase") == .problem(.nothingChanged))
+    #expect(pause("erase_did_not_start", "erase") == .problem(.eraseDidNotStart))
+    #expect(pause("step_failed", "supervise") == .problem(.copyIsSafe(.iCloud)))
+    #expect(pause("timed_out", "restore") == .problem(.copyIsSafe(.iCloud)))
+    #expect(pause("backup_password_wrong", "backup") == .password(.wrong(copySafe: false)))
+    #expect(pause("backup_password_wrong", "restore") == .password(.wrong(copySafe: true)))
+    #expect(pause("some_reason_from_a_newer_command", "check") == .problem(.nothingChanged))
+}
+
+@Test func supervisionLostIsShownAsItIs() {
+    var reducer = ScreenReducer()
+    let screen = reducer.screen(after: SetupEvent(type: "finished", outcome: "supervision_lost", backup: .init(method: "local")))
+    #expect(screen == .done(.didNotStay, copyOnThisMac: true))
+    let content = Content(for: screen!)
+    #expect(content.title == "Everything is back. Full setup didn't stay on.")
+    #expect(content.secondary?.action == .removeCopy)
+    #expect(content.shade < 0.5, "the shade must not show full setup as on")
+}
+
+@Test func thePasswordNeverAppearsInArguments() {
+    var invocation = Invocation()
+    invocation.password = "s3cret"
+    invocation.passwordIsNew = true
+    invocation.begin = true
+    #expect(invocation.arguments == ["run", "--begin", "--password-stdin", "--set-password"])
+    #expect(invocation.standardInput == "s3cret\n")
+    #expect(!invocation.arguments.contains { $0.contains("s3cret") })
+    #expect(!Invocation().arguments.contains("--erase-phone"))
+}
+
+private let everyScreen: [Screen] = [
+    .starting, .connect(.notConnected), .connect(.locked), .connect(.moreThanOne), .connect(.differentPhone),
+    .blocked(.managedBySomeoneElse("Acme")), .blocked(.managedBySomeoneElse("")), .blocked(.needsUpdate), .blocked(.notSetUp),
+    .blocked(.findMyOn), .blocked(.findMyCannotBeChecked), .blocked(.batteryLow), .blocked(.iCloudBackupOff), .blocked(.macStorageLow(gigabytes: 12)),
+    .plan(.thisMac), .plan(.iCloud), .password(.choose), .password(.enter), .password(.wrong(copySafe: false)), .password(.wrong(copySafe: true)),
+    .working(.checking, fraction: nil), .working(.copying, fraction: 0.3), .working(.erasing, fraction: nil), .working(.settingUp, fraction: nil), .working(.puttingBack, fraction: 0.9),
+    .backUpToICloud, .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac), .confirmErase(phoneName: "", copy: .iCloud),
+    .signInOnPhone, .restoreOnPhone(askPerson: true), .restoreOnPhone(askPerson: false),
+    .problem(.nothingChanged), .problem(.eraseDidNotStart), .problem(.copyIsSafe(.thisMac)), .problem(.copyIsSafe(.iCloud)),
+    .done(.fullSetupOn, copyOnThisMac: true), .done(.alreadyOn, copyOnThisMac: false), .done(.didNotStay, copyOnThisMac: false),
+    .stopped(.commandMissing), .stopped(.alreadyRunning), .stopped(.failed("x")),
+]
+
+@Test func everyScreenSpeaksInTheBrandVoice() {
+    // Brand brief, voice rules 3 and 5, and sentence case.
+    let banned = ["mdm", "profile", "supervis", "hacker", "attacker", "exposed", "at risk", "warning", "danger", "great job", "all set", "!"]
+    for screen in everyScreen {
+        let content = Content(for: screen)
+        let words = [content.title] + content.paragraphs + content.steps
+            + [content.primary?.label, content.secondary?.label, content.agreement].compactMap { $0 }
+        #expect(!content.title.isEmpty)
+        for text in words {
+            let lower = text.lowercased()
+            for word in banned { #expect(!lower.contains(word), "\(screen): “\(text)” contains “\(word)”") }
+            let startsWithProductName = text.hasPrefix("iCloud") || text.hasPrefix("iPhone")
+            #expect(text.first?.isUppercase == true || startsWithProductName, "\(screen): “\(text)” should start with a capital")
+            #expect(text != text.uppercased(), "\(screen): “\(text)” is all capitals")
+        }
+        // A screen is never a dead end: it is waiting, or it offers a way on.
+        #expect(content.primary != nil || content.progress != .none, "\(screen) offers nothing")
+    }
+}
+
+@Test func theEraseScreenNeedsATickAndSaysTheCopyWasChecked() {
+    let content = Content(for: .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac))
+    #expect(content.agreement != nil)
+    #expect(content.primary?.action == .erase)
+    #expect(content.title == "Ready to erase Sam's iPhone?")
+    #expect(content.paragraphs.contains { $0.contains("checked") })
+    // The person is told the copy is brought up to date before the erase.
+    #expect(content.paragraphs.contains { $0.contains("Anything new") })
+}
+
+@MainActor
+@Test func eraseIsRequestedOnlyFromTheEraseScreenAndNamesThePhone() async {
+    let runner = ScriptedRunner([
+        paused("ready_to_begin", method: "local"),
+        paused("confirm_erase", step: "erase", method: "local"),
+        [SetupEvent(type: "finished", outcome: "supervised", backup: .init(method: "local"))],
+        [SetupEvent(type: "copies_removed")],
+    ])
+    let model = SetupModel(runner: runner, pause: { _ in })
+    model.begin()
+    await settle(model) { model.screen == .plan(.thisMac) }
+    #expect(model.screen == .plan(.thisMac))
+
+    // Pressing nothing sends nothing; an erase asked for from the wrong screen is dropped.
+    model.send(.erase)
+    #expect(runner.invocations.count == 1)
+
+    model.send(.start)
+    await settle(model) { model.screen == .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac) }
+    #expect(runner.invocations.map(\.erasePhone) == [nil, nil])
+    #expect(runner.invocations[1].begin)
+
+    model.send(.erase)
+    await settle(model) { model.screen == .done(.fullSetupOn, copyOnThisMac: true) }
+    #expect(runner.invocations[2].erasePhone == "PHONE-1")
+    #expect(model.content.paragraphs.contains("Open Phone Shade on your iPhone to finish."))
+
+    model.send(.removeCopy)
+    await settle(model) { model.screen == .done(.fullSetupOn, copyOnThisMac: false) }
+    #expect(model.screen == .done(.fullSetupOn, copyOnThisMac: false))
+    #expect(runner.invocations[3].arguments == ["remove-copies"])
+}
+
+@MainActor
+@Test func waitsTheCommandAsksForAreRetriedWithoutEverRepeatingAnAnswer() async {
+    let runner = ScriptedRunner([
+        paused("phone_not_connected", step: "connect", retry: 3),
+        paused("find_my_unknown"),
+        paused("backup_not_protected", step: "backup"),
+        paused("phone_not_connected", step: "backup", retry: 3),
+        paused("confirm_erase", step: "erase"),
+    ])
+    let model = SetupModel(runner: runner, pause: { _ in })
+    model.begin()
+    await settle(model) { model.screen == .blocked(.findMyCannotBeChecked) }
+    #expect(runner.invocations.count == 2, "the unplugged pause was retried by itself")
+
+    model.send(.findMyIsOff)
+    await settle(model) { model.screen == .password(.choose) }
+    #expect(runner.invocations[2].findMyIsOff)
+
+    model.send(.submitPassword, typed: "")
+    #expect(runner.invocations.count == 3, "an empty password is not sent")
+    model.send(.submitPassword, typed: "new pass")
+    await settle(model) { model.screen == .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac) }
+    #expect(runner.invocations[3].passwordIsNew && runner.invocations[3].password == "new pass")
+    // The automatic retry carries the password, no longer as new, and never an erase.
+    #expect(runner.invocations[4].password == "new pass")
+    #expect(!runner.invocations[4].passwordIsNew)
+    #expect(!runner.invocations[4].findMyIsOff)
+    #expect(runner.invocations.allSatisfy { $0.erasePhone == nil })
+}
+
+@MainActor
+@Test func aMissingOrSilentCommandIsShownAsAStop() async {
+    let missing = SetupModel(runner: nil)
+    missing.begin()
+    #expect(missing.screen == .stopped(.commandMissing))
+
+    let silent = SetupModel(runner: ScriptedRunner([[]]), pause: { _ in })
+    silent.begin()
+    await settle(silent) { if case .stopped = silent.screen { true } else { false } }
+    #expect(silent.screen == .stopped(.failed("no result")))
+
+    struct Broken: SetupRunning {
+        func run(_ invocation: Invocation) -> AsyncThrowingStream<SetupEvent, Error> {
+            AsyncThrowingStream { $0.finish(throwing: CocoaError(.fileNoSuchFile)) }
+        }
+    }
+    let broken = SetupModel(runner: Broken(), pause: { _ in })
+    broken.begin()
+    await settle(broken) { if case .stopped = broken.screen { true } else { false } }
+    #expect({ if case .stopped(.failed) = broken.screen { true } else { false } }())
+}
+
+/// Runs the real command (built from ../core) against its pretend phone.
+/// Set PHONESHADE_SETUP_CLI to its path; `helper/build.sh` does.
+@MainActor
+@Test(.enabled(if: ProcessInfo.processInfo.environment["PHONESHADE_SETUP_CLI"] != nil))
+func fullSetupThroughTheRealCommand() async throws {
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent("phoneshade-setup-test-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: dir) }
+    let cli = URL(fileURLWithPath: ProcessInfo.processInfo.environment["PHONESHADE_SETUP_CLI"]!)
+    let runner = ProcessRunner(command: cli, extraArguments: ["--device", "fake", "--state-dir", dir.path])
+    let model = SetupModel(runner: runner)
+
+    func wait(for screen: Screen) async throws {
+        for _ in 0..<600 where model.screen != screen { try await Task.sleep(for: .milliseconds(100)) }
+        #expect(model.screen == screen)
+    }
+    model.begin()
+    try await wait(for: .plan(.thisMac))
+    model.send(.start)
+    try await wait(for: .password(.choose))
+    model.send(.submitPassword, typed: "a password")
+    try await wait(for: .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac))
+    model.send(.erase)
+    try await wait(for: .done(.fullSetupOn, copyOnThisMac: true))
+    model.send(.removeCopy)
+    try await wait(for: .done(.fullSetupOn, copyOnThisMac: false))
+}
+
+@Test func aRunStoppedBeforeItStartsLeavesNoCommandRunning() async throws {
+    let script = FileManager.default.temporaryDirectory.appendingPathComponent("phoneshade-stub-\(UUID().uuidString).sh")
+    try "#!/bin/sh\nsleep 30\n".write(to: script, atomically: true, encoding: .utf8)
+    try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
+    defer { try? FileManager.default.removeItem(at: script) }
+
+    let runner = ProcessRunner(command: script)
+    // Stop listening at once, many times over, to hit the instant before launch.
+    for _ in 0..<50 {
+        let task = Task { for try await _ in runner.run(Invocation()) {} }
+        task.cancel()
+        _ = await task.result
+    }
+    try await Task.sleep(for: .milliseconds(300))
+    let stillRunning = Process()
+    stillRunning.executableURL = URL(fileURLWithPath: "/usr/bin/pgrep")
+    stillRunning.arguments = ["-f", script.lastPathComponent]
+    stillRunning.standardOutput = Pipe()
+    try stillRunning.run()
+    stillRunning.waitUntilExit()
+    #expect(stillRunning.terminationStatus != 0, "a command was left running after its listener went away")
+}
