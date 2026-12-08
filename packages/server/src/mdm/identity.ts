@@ -20,6 +20,8 @@ export function loadDeviceCa(certPem: string, keyPem: string): DeviceCa {
 }
 
 const IDENTITY_YEARS = 10;
+/** forge's types call this field a tag class, but it takes the ASN.1 string type. */
+const UTF8_STRING = forge.asn1.Type.UTF8 as unknown as forge.asn1.Class;
 
 const generateRsa = promisify(generateKeyPair);
 
@@ -35,7 +37,9 @@ export async function issueIdentity(ca: DeviceCa, enrollmentId: string, now: Dat
   cert.validity.notAfter = new Date(now);
   cert.validity.notAfter.setFullYear(now.getFullYear() + IDENTITY_YEARS);
   cert.setSubject([
-    { name: "commonName", value: enrollmentId },
+    // UTF8String: forge defaults to PrintableString, which can't hold the "_" an enrollment ID
+    // may contain, and NanoMDM (Go's x509) refuses such a certificate outright.
+    { name: "commonName", value: enrollmentId, valueTagClass: UTF8_STRING },
     { name: "organizationName", value: "Phone Shade" },
   ]);
   cert.setIssuer(ca.cert.subject.attributes);

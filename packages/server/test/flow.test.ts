@@ -78,6 +78,12 @@ describe.skipIf(!TEST_DB)("a phone's life with Phone Shade, through the HTTP API
     expect(DEVICE_CA.cert.verify(cert)).toBe(true);
     const mdm = (p["PayloadContent"] as Record<string, unknown>[]).find((x) => x["PayloadType"] === "com.apple.mdm")!;
     expect(new URL(mdm["ServerURL"] as string).searchParams.get("ps")).toBe(cert.subject.getField("CN").value);
+    // NanoMDM (Go) refuses a certificate whose PrintableString names hold characters outside
+    // that type's set, such as the "_" in enrollment IDs. Every name must be valid as encoded.
+    const PRINTABLE = /^[A-Za-z0-9 '()+,\-./:=?]*$/;
+    for (const a of [...cert.subject.attributes, ...cert.issuer.attributes]) {
+      if ((a.valueTagClass as unknown as number) === forge.asn1.Type.PRINTABLESTRING) expect(a.value).toMatch(PRINTABLE);
+    }
 
     const unknown = await h.app.request("/enroll/not-a-real-link-not-a-real-link00");
     expect(unknown.status).toBe(303);
