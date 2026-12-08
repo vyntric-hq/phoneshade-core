@@ -45,9 +45,9 @@ Enforced by the validator: Basic items must have no visible effect, Enhanced ite
 
 `FORBIDDEN_RESTRICTION_KEYS` in `packages/catalog/src/rules.ts` lists every restriction that would lock a Settings page, block Phone, Messages, emergency features or the Phone Shade app, delay iOS updates, break the user's own VPN, or weaken a protection. The catalog build rejects them and the profile engine rejects them again when compiling, so a tampered `catalog.json` can't get one onto a phone. A list of banned keys alone isn't enough, so the engine also refuses any value that isn't a plain true/false, except numeric keys listed with their exact allowed values in `ALLOWED_NUMERIC_RESTRICTIONS` (today only Safari's cookie setting). That closes off content-rating keys that could hide apps. `assertProfileSafe` adds a hard-coded payload-type allow list (restrictions and encrypted DNS only) and limits encrypted DNS to NextDNS and Control D over HTTPS; the management server will check the XML it sends against the same rules in Phase 2.
 
-## 10. Camera quick control: supervised phones only
+## 10. Camera quick control: every phone, every plan
 
-Apple's schema says `allowCamera` does **not** need supervision on iOS. The brief limits the Camera control to supervised phones, and the engine enforces that (`needs_supervision`). Raised for review: we could offer it on every phone. Keeping the brief's rule until you decide. There is no Microphone control because iOS has no restriction that blocks the microphone system-wide.
+Apple doesn't require supervision for `allowCamera` on iOS, so the Camera control works on every enrolled phone and is included in Starter as well as Pro. There is no Microphone control because iOS has no restriction that blocks the microphone system-wide.
 
 `allowedCameraRestrictionBundleIDs` (exempting apps from the camera block) is forbidden, so "Camera is off" means off.
 
@@ -71,11 +71,16 @@ TypeScript 7 is out, but typescript-eslint doesn't support it yet. Pinned to Typ
 
 `irreversible: true` marks items whose effect outlasts the undo (messages deleted after a year, erase after failed passcodes, installing an iOS update). The app must ask for confirmation before applying them. None of these are in Basic except updating iOS, which only ever helps.
 
-## 16. Open question: how filtering is enforced (raise at the Phase 1 checkpoint)
+## 16. Filtering: Phone Shade's own DNS proxy extension, on every phone
 
-The brief asks for a DNS proxy extension, never a VPN, and for the server to refuse proxy payloads. On iOS a DNS proxy provider needs a `com.apple.dnsProxy.managed` payload and a supervised phone, so with the current allow list it can't run on most phones. Options for Phase 2:
+Apple's schema (pinned commit) shows `com.apple.dnsProxy.managed` installs on unsupervised phones through MDM since iOS 15. That holds for device enrollment, the only kind Phone Shade uses (profile-based, no wipe, plus optional supervision). Apple's User Enrollment for managed work accounts is never used; it would need a `DNSProxyUUID` and per-app routing. So filtering is a DNS proxy extension inside the Phone Shade app (bundle `app.phoneshade.ios`, extension `app.phoneshade.ios.filter`), switched on by a third profile, `app.phoneshade.filter`. It blocks on the phone and forwards everything else to Quad9 over DNS-over-HTTPS, so Phone Shade's servers never see lookups. Never a VPN, so the user's own VPN keeps working.
 
-1. Allow the DNS proxy payload as a second hard-coded exception (supervised phones only), and use encrypted DNS to Quad9 via `NEDNSSettingsManager` on unsupervised phones, with blocking done by a Phone Shade-run resolver. That last part conflicts with "Phone Shade's servers never see lookups".
-2. Encrypted DNS settings set by the app on every phone, pointing at a filtering resolver (Quad9 blocks malicious sites itself), and skip ad/tracker blocking on unsupervised phones.
+The payload allow list gains exactly this one type, and `assertProfileSafe` only accepts it when it names Phone Shade's own app and extension, Quad9 as resolver, and known features. No other DNS proxy, proxy, VPN, certificate, or content-filter payload can be sent.
 
-Until decided, filter items stay in the catalog and the plan, and `filter.noBypass` only claims to block well-known outside lookup services. When a Pro user's own NextDNS or Control D service is installed, Phone Shade's filtering steps aside and its items are reported as skipped (`own_dns_service`), never claimed.
+Apple marks the payload deprecated in iOS 27 in favor of declarative management; it still works on 26 and 27, and moving to the declarative form is planned with the other deprecated keys (§6).
+
+When a Pro user's own NextDNS or Control D service is installed, Phone Shade's filtering steps aside and its items are reported as skipped (`own_dns_service`), never claimed. `filter.noBypass` blocks well-known outside lookup services by name; it doesn't claim more.
+
+## 17. Settings paths are checked on the test iPhone during testing
+
+Every checklist item shows its Settings path in the app. The first phone test includes walking a sample of them; anything that doesn't match is fixed before the next test.

@@ -8,9 +8,10 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { PRESET_IDS, readBuiltCatalog } from "@phoneshade/catalog";
-import { compileControlsProfile, resolvePlan } from "../src/index.js";
+import { compileControlsProfile, compileFilterProfile, resolvePlan } from "../src/index.js";
 
 const { values } = parseArgs({
+  args: process.argv.slice(2).filter((a) => a !== "--"),
   options: {
     unsupervised: { type: "boolean", default: false },
     ios: { type: "string", default: "27.0" },
@@ -38,5 +39,11 @@ for (const preset of PRESET_IDS) {
     if (values.out) writeFileSync(join(values.out, `phoneshade-${preset}.mobileconfig`), profile.xml);
   } else {
     console.log("(no settings profile for this preset)\n");
+  }
+  const filter = compileFilterProfile(plan, { enrollmentId: SAMPLE_ENROLLMENT });
+  if (filter) {
+    console.log(`filtering profile, content hash ${filter.contentHash}\n`);
+    console.log(filter.xml);
+    if (values.out) writeFileSync(join(values.out, `phoneshade-${preset}-filter.mobileconfig`), filter.xml);
   }
 }

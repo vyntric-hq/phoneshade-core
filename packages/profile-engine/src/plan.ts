@@ -13,7 +13,7 @@ export interface Selection {
    * steps aside then, and its items are reported as skipped rather than claimed.
    */
   ownDnsService?: boolean;
-  /** The Camera quick control. Only honored on supervised phones. */
+  /** The Camera quick control. Works on every phone and every plan. */
   cameraOff?: boolean;
 }
 
@@ -80,10 +80,7 @@ export function resolvePlan(catalog: Catalog, selection: Selection, device: Devi
     skipped: [],
   };
   for (const entry of chosen) {
-    // The Camera control is limited to supervised phones by product decision (DECISIONS.md),
-    // even though Apple doesn't require supervision for allowCamera.
-    const needsSupervision = entry.needsSupervision || entry.quickControl === "camera";
-    if (needsSupervision && !device.supervised) {
+    if (entry.needsSupervision && !device.supervised) {
       plan.skipped.push({ key: entry.key, reason: "needs_supervision" });
       continue;
     }

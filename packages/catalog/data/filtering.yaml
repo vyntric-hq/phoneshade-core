@@ -1,5 +1,6 @@
-# Enforced by the Phone Shade filtering extension on the phone. Lookups are filtered
-# on the phone and the rest go to Quad9; Phone Shade's servers never see them.
+# Enforced by the Phone Shade filtering extension (a DNS proxy, never a VPN), switched on
+# by the app.phoneshade.filter profile on every enrolled phone, supervised or not.
+# Lookups are filtered on the phone and the rest go to Quad9; Phone Shade's servers never see them.
 area: filtering
 title: Blocking trackers and ads
 entries:

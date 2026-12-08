@@ -11,3 +11,4 @@ export {
 export type { CompiledProfile } from "./envelope.js";
 export { assertProfileSafe, ALLOWED_DNS_HOSTS, ALLOWED_PAYLOAD_TYPES, UnsafeProfileError } from "./safety.js";
 export { compareVersions } from "./version.js";
+export { compileFilterProfile, FILTER_IDENTIFIER, FILTER_FEATURES, PHONESHADE_APP_BUNDLE_ID, PHONESHADE_FILTER_BUNDLE_ID } from "./filter.js";

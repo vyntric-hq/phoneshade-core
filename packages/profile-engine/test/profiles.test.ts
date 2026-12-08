@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { PRESET_IDS, readBuiltCatalog } from "@phoneshade/catalog";
 import { describe, expect, it } from "vitest";
 import { compileControlsProfile } from "../src/controls.js";
+import { compileFilterProfile, FILTER_FEATURES } from "../src/filter.js";
 import { compileDnsProfile, IntegrationInputError, parseIntegrationInput } from "../src/dns.js";
 import { resolvePlan } from "../src/plan.js";
 import { assertProfileSafe, UnsafeProfileError } from "../src/safety.js";
@@ -183,5 +184,53 @@ describe("payload allow list", () => {
 describe("DNS provider names", () => {
   it("fails closed with a clear error on an unknown provider", () => {
     expect(() => parseIntegrationInput("__proto__" as never, "abc123")).toThrow(IntegrationInputError);
+  });
+});
+
+describe("filtering profile", () => {
+  it("turns on Phone Shade's own extension with the plan's features, on unsupervised phones too", () => {
+    const plan = resolvePlan(fixture, { preset: "basic" }, { supervised: false, osVersion: "26.4" });
+    const { xml, identifier } = compileFilterProfile(plan, { enrollmentId: ENROLLMENT })!;
+    expect(identifier).toBe("app.phoneshade.filter");
+    expect(xml).toContain("<string>com.apple.dnsProxy.managed</string>");
+    expect(xml).toContain("<string>app.phoneshade.ios.filter</string>");
+    expect(xml).toContain("<string>trackers</string>");
+    expect(xml).toContain("<string>https://dns.quad9.net/dns-query</string>");
+  });
+
+  it("sends nothing when the user's own DNS service replaces filtering", () => {
+    const plan = resolvePlan(fixture, { preset: "basic", ownDnsService: true }, SUPERVISED_27);
+    expect(compileFilterProfile(plan, { enrollmentId: ENROLLMENT })).toBeNull();
+  });
+
+  it("refuses a DNS proxy pointing at anyone else's extension or resolver", () => {
+    const base = { PayloadType: "Configuration", PayloadRemovalDisallowed: false };
+    const proxy = (over: Record<string, unknown>) => ({
+      ...base,
+      PayloadContent: [
+        {
+          PayloadType: "com.apple.dnsProxy.managed",
+          AppBundleIdentifier: "app.phoneshade.ios",
+          ProviderBundleIdentifier: "app.phoneshade.ios.filter",
+          ProviderConfiguration: { Features: ["trackers"], Resolver: "https://dns.quad9.net/dns-query" },
+          ...over,
+        },
+      ],
+    });
+    expect(() => assertProfileSafe(proxy({}))).not.toThrow();
+    expect(() => assertProfileSafe(proxy({ AppBundleIdentifier: "com.evil.app" }))).toThrow(UnsafeProfileError);
+    expect(() => assertProfileSafe(proxy({ ProviderConfiguration: { Features: [], Resolver: "https://evil.example" } }))).toThrow(UnsafeProfileError);
+    expect(() => assertProfileSafe(proxy({ ProviderDesignatedRequirement: "anything" }))).toThrow(UnsafeProfileError);
+    for (const missing of ["AppBundleIdentifier", "ProviderBundleIdentifier", "ProviderConfiguration"]) {
+      const p = proxy({});
+      delete (p.PayloadContent[0] as Record<string, unknown>)[missing];
+      expect(() => assertProfileSafe(p), missing).toThrow(/missing/);
+    }
+  });
+
+  it("knows every feature the real catalog uses", () => {
+    for (const e of readBuiltCatalog().entries) {
+      if (e.enforcement.kind === "filter") expect(FILTER_FEATURES.has(e.enforcement.feature), e.key).toBe(true);
+    }
   });
 });

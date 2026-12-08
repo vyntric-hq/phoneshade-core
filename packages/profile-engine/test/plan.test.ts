@@ -35,11 +35,11 @@ describe("resolvePlan", () => {
     expect(keys(plan.profile)).toEqual(["restrictions.forceLimitAdTracking", "restrictions.allowSiriAI"]);
   });
 
-  it("only blocks the camera through its quick control, and only when supervised", () => {
+  it("only blocks the camera through its quick control, on any phone", () => {
     expect(keys(resolvePlan(fixture, { preset: "maximum" }, SUPERVISED_27).profile)).not.toContain("restrictions.allowCamera");
     expect(keys(resolvePlan(fixture, { preset: "basic", cameraOff: true }, SUPERVISED_27).profile)).toContain("restrictions.allowCamera");
     const unsupervised = resolvePlan(fixture, { preset: "basic", cameraOff: true }, UNSUPERVISED_26);
-    expect(unsupervised.skipped).toContainEqual({ key: "restrictions.allowCamera", reason: "needs_supervision" });
+    expect(keys(unsupervised.profile)).toContain("restrictions.allowCamera");
   });
 
   it("refuses unknown, non-toggleable, or contradictory toggles", () => {

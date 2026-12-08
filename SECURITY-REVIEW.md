@@ -16,11 +16,18 @@ Scope: `packages/catalog` (schema, rules, validator, all YAML content, Apple sch
 | 6 | Info | Prototype pollution via `__proto__` in YAML is rejected by the strict schema; NaN is rejected. | No action. |
 | 7 | Medium | Lockdown Mode (in Maximum) blocks installing configuration files and enrolling, the same lock-out the forbidden `allowUIConfigurationProfileInstallation` key is banned for. | **Fixed.** Moved to custom-only until verified on a device in Phase 2 (DECISIONS §8). Rescue mode must explain it. |
 | 8 | Medium | iCloud Photos, Drive, and Keychain copy said data "stays on this phone". Turning sync off removes items held only in iCloud. | **Fixed.** Copy rewritten to say exactly that. These are custom-only. |
-| 9 | Medium | The filtering extension has no allowed enforcement path on unsupervised phones (a DNS proxy needs a payload the allow list refuses), and a Pro user's own DNS service would silently override it. | **Partly fixed.** The plan now reports filter items as skipped when the user's own DNS service is on. Enforcement method is an open decision for the Phase 1 checkpoint (DECISIONS §16). |
+| 9 | Medium | The filtering extension has no allowed enforcement path on unsupervised phones (a DNS proxy needs a payload the allow list refuses), and a Pro user's own DNS service would silently override it. | **Fixed.** Apple's schema shows the DNS proxy payload installs on unsupervised phones via MDM (iOS 15+). It is allowed only when it names Phone Shade's own app and extension, Quad9, and known features (DECISIONS §16). Filter items are reported as skipped when the user's own DNS service is on. Tests added. |
 | 10 | Low | Some items can't be fully undone (Keep Messages 1 Year, erase after ten tries, iOS updates). | **Fixed.** New `irreversible` flag; the app must confirm before applying. |
 | 11 | Low | Maximum blocked eSIM transfer and new-device setup together, which blocks moving to a new iPhone. | **Fixed.** Both moved to custom-only. |
 | 12 | Low | Silence Unknown Callers moved into "Screen Unknown Callers" in iOS 26. | **Fixed** path. Every Settings path is still to be checked on the 16 Pro in Phase 2. |
 | 13 | Low | `assertProfileSafe` checked only the top-level DNS key, and works on objects while the server will hold XML. | **Partly fixed.** DNS settings must be exactly HTTPS to an allowed host. An XML-level check is a Phase 2 task for the management server. |
 | 14 | Info | Basic contained two items a minority would notice: trusting workplace apps, and FaceTime remote control. | **Fixed.** Both moved to Enhanced with impact "low". |
 
-Open items carried into Phase 2: #9 (filter enforcement decision), #13 (XML-level allow-list check in the server), and device verification of Settings paths and Lockdown Mode behavior.
+Open items carried into Phase 2: #13 (XML-level allow-list check in the server), and device verification of Settings paths and Lockdown Mode behavior.
+
+### Phase 1 follow-up (2026-12-07)
+
+| # | Severity | Finding | Status |
+| --- | --- | --- | --- |
+| 15 | Info | The Camera control now works on unsupervised phones and on Starter. `allowCamera` is a plain restriction and removing Phone Shade lifts it; `allowedCameraRestrictionBundleIDs` stays forbidden, so no app is exempt. | Accepted. |
+| 16 | Medium | Adding `com.apple.dnsProxy.managed` widens the allow list. A loose check would let any app's extension see every lookup. | **Mitigated.** Only Phone Shade's exact bundle IDs, Quad9 as resolver, and known feature names are accepted; any other key is refused. Tests cover a foreign app, a foreign resolver, and an extra key. |
