@@ -1,0 +1,203 @@
+area: safari
+title: Safari
+entries:
+  - key: restrictions.safariForceFraudWarning
+    name: Safari warns about fake websites
+    explanation: Safari shows a warning before opening a site known for tricking people into giving away passwords.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    profile: { key: safariForceFraudWarning, value: true }
+
+  - key: restrictions.safariAllowPopups
+    name: Safari blocks pop-ups
+    explanation: Pop-up windows don't open on their own.
+    presets: [enhanced, maximum]
+    impact: low
+    profile: { key: safariAllowPopups, value: false }
+
+  - key: restrictions.safariAcceptCookies
+    name: Safari keeps fewer cookies
+    explanation: Only websites you actually visit can store cookies, not the companies behind their ads.
+    presets: [enhanced, maximum]
+    impact: low
+    note: "Apple's values: 0 never, 1 current website only, 1.5 websites visited, 2 always."
+    profile: { key: safariAcceptCookies, value: 1.5 }
+
+  - key: restrictions.safariAllowJavaScript
+    name: Websites can't run code
+    explanation: Websites can't run code in Safari, which stops most tracking and breaks many sites.
+    presets: []
+    impact: noticeable
+    profile: { key: safariAllowJavaScript, value: false }
+
+  - key: restrictions.safariAllowAutoFill
+    name: Safari doesn't fill in forms
+    explanation: Safari stops filling in passwords, addresses, and card numbers for you.
+    presets: []
+    impact: noticeable
+    profile: { key: safariAllowAutoFill, value: false }
+
+  - key: manual.safari.crossSiteTracking
+    name: Safari stops cross-site tracking
+    explanation: Companies can't follow you from one website to the next in Safari.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Apps, Safari, Prevent Cross-Site Tracking]
+      set: "On"
+      undo: "Off"
+      verify: self
+
+  - key: manual.safari.hideIpAddress
+    name: Safari hides your internet address
+    explanation: Trackers can't see your internet address, and with iCloud+ websites can't either.
+    presets: [enhanced, maximum]
+    impact: low
+    manual:
+      path: [Apps, Safari, Hide IP Address]
+      set: Trackers and Websites
+      undo: "Off"
+      verify: self
+
+  - key: manual.safari.adMeasurement
+    name: Safari doesn't report ad clicks
+    explanation: Safari stops telling advertisers which of their ads you clicked, even in its private form.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Apps, Safari, Privacy Preserving Ad Measurement]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.safari.applePayCheck
+    name: Websites can't check for Apple Pay
+    explanation: Websites can't ask whether you have Apple Pay set up.
+    presets: [enhanced, maximum]
+    impact: low
+    manual:
+      path: [Apps, Safari, Check for Apple Pay]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.safari.fingerprinting
+    name: Safari strips tracking in every tab
+    explanation: Safari removes tracking codes from links and hides details that make your phone easy to recognize, in every tab.
+    presets: [enhanced, maximum]
+    impact: low
+    manual:
+      path: [Apps, Safari, Advanced, Advanced Tracking and Fingerprinting Protection]
+      set: All Browsing
+      undo: Private Browsing
+      verify: self
+
+  - key: manual.safari.lockPrivateTabs
+    name: Private tabs stay locked
+    explanation: Your private tabs stay locked until Face ID sees you.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Apps, Safari, Require Face ID to Unlock Private Browsing]
+      set: "On"
+      undo: "Off"
+      verify: self
+
+  - key: manual.safari.searchEngine
+    name: A search engine that doesn't track you
+    explanation: Your searches go to DuckDuckGo, which doesn't keep a record of who searched for what.
+    presets: [maximum]
+    impact: noticeable
+    manual:
+      path: [Apps, Safari, Search Engine]
+      set: DuckDuckGo
+      undo: Your previous search engine
+      verify: self
+
+  - key: manual.safari.searchSuggestions
+    name: Typing isn't sent before you search
+    explanation: What you type in the address bar isn't sent to the search engine until you press Go.
+    presets: [enhanced, maximum]
+    impact: low
+    manual:
+      path: [Apps, Safari, Search Engine Suggestions]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.safari.safariSuggestions
+    name: Typing isn't sent to Apple
+    explanation: Safari stops sending what you type to Apple to suggest websites.
+    presets: [enhanced, maximum]
+    impact: low
+    manual:
+      path: [Apps, Safari, Safari Suggestions]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.safari.preloadTopHit
+    name: Safari waits for you to choose
+    explanation: Safari doesn't load the top search result until you tap it.
+    presets: [enhanced, maximum]
+    impact: none
+    manual:
+      path: [Apps, Safari, Preload Top Hit]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.safari.notSecureWarning
+    name: Warnings on unprotected pages
+    explanation: Safari warns you before you type into a page that isn't encrypted.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Apps, Safari, Not Secure Connection Warning]
+      set: "On"
+      undo: "Off"
+      verify: self
+
+  - key: manual.safari.cameraAsk
+    name: Websites ask before using the camera
+    explanation: No website can use your camera without asking you first.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Apps, Safari, Camera]
+      set: Ask
+      undo: Allow
+      verify: self
+
+  - key: manual.safari.microphoneAsk
+    name: Websites ask before using the microphone
+    explanation: No website can use your microphone without asking you first.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Apps, Safari, Microphone]
+      set: Ask
+      undo: Allow
+      verify: self
+
+  - key: manual.safari.locationAsk
+    name: Websites ask before using your location
+    explanation: No website can see your location without asking you first.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Apps, Safari, Location]
+      set: Ask
+      undo: Allow
+      verify: self
+
+  - key: manual.safari.blockAllCookies
+    name: Safari blocks all cookies
+    explanation: No website can store cookies, which also signs you out of most sites.
+    presets: []
+    impact: noticeable
+    manual:
+      path: [Apps, Safari, Block All Cookies]
+      set: "On"
+      undo: "Off"
+      verify: self

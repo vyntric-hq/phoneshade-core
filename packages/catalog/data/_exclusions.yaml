@@ -1,0 +1,118 @@
+# Every key in Apple's iOS Restrictions payload that Phone Shade does not use, and why.
+# A test fails if Apple adds a key that is neither in the catalog nor listed here, so each
+# new key gets a deliberate decision. Keys marked forbidden are also hard-coded in
+# src/rules.ts and refused by the profile engine at compile time.
+exclusions:
+  # Forbidden: locks a Settings page or account the user needs.
+  - { key: allowAccountModification, forbidden: true, reason: "Locks the Apple Account pages the user needs for Advanced Data Protection and recovery." }
+  - { key: allowAppCellularDataModification, forbidden: true, reason: "Locks a Settings page." }
+  - { key: allowBluetoothModification, forbidden: true, reason: "Locks Bluetooth settings and would break the Bluetooth quick control." }
+  - { key: allowCellularPlanModification, forbidden: true, reason: "Locks a Settings page." }
+  - { key: allowDefaultBrowserModification, forbidden: true, reason: "Locks a Settings page." }
+  - { key: allowDefaultCallingAppModification, forbidden: true, reason: "Locks a Settings page and touches calling." }
+  - { key: allowDefaultMessagingAppModification, forbidden: true, reason: "Locks a Settings page and touches messaging." }
+  - { key: allowDeviceNameModification, forbidden: true, reason: "Locks a Settings page; renaming the phone is a checklist step instead." }
+  - { key: allowDiagnosticSubmissionModification, forbidden: true, reason: "Locks the Analytics page; allowDiagnosticSubmission is used instead." }
+  - { key: allowEnablingRestrictions, forbidden: true, reason: "Locks Screen Time settings." }
+  - { key: allowESIMModification, forbidden: true, reason: "Locks a Settings page." }
+  - { key: allowFindMyFriendsModification, forbidden: true, reason: "Locks a Settings page." }
+  - { key: allowFingerprintModification, forbidden: true, reason: "Locks Face ID settings." }
+  - { key: allowNotificationsModification, forbidden: true, reason: "Locks notification settings." }
+  - { key: allowPasscodeModification, forbidden: true, reason: "Stops the user changing their own passcode." }
+  - { key: allowPersonalHotspotModification, forbidden: true, reason: "Locks a Settings page." }
+  - { key: allowWallpaperModification, forbidden: true, reason: "Locks a Settings page." }
+  - { key: allowEraseContentAndSettings, forbidden: true, reason: "Stops the user erasing their own phone." }
+  - { key: allowUIConfigurationProfileInstallation, forbidden: true, reason: "Would block re-enrolling after removal and the guided reinstall in rescue mode." }
+  - { key: allowHostPairing, forbidden: true, reason: "Breaks computer backups and the supervision helper." }
+  # Forbidden: could block Phone, Messages, or Phone Shade itself.
+  - { key: allowAppInstallation, forbidden: true, reason: "Removes the App Store." }
+  - { key: allowUIAppInstallation, forbidden: true, reason: "Removes the App Store." }
+  - { key: allowAppRemoval, forbidden: true, reason: "Stops the user deleting apps." }
+  - { key: allowSystemAppRemoval, forbidden: true, reason: "Stops the user deleting apps." }
+  - { key: allowListedAppBundleIDs, forbidden: true, reason: "Hides every app not listed, which could hide Phone, Messages, or Phone Shade." }
+  - { key: whitelistedAppBundleIDs, forbidden: true, reason: "Deprecated form of allowListedAppBundleIDs." }
+  - { key: blacklistedAppBundleIDs, forbidden: true, reason: "Deprecated form of blockedAppBundleIDs." }
+  - { key: blockedAppBundleIDs, forbidden: true, reason: "Hides apps, which could hide Phone, Messages, or Phone Shade." }
+  - { key: autonomousSingleAppModePermittedAppIDs, forbidden: true, reason: "Lets an app lock the phone into a single app." }
+  - { key: allowedCameraRestrictionBundleIDs, forbidden: true, reason: "Exempts apps from the camera block, which the Camera control promises nothing can bypass." }
+  - { key: allowChat, forbidden: true, reason: "Blocks iMessage." }
+  - { key: allowRCSMessaging, forbidden: true, reason: "Blocks messaging." }
+  - { key: allowVideoConferencing, forbidden: true, reason: "Blocks FaceTime calls." }
+  - { key: allowVoiceDialing, forbidden: true, reason: "Blocks calling." }
+  - { key: allowSatelliteConnection, forbidden: true, reason: "Blocks Emergency SOS via satellite." }
+  - { key: deniedICCIDsForiMessageFaceTime, forbidden: true, reason: "Blocks messaging and calling on a phone line." }
+  - { key: deniedICCIDsForRCS, forbidden: true, reason: "Blocks messaging on a phone line." }
+  # Forbidden: iOS updates are never delayed or blocked.
+  - { key: forceDelayedSoftwareUpdates, forbidden: true, reason: "Delays iOS updates. Removed by Apple in iOS 27." }
+  - { key: enforcedSoftwareUpdateDelay, forbidden: true, reason: "Delays iOS updates. Removed by Apple in iOS 27." }
+  - { key: allowRapidSecurityResponseInstallation, forbidden: true, reason: "Blocks security fixes. Removed by Apple in iOS 27." }
+  - { key: allowRapidSecurityResponseRemoval, forbidden: true, reason: "Concerns security fixes. Removed by Apple in iOS 27." }
+  - { key: allowOTAPKIUpdates, forbidden: true, reason: "Blocks certificate trust updates." }
+  # Forbidden: the user's own VPN and connectivity must keep working.
+  - { key: allowVPNCreation, forbidden: true, reason: "Would stop the user's own VPN app from working." }
+  - { key: forceWiFiToAllowedNetworksOnly, forbidden: true, reason: "Cuts the phone off from every Wi-Fi network." }
+  - { key: forceWiFiWhitelisting, forbidden: true, reason: "Deprecated form of forceWiFiToAllowedNetworksOnly." }
+  - { key: forceWiFiPowerOn, forbidden: true, reason: "Stops the user turning Wi-Fi off." }
+  # Forbidden: setting these would weaken a protection the phone already has.
+  - { key: allowCloudPrivateRelay, forbidden: true, reason: "Turning it off would remove iCloud Private Relay." }
+  - { key: allowMailPrivacyProtection, forbidden: true, reason: "Turning it off would remove Mail Privacy Protection." }
+  - { key: allowFindMyDevice, forbidden: true, reason: "Turning it off would stop a lost phone being found." }
+  - { key: allowFingerprintForUnlock, forbidden: true, reason: "Turning off Face ID pushes people to weaker unlock habits." }
+  - { key: allowUSBRestrictedMode, forbidden: true, reason: "Turning it off lets accessories connect to a locked phone." }
+  - { key: allowUnpairedExternalBootToRecovery, forbidden: true, reason: "Turning it on lets unknown computers boot the phone to recovery." }
+  - { key: allowPasswordAutoFill, forbidden: true, reason: "Turning it off pushes people to weaker, reused passwords." }
+  - { key: ratingApps, forbidden: true, reason: "An app rating limit could hide the Phone Shade app." }
+  - { key: ratingAppsExemptedBundleIDs, forbidden: true, reason: "Only meaningful with an app rating limit, which is forbidden." }
+  - { key: allowInAppPurchases, forbidden: true, reason: "Blocks purchases the user makes in their own apps." }
+  - { key: allowSafari, forbidden: true, reason: "Removes the browser the user needs for their account and subscription." }
+  - { key: allowPairedWatch, forbidden: true, reason: "Unpairs the user's Apple Watch." }
+  # Forbidden: hands a third party control or observation of the phone.
+  - { key: forceClassroomAutomaticallyJoinClasses, forbidden: true, reason: "Grants a teacher control without asking." }
+  - { key: forceClassroomRequestPermissionToLeaveClasses, forbidden: true, reason: "Grants a teacher control." }
+  - { key: forceClassroomUnpromptedAppAndDeviceLock, forbidden: true, reason: "Lets a teacher lock the phone without asking." }
+  - { key: forceClassroomUnpromptedScreenObservation, forbidden: true, reason: "Lets a teacher watch the screen without asking." }
+
+  # Not used: about content, purchases, or convenience rather than what the phone shares.
+  - { key: allowAirPrint, reason: "Turning off printing entirely is not about privacy." }
+  - { key: allowAppsToBeHidden, reason: "A personal convenience feature, not about sharing." }
+  - { key: allowAppsToBeLocked, reason: "Locking apps protects privacy, so it is never turned off." }
+  - { key: allowAutoCorrection, reason: "Typing aid that stays on the phone." }
+  - { key: allowAutoDim, reason: "iPad display setting." }
+  - { key: allowAutomaticAppDownloads, reason: "Convenience setting, not about sharing." }
+  - { key: allowBookstore, reason: "Content setting, not about sharing." }
+  - { key: allowBookstoreErotica, reason: "Content rating, not about sharing." }
+  - { key: allowContinuousPathKeyboard, reason: "Typing aid that stays on the phone." }
+  - { key: allowExplicitContent, reason: "Content rating, not about sharing." }
+  - { key: allowGameCenter, reason: "Removes an app; Game Center privacy is handled by checklist steps instead." }
+  - { key: allowGlobalBackgroundFetchWhenRoaming, reason: "Data-cost setting, not about sharing." }
+  - { key: allowiTunes, reason: "Removes an app, not about sharing." }
+  - { key: allowKeyboardShortcuts, reason: "Typing aid that stays on the phone." }
+  - { key: allowLiveVoicemail, reason: "Transcription happens on the phone; turning it off adds nothing." }
+  - { key: allowMultiplayerGaming, reason: "Content setting, not about sharing." }
+  - { key: allowMusicService, reason: "Content setting, not about sharing." }
+  - { key: allowNews, reason: "Removes an app, not about sharing." }
+  - { key: allowPodcasts, reason: "Removes an app, not about sharing." }
+  - { key: allowRadioService, reason: "Content setting, not about sharing." }
+  - { key: allowSafariHistoryClearing, reason: "Turning it off would stop the user clearing their history." }
+  - { key: allowSafariPrivateBrowsing, reason: "Turning it off would remove private browsing." }
+  - { key: allowScreenShot, reason: "Blocks screenshots, which hurts more than it protects." }
+  - { key: allowSpellCheck, reason: "Typing aid that stays on the phone." }
+  - { key: allowAppleIntelligenceReport, reason: "Turning it off would remove the user's record of Apple Intelligence requests." }
+  - { key: allowedExternalIntelligenceWorkspaceIDs, reason: "Workplace setting for business ChatGPT accounts." }
+  - { key: forceAssistantProfanityFilter, reason: "Content filter, not about sharing." }
+  - { key: forceITunesStorePasswordEntry, reason: "Purchase control, not about sharing." }
+  - { key: ratingMovies, reason: "Parental content rating." }
+  - { key: ratingRegion, reason: "Parental content rating." }
+  - { key: ratingTVShows, reason: "Parental content rating." }
+  - { key: allowPhotoStream, reason: "My Photo Stream no longer exists." }
+  - { key: allowSharedDeviceTemporarySession, reason: "Shared iPad only." }
+  # Not used: only affects apps installed by an organization, and Phone Shade installs none.
+  - { key: allowEnterpriseBookBackup, reason: "Only affects books installed by an organization." }
+  - { key: allowEnterpriseBookMetadataSync, reason: "Only affects books installed by an organization." }
+  - { key: allowManagedAppsCloudSync, reason: "Only affects apps installed by an organization." }
+  - { key: allowManagedToWriteUnmanagedContacts, reason: "Only affects apps installed by an organization." }
+  - { key: allowUnmanagedToReadManagedContacts, reason: "Only affects apps installed by an organization." }
+  - { key: allowOpenFromManagedToUnmanaged, reason: "Only affects apps installed by an organization." }
+  - { key: allowOpenFromUnmanagedToManaged, reason: "Only affects apps installed by an organization." }
+  - { key: requireManagedPasteboard, reason: "Only affects apps installed by an organization." }
+  - { key: forceAirDropUnmanaged, reason: "Only affects apps installed by an organization." }

@@ -1,0 +1,75 @@
+area: apple-account-and-icloud
+title: Your Apple Account and iCloud
+entries:
+  - key: manual.icloud.privateRelay
+    name: iCloud Private Relay
+    explanation: With an iCloud+ plan, websites you open in Safari can't see your exact location or your internet address.
+    presets: [enhanced, maximum]
+    impact: low
+    note: Needs iCloud+. Some hotel and café Wi-Fi sign-in pages need it paused, which rescue mode explains.
+    manual:
+      path: [Your name, iCloud, Private Relay]
+      set: "On"
+      undo: "Off"
+      verify: self
+
+  - key: manual.icloud.relayCountryOnly
+    name: Websites only see your country
+    explanation: With Private Relay, websites learn your country and time zone, not your city.
+    presets: [maximum]
+    impact: noticeable
+    manual:
+      path: [Your name, iCloud, Private Relay, IP Address Location]
+      set: Use Country and Time Zone
+      undo: Maintain General Location
+      verify: self
+
+  - key: manual.icloud.webAccess
+    name: iCloud on the web is off
+    explanation: Your iCloud data can't be opened from a web browser, only from your own devices.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Your name, iCloud, Access iCloud Data on the Web]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.account.signInWithApple
+    name: Old app sign-ins are removed
+    explanation: Apps you no longer use lose their link to your Apple Account.
+    presets: [maximum]
+    impact: none
+    manual:
+      path: [Your name, Sign-In & Security, Sign in with Apple]
+      set: Stop using it for apps you no longer use
+      undo: Sign in to the app again
+      verify: self
+
+  - key: restrictions.allowCloudBackup
+    name: iCloud Backup is off
+    explanation: Your phone stops backing itself up to iCloud, so back it up to a computer instead.
+    presets: []
+    impact: noticeable
+    profile: { key: allowCloudBackup, value: false }
+
+  - key: restrictions.allowCloudKeychainSync
+    name: Passwords stop syncing
+    explanation: Your saved passwords stop syncing through iCloud, so passwords saved only on other devices won't be here.
+    presets: []
+    impact: noticeable
+    profile: { key: allowCloudKeychainSync, value: false }
+
+  - key: restrictions.allowCloudPhotoLibrary
+    name: Photos stop syncing to iCloud
+    explanation: Your photos stop syncing through iCloud, and photos not fully downloaded to this phone are removed from it.
+    presets: []
+    impact: noticeable
+    profile: { key: allowCloudPhotoLibrary, value: false }
+
+  - key: restrictions.allowCloudDocumentSync
+    name: Files stop syncing to iCloud
+    explanation: Documents and app data stop syncing through iCloud, and files kept only in iCloud are removed from this phone.
+    presets: []
+    impact: noticeable
+    profile: { key: allowCloudDocumentSync, value: false }

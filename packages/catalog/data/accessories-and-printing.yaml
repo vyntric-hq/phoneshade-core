@@ -1,0 +1,44 @@
+area: accessories-and-printing
+title: Accessories, drives, and printing
+entries:
+  - key: restrictions.allowAirPrintiBeaconDiscovery
+    name: Printers can't announce themselves by beacon
+    explanation: Your phone ignores Bluetooth beacons that advertise printers.
+    presets: [enhanced, maximum]
+    impact: none
+    profile: { key: allowAirPrintiBeaconDiscovery, value: false }
+
+  - key: restrictions.allowFilesUSBDriveAccess
+    name: Plugged-in drives can't be opened
+    explanation: The Files app can't open drives plugged into the phone.
+    presets: [maximum]
+    impact: low
+    profile: { key: allowFilesUSBDriveAccess, value: false }
+
+  - key: restrictions.allowFilesNetworkDriveAccess
+    name: Network drives can't be opened
+    explanation: The Files app can't connect to shared drives on a network.
+    presets: [maximum]
+    impact: low
+    profile: { key: allowFilesNetworkDriveAccess, value: false }
+
+  - key: restrictions.forceAirPrintTrustedTLSRequirement
+    name: Printing needs a trusted connection
+    explanation: Your phone only prints to printers that can prove who they are.
+    presets: [maximum]
+    impact: low
+    profile: { key: forceAirPrintTrustedTLSRequirement, value: true }
+
+  - key: restrictions.allowAirPrintCredentialsStorage
+    name: Printer passwords aren't saved
+    explanation: Your phone forgets the names and passwords used for printers.
+    presets: [maximum]
+    impact: low
+    profile: { key: allowAirPrintCredentialsStorage, value: false }
+
+  - key: restrictions.allowNFC
+    name: Tap features are off
+    explanation: Tap to pay, transit cards, and tags you tap with the phone stop working.
+    presets: []
+    impact: noticeable
+    profile: { key: allowNFC, value: false }

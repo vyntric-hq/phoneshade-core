@@ -1,0 +1,82 @@
+area: lock-screen
+title: Lock Screen
+entries:
+  - key: restrictions.allowLockScreenTodayView
+    name: Widgets stay hidden until you unlock
+    explanation: Your widgets and Today view only show after you unlock the phone.
+    presets: [enhanced, maximum]
+    impact: low
+    profile: { key: allowLockScreenTodayView, value: false }
+
+  - key: restrictions.allowPassbookWhileLocked
+    name: Wallet alerts wait for an unlock
+    explanation: Alerts from Wallet passes don't appear until you unlock the phone.
+    presets: [enhanced, maximum]
+    impact: low
+    profile: { key: allowPassbookWhileLocked, value: false }
+
+  - key: restrictions.allowLockScreenNotificationsView
+    name: Older alerts stay hidden until you unlock
+    explanation: Your list of past notifications only shows after you unlock the phone.
+    presets: [maximum]
+    impact: noticeable
+    profile: { key: allowLockScreenNotificationsView, value: false }
+
+  - key: restrictions.allowLockScreenControlCenter
+    name: Control Center needs an unlock
+    explanation: Control Center only opens after you unlock, so nobody can switch on airplane mode on a locked phone.
+    presets: [maximum]
+    impact: noticeable
+    profile: { key: allowLockScreenControlCenter, value: false }
+
+  - key: restrictions.allowAssistantWhileLocked
+    name: Siri waits until you unlock
+    explanation: Siri only answers after you unlock the phone, and Emergency SOS with the buttons still works.
+    presets: []
+    impact: low
+    note: Kept out of every preset because some people call for help through Siri on a locked phone.
+    profile: { key: allowAssistantWhileLocked, value: false }
+
+  - key: manual.lockScreen.previews
+    name: Message text hides until you unlock
+    explanation: Notifications on the Lock Screen show who wrote, not what they wrote, until you unlock.
+    presets: [enhanced, maximum]
+    impact: low
+    manual:
+      path: [Notifications, Show Previews]
+      set: When Unlocked
+      undo: Always
+      verify: self
+
+  - key: manual.lockScreen.replyWithMessage
+    name: Replies need an unlock
+    explanation: Nobody can answer your messages from the Lock Screen.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Face ID & Passcode, Reply with Message]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.lockScreen.homeControl
+    name: Home controls need an unlock
+    explanation: Your smart lights, locks, and cameras can't be controlled from the Lock Screen.
+    presets: [enhanced, maximum]
+    impact: low
+    manual:
+      path: [Face ID & Passcode, Home Control]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.lockScreen.accessories
+    name: Cables wait for an unlock
+    explanation: Accessories can't connect to a phone that has been locked for more than an hour.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Face ID & Passcode, Accessories]
+      set: "Off"
+      undo: "On"
+      verify: self

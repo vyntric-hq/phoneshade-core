@@ -1,0 +1,137 @@
+# Each permission page lists the apps that asked. The step is to switch off any app
+# that doesn't need it; the app will ask again if it really does.
+area: app-permissions
+title: What apps can see
+entries:
+  - key: manual.permissions.contacts
+    name: Only the apps you choose see your contacts
+    explanation: Switch off any app in the list that doesn't need your contacts.
+    presets: [enhanced, maximum]
+    impact: low
+    manual: { path: [Privacy & Security, Contacts], set: Only apps that need it, undo: Allow the app again, verify: self }
+
+  - key: manual.permissions.photos
+    name: Only the apps you choose see your photos
+    explanation: Set apps to Limited Access or None unless they really need your whole library.
+    presets: [enhanced, maximum]
+    impact: low
+    manual: { path: [Privacy & Security, Photos], set: Limited Access or None, undo: Full Access, verify: self }
+
+  - key: manual.permissions.microphone
+    name: Only the apps you choose can listen
+    explanation: Switch off microphone access for any app that doesn't need to hear you.
+    presets: [enhanced, maximum]
+    impact: low
+    manual: { path: [Privacy & Security, Microphone], set: Only apps that need it, undo: Allow the app again, verify: self }
+
+  - key: manual.permissions.camera
+    name: Only the apps you choose see your camera
+    explanation: Switch off camera access for any app that doesn't need it.
+    presets: [enhanced, maximum]
+    impact: low
+    manual: { path: [Privacy & Security, Camera], set: Only apps that need it, undo: Allow the app again, verify: self }
+
+  - key: manual.permissions.bluetooth
+    name: Only the apps you choose find nearby devices
+    explanation: Apps with Bluetooth access can sense devices around you, so switch off any that don't need it.
+    presets: [enhanced, maximum]
+    impact: low
+    manual: { path: [Privacy & Security, Bluetooth], set: Only apps that need it, undo: Allow the app again, verify: self }
+
+  - key: manual.permissions.localNetwork
+    name: Only the apps you choose see your home network
+    explanation: Apps with this access can list the devices on your Wi-Fi, so switch off any that don't need it.
+    presets: [enhanced, maximum]
+    impact: low
+    manual: { path: [Privacy & Security, Local Network], set: Only apps that need it, undo: Allow the app again, verify: self }
+
+  - key: manual.permissions.calendars
+    name: Only the apps you choose see your calendar
+    explanation: Switch off calendar access for any app that doesn't need it.
+    presets: [enhanced, maximum]
+    impact: low
+    manual: { path: [Privacy & Security, Calendars], set: Only apps that need it, undo: Allow the app again, verify: self }
+
+  - key: manual.permissions.reminders
+    name: Only the apps you choose see your reminders
+    explanation: Switch off reminders access for any app that doesn't need it.
+    presets: [maximum]
+    impact: low
+    manual: { path: [Privacy & Security, Reminders], set: Only apps that need it, undo: Allow the app again, verify: self }
+
+  - key: manual.permissions.health
+    name: Only the apps you choose see your health data
+    explanation: Check which apps can read each kind of health data and switch off what they don't need.
+    presets: [maximum]
+    impact: low
+    manual: { path: [Privacy & Security, Health], set: Only data each app needs, undo: Allow the data again, verify: self }
+
+  - key: manual.permissions.motion
+    name: Only the apps you choose see your movement
+    explanation: Switch off motion and fitness access for apps that don't track exercise.
+    presets: [maximum]
+    impact: low
+    manual: { path: [Privacy & Security, Motion & Fitness], set: Only apps that need it, undo: Allow the app again, verify: self }
+
+  - key: manual.permissions.media
+    name: Only the apps you choose see your music
+    explanation: Switch off access to your music library for apps that don't play music.
+    presets: [maximum]
+    impact: low
+    manual: { path: [Privacy & Security, Media & Apple Music], set: Only apps that need it, undo: Allow the app again, verify: self }
+
+  - key: manual.permissions.files
+    name: Only the apps you choose see your files
+    explanation: Switch off access to your files and folders for apps that don't need it.
+    presets: [maximum]
+    impact: low
+    manual: { path: [Privacy & Security, Files & Folders], set: Only apps that need it, undo: Allow the app again, verify: self }
+
+  - key: manual.permissions.focus
+    name: Only the apps you choose see your Focus
+    explanation: Switch off Focus access for apps that don't need to know when you're busy.
+    presets: [maximum]
+    impact: low
+    manual: { path: [Privacy & Security, Focus], set: Only apps that need it, undo: Allow the app again, verify: self }
+
+  - key: manual.permissions.speechRecognition
+    name: Only the apps you choose hear your speech
+    explanation: Switch off speech recognition for apps that don't need to turn your voice into text.
+    presets: [maximum]
+    impact: low
+    manual: { path: [Privacy & Security, Speech Recognition], set: Only apps that need it, undo: Allow the app again, verify: self }
+
+  - key: manual.permissions.home
+    name: Only the apps you choose see your home devices
+    explanation: Switch off access to your smart home for apps that don't control it.
+    presets: [maximum]
+    impact: low
+    manual: { path: [Privacy & Security, HomeKit], set: Only apps that need it, undo: Allow the app again, verify: self }
+
+  - key: manual.permissions.nearbyInteractions
+    name: Only the apps you choose sense nearby phones
+    explanation: Switch off nearby interaction for apps that don't need to know how close other devices are.
+    presets: [maximum]
+    impact: low
+    manual: { path: [Privacy & Security, Nearby Interactions], set: Only apps that need it, undo: Allow the app again, verify: self }
+
+  - key: manual.permissions.research
+    name: Only the apps you choose get research data
+    explanation: Switch off research sensor and usage data for studies you no longer take part in.
+    presets: [maximum]
+    impact: low
+    manual: { path: [Privacy & Security, Research Sensor & Usage Data], set: Only studies you're in, undo: Allow the study again, verify: self }
+
+  - key: manual.permissions.accessories
+    name: Only the apps you choose find accessories
+    explanation: Switch off accessory access for apps that don't connect to your gadgets.
+    presets: [maximum]
+    impact: low
+    manual: { path: [Privacy & Security, Accessories], set: Only apps that need it, undo: Allow the app again, verify: self }
+
+  - key: manual.permissions.passkeysForBrowsers
+    name: Only the browsers you choose use your passkeys
+    explanation: Switch off passkey access for browsers you don't use.
+    presets: [maximum]
+    impact: low
+    manual: { path: [Privacy & Security, Passkeys Access for Web Browsers], set: Only browsers you use, undo: Allow the browser again, verify: self }

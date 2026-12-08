@@ -1,0 +1,111 @@
+# Phone and Messages themselves are never blocked; these only change what they share.
+area: messages-and-calls
+title: Messages, Mail, and calls
+entries:
+  - key: manual.messages.readReceipts
+    name: Read receipts are off
+    explanation: People can't see when you've read their messages.
+    presets: [enhanced, maximum]
+    impact: low
+    manual:
+      path: [Apps, Messages, Send Read Receipts]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.messages.unknownSenders
+    name: Messages from strangers wait in a list
+    explanation: Texts from people you don't know go to a separate list, without alerts.
+    presets: [enhanced, maximum]
+    impact: low
+    manual:
+      path: [Apps, Messages, Screen Unknown Senders]
+      set: "On"
+      undo: "Off"
+      verify: self
+
+  - key: manual.messages.shareNameAndPhoto
+    name: Your name and photo go to contacts only
+    explanation: Only people in your contacts automatically get your name and photo.
+    presets: [enhanced, maximum]
+    impact: none
+    manual:
+      path: [Apps, Messages, Share Name and Photo, Share Automatically]
+      set: Contacts Only
+      undo: Always Ask
+      verify: self
+
+  - key: manual.messages.sharedWithYou
+    name: Shared links stay in Messages
+    explanation: Links and photos from your chats stop appearing in other apps.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Apps, Messages, Shared with You]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.messages.contactKeyVerification
+    name: Confirm who you're texting
+    explanation: You can check that you're messaging the person you think you are.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Your name, Contact Key Verification, Verification in iMessage]
+      set: "On"
+      undo: "Off"
+      verify: self
+
+  - key: manual.messages.keepForOneYear
+    name: Old messages are deleted after a year
+    explanation: Messages older than a year are deleted from your phone.
+    presets: []
+    impact: noticeable
+    irreversible: true
+    manual:
+      path: [Apps, Messages, Keep Messages]
+      set: 1 Year
+      undo: Forever
+      verify: self
+
+  - key: manual.mail.protectActivity
+    name: Senders can't tell when you read email
+    explanation: Senders can't see when you open their emails or where you are when you do.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Apps, Mail, Privacy Protection, Protect Mail Activity]
+      set: "On"
+      undo: "Off"
+      verify: self
+
+  - key: manual.facetime.livePhotos
+    name: No Live Photos of you on FaceTime
+    explanation: People on a FaceTime call can't take Live Photos of you.
+    presets: [enhanced, maximum]
+    impact: none
+    manual:
+      path: [Apps, FaceTime, FaceTime Live Photos]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.phone.silenceUnknownCallers
+    name: Calls from strangers go to voicemail
+    explanation: Calls from numbers you don't know go straight to voicemail.
+    presets: []
+    impact: noticeable
+    note: Never in a preset, because it can hide calls from a doctor or a delivery.
+    manual:
+      path: [Apps, Phone, Screen Unknown Callers]
+      set: Silence
+      undo: Never
+      verify: self
+
+  - key: restrictions.allowCallRecording
+    name: Calls can't be recorded
+    explanation: Call recording is switched off on this phone.
+    presets: []
+    impact: low
+    profile: { key: allowCallRecording, value: false }

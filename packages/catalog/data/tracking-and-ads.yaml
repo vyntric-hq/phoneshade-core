@@ -1,0 +1,49 @@
+area: tracking-and-ads
+title: Tracking and ads
+entries:
+  - key: restrictions.forceLimitAdTracking
+    name: Apps can't ask to track you
+    explanation: Apps can no longer ask to follow what you do across other apps and websites.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    profile: { key: forceLimitAdTracking, value: true }
+
+  - key: restrictions.allowApplePersonalizedAdvertising
+    name: Apple's ads aren't personalized
+    explanation: Ads in the App Store, Apple News, and Stocks stop using what Apple knows about you.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    profile: { key: allowApplePersonalizedAdvertising, value: false }
+
+  - key: manual.tracking.appPrivacyReport
+    name: A record of what apps do
+    explanation: Your phone keeps a private record of which apps used your data and which websites they contacted.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Privacy & Security, App Privacy Report]
+      set: Turn On App Privacy Report
+      undo: Turn Off App Privacy Report
+      verify: self
+
+  - key: manual.tracking.personalizedRecommendations
+    name: Apple's stores stop personalizing
+    explanation: The App Store and other Apple stores stop using your downloads and purchases to choose what to show you.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Your name, Media & Purchases, View Account, Personalized Recommendations]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.tracking.intelligenceReport
+    name: A record of Apple Intelligence requests
+    explanation: Your phone keeps a list of requests sent to Apple's private servers, so you can see exactly what left the phone.
+    presets: [maximum]
+    impact: none
+    manual:
+      path: [Privacy & Security, Apple Intelligence Report]
+      set: Last 7 Days
+      undo: "Off"
+      verify: self

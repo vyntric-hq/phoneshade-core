@@ -1,0 +1,178 @@
+# Apple Intelligence runs on the phone or on Apple's private servers, so most of it stays
+# available. The presets only stop requests going to outside companies.
+area: siri-and-intelligence
+title: Siri and Apple Intelligence
+entries:
+  - key: restrictions.allowExternalIntelligenceIntegrations
+    name: Siri doesn't pass questions to ChatGPT
+    explanation: Siri and Writing Tools stop sending your requests to outside companies like OpenAI.
+    presets: [enhanced, maximum]
+    impact: low
+    profile: { key: allowExternalIntelligenceIntegrations, value: false }
+
+  - key: restrictions.allowExternalIntelligenceIntegrationsSignIn
+    name: Outside AI services don't know it's you
+    explanation: If an outside service is ever used, it's used without signing in to your account there.
+    presets: [enhanced, maximum]
+    impact: none
+    profile: { key: allowExternalIntelligenceIntegrationsSignIn, value: false }
+
+  - key: restrictions.allowSpotlightInternetResults
+    name: Search stays on your phone
+    explanation: Searching from the Home Screen stops sending what you type to Apple for web suggestions.
+    presets: [enhanced, maximum]
+    impact: low
+    profile: { key: allowSpotlightInternetResults, value: false }
+
+  - key: restrictions.allowAssistantUserGeneratedContent
+    name: Siri skips pages anyone can edit
+    explanation: Siri stops pulling answers from websites whose content anyone can write.
+    presets: [maximum]
+    impact: low
+    profile: { key: allowAssistantUserGeneratedContent, value: false }
+
+  - key: manual.siri.deleteHistory
+    name: Siri history is deleted
+    explanation: Everything Apple has kept from your Siri and dictation requests is deleted.
+    presets: [enhanced, maximum]
+    impact: none
+    manual:
+      path: [Apple Intelligence & Siri, Siri & Dictation History, Delete Siri & Dictation History]
+      set: Deleted
+      undo: History builds up again on its own
+      verify: self
+
+  - key: manual.siri.learnFromApps
+    name: Siri doesn't learn from your apps
+    explanation: Siri stops studying how you use each app to make suggestions.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Apple Intelligence & Siri, Apps, Each app, Learn from this App]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.siri.suggestionNotifications
+    name: No suggestion pop-ups from Siri
+    explanation: Siri stops sending notifications that suggest things to do based on your habits.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Apple Intelligence & Siri, Suggestions, Allow Notifications]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.siri.suggestionsWhenSharing
+    name: No suggested people when sharing
+    explanation: The share sheet stops suggesting people based on who you talk to most.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Apple Intelligence & Siri, Suggestions, Show When Sharing]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.siri.listening
+    name: Siri only listens when you press the button
+    explanation: Siri stops listening for its name and only starts when you hold the side button.
+    presets: []
+    impact: low
+    manual:
+      path: [Apple Intelligence & Siri, Talk to Siri]
+      set: "Off"
+      undo: "\"Siri\" or \"Hey Siri\""
+      verify: self
+
+  - key: restrictions.allowAssistant
+    name: Siri is off
+    explanation: Siri stops listening and answering.
+    presets: []
+    impact: noticeable
+    profile: { key: allowAssistant, value: false }
+
+  - key: restrictions.allowSiriAI
+    name: Siri without Apple Intelligence
+    explanation: Siri stops using Apple Intelligence features.
+    presets: []
+    impact: noticeable
+    profile: { key: allowSiriAI, value: false }
+
+  - key: restrictions.allowWritingTools
+    name: Writing Tools are off
+    explanation: Apple Intelligence stops offering to rewrite or summarize your text.
+    presets: []
+    impact: noticeable
+    profile: { key: allowWritingTools, value: false }
+
+  - key: restrictions.allowGenmoji
+    name: Genmoji is off
+    explanation: You can't make new Genmoji.
+    presets: []
+    impact: low
+    profile: { key: allowGenmoji, value: false }
+
+  - key: restrictions.allowImagePlayground
+    name: Image Playground is off
+    explanation: You can't create images with Image Playground.
+    presets: []
+    impact: low
+    profile: { key: allowImagePlayground, value: false }
+
+  - key: restrictions.allowImageWand
+    name: Image Wand is off
+    explanation: Notes can't turn your sketches into images.
+    presets: []
+    impact: low
+    profile: { key: allowImageWand, value: false }
+
+  - key: restrictions.allowMailSummary
+    name: Mail summaries are off
+    explanation: Mail stops summarizing your emails.
+    presets: []
+    impact: low
+    profile: { key: allowMailSummary, value: false }
+
+  - key: restrictions.allowMailSmartReplies
+    name: Mail reply suggestions are off
+    explanation: Mail stops suggesting replies to your emails.
+    presets: []
+    impact: low
+    profile: { key: allowMailSmartReplies, value: false }
+
+  - key: restrictions.allowNotesTranscription
+    name: Notes doesn't turn recordings into text
+    explanation: Audio you record in Notes isn't written out as text.
+    presets: []
+    impact: low
+    profile: { key: allowNotesTranscription, value: false }
+
+  - key: restrictions.allowNotesTranscriptionSummary
+    name: Notes doesn't summarize recordings
+    explanation: Notes stops summarizing audio you record.
+    presets: []
+    impact: low
+    profile: { key: allowNotesTranscriptionSummary, value: false }
+
+  - key: restrictions.allowSafariSummary
+    name: Safari summaries are off
+    explanation: Safari stops summarizing web pages.
+    presets: []
+    impact: low
+    profile: { key: allowSafariSummary, value: false }
+
+  - key: restrictions.allowVisualIntelligenceSummary
+    name: Visual intelligence doesn't summarize
+    explanation: Pointing the camera at text no longer creates a summary of it.
+    presets: []
+    impact: low
+    profile: { key: allowVisualIntelligenceSummary, value: false }
+
+  - key: restrictions.allowPersonalizedHandwritingResults
+    name: No text in your handwriting
+    explanation: Your phone stops writing text that imitates your handwriting.
+    presets: []
+    impact: low
+    profile: { key: allowPersonalizedHandwritingResults, value: false }

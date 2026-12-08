@@ -1,0 +1,186 @@
+# Location Services itself always stays on: Emergency Calls & SOS and Find My depend on it.
+area: location
+title: Location
+entries:
+  - key: manual.location.reviewApps
+    name: Only the apps you choose see your location
+    explanation: Set each app to While Using, Ask Next Time, or Never, so none follow you in the background.
+    presets: [enhanced, maximum]
+    impact: low
+    manual:
+      path: [Privacy & Security, Location Services]
+      set: While Using, Ask, or Never for each app
+      undo: Choose Always for an app again
+      verify: self
+
+  - key: manual.location.approximate
+    name: Apps get your area, not your exact spot
+    explanation: Apps that only need your town, like weather, stop getting your precise position.
+    presets: [enhanced, maximum]
+    impact: low
+    manual:
+      path: [Privacy & Security, Location Services, Each app, Precise Location]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.location.statusBarIcon
+    name: See when the phone uses your location
+    explanation: A small arrow appears at the top of the screen whenever the phone itself uses your location.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Privacy & Security, Location Services, System Services, Status Bar Icon]
+      set: "On"
+      undo: "Off"
+      verify: self
+
+  - key: manual.location.significantLocations
+    name: Your phone forgets places you visit
+    explanation: Your phone stops keeping a list of the places you go most often.
+    presets: [enhanced, maximum]
+    impact: low
+    manual:
+      path: [Privacy & Security, Location Services, System Services, Significant Locations]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.location.appleAds
+    name: Apple's ads don't use your location
+    explanation: Ads from Apple stop using where you are to choose what to show.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Privacy & Security, Location Services, System Services, Location-Based Apple Ads]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.location.suggestions
+    name: Suggestions don't use your location
+    explanation: Apple's suggestions in Search and Safari stop using where you are.
+    presets: [enhanced, maximum]
+    impact: low
+    manual:
+      path: [Privacy & Security, Location Services, System Services, Location-Based Suggestions]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.location.alerts
+    name: Reminders don't use your location
+    explanation: Reminders that go off when you arrive somewhere stop working, and your location stays out of them.
+    presets: [maximum]
+    impact: noticeable
+    manual:
+      path: [Privacy & Security, Location Services, System Services, Location-Based Alerts]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.location.iphoneAnalytics
+    name: Usage reports leave out your location
+    explanation: Reports about how the phone works stop including where you are.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Privacy & Security, Location Services, System Services, iPhone Analytics]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.location.popularNearMe
+    name: No "popular near me" tracking
+    explanation: Apple stops using where you buy and use apps to suggest what's popular nearby.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Privacy & Security, Location Services, System Services, Popular Near Me]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.location.routingTraffic
+    name: Your trips don't feed traffic maps
+    explanation: Your phone stops sending Apple your speed and travel times for traffic information.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Privacy & Security, Location Services, System Services, Routing & Traffic]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.location.improveMaps
+    name: Your places don't improve Maps
+    explanation: Apple stops using places you often visit to improve Maps.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Privacy & Security, Location Services, System Services, Improve Maps]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.location.merchantId
+    name: Apple Pay doesn't look up shops
+    explanation: Apple Pay stops using your location to name the shop where you paid.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Privacy & Security, Location Services, System Services, Apple Pay Merchant Identification]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.location.networking
+    name: Nearby Wi-Fi isn't reported
+    explanation: Your phone stops sending Apple the Wi-Fi networks around you.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Privacy & Security, Location Services, System Services, Networking & Wireless]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.location.systemCustomization
+    name: Appearance doesn't use your location
+    explanation: Your phone stops using your location for things like switching to dark mode at sunset.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Privacy & Security, Location Services, System Services, System Customization]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.location.camera
+    name: Photos don't record where you took them
+    explanation: New photos and videos are saved without the place they were taken.
+    presets: [maximum]
+    impact: noticeable
+    manual:
+      path: [Privacy & Security, Location Services, Camera]
+      set: Never
+      undo: While Using the App
+      verify: self
+
+  - key: manual.location.shareMyLocation
+    name: Friends and family stop seeing where you are
+    explanation: People you share your location with in Find My stop seeing where you are.
+    presets: []
+    impact: noticeable
+    manual:
+      path: [Privacy & Security, Location Services, Share My Location]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: restrictions.allowFindMyFriends
+    name: Location sharing with people is off
+    explanation: Find My stops sharing your location with friends and family, and you can't turn it back on yourself.
+    presets: []
+    impact: noticeable
+    profile: { key: allowFindMyFriends, value: false }

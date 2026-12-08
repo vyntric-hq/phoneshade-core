@@ -1,0 +1,16 @@
+# Driven by the Camera quick control, never by a preset. Location and Bluetooth quick
+# controls have no catalog entry because they switch the phone's own settings directly.
+area: quick-controls
+title: Quick controls
+entries:
+  - key: restrictions.allowCamera
+    name: Camera is off
+    explanation: No app can use the camera until you turn it back on.
+    presets: []
+    impact: noticeable
+    customizable: false
+    quickControl: camera
+    note: >-
+      Apple's schema marks allowCamera as not needing supervision on iOS. The brief limits the
+      Camera control to supervised phones; see DECISIONS.md.
+    profile: { key: allowCamera, value: false }

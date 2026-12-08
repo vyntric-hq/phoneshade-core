@@ -1,0 +1,31 @@
+area: games
+title: Games
+entries:
+  - key: manual.games.nearbyPlayers
+    name: Nearby players can't find you
+    explanation: Players near you can't find you in Game Center.
+    presets: [enhanced, maximum]
+    impact: none
+    manual:
+      path: [Game Center, Nearby Players]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.games.privateActivity
+    name: Your game activity stays private
+    explanation: Only you can see your Game Center name, friends, and achievements.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Game Center, Profile Privacy]
+      set: Only You
+      undo: Everyone
+      verify: self
+
+  - key: restrictions.allowAddingGameCenterFriends
+    name: No new Game Center friends
+    explanation: Nobody can be added as a Game Center friend.
+    presets: []
+    impact: low
+    profile: { key: allowAddingGameCenterFriends, value: false }

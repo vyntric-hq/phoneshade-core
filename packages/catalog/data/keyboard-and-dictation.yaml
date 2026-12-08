@@ -1,0 +1,48 @@
+area: keyboard-and-dictation
+title: Keyboard and dictation
+entries:
+  - key: restrictions.forceOnDeviceOnlyDictation
+    name: Dictation stays on your phone
+    explanation: Your voice is turned into text on the phone itself, never on Apple's servers.
+    presets: [enhanced, maximum]
+    impact: low
+    profile: { key: forceOnDeviceOnlyDictation, value: true }
+
+  - key: restrictions.forceOnDeviceOnlyTranslation
+    name: Translation stays on your phone
+    explanation: Translations happen on the phone itself, never on Apple's servers.
+    presets: [enhanced, maximum]
+    impact: low
+    profile: { key: forceOnDeviceOnlyTranslation, value: true }
+
+  - key: manual.keyboard.thirdPartyFullAccess
+    name: Other keyboards can't send what you type
+    explanation: Keyboards from other companies lose internet access, so your typing stays on the phone.
+    presets: [enhanced, maximum]
+    impact: low
+    manual:
+      path: [General, Keyboard, Keyboards, Each keyboard, Allow Full Access]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: restrictions.allowDictation
+    name: Dictation is off
+    explanation: The microphone button on the keyboard goes away.
+    presets: []
+    impact: noticeable
+    profile: { key: allowDictation, value: false }
+
+  - key: restrictions.allowPredictiveKeyboard
+    name: No word predictions
+    explanation: The keyboard stops suggesting your next word.
+    presets: []
+    impact: low
+    profile: { key: allowPredictiveKeyboard, value: false }
+
+  - key: restrictions.allowDefinitionLookup
+    name: Look Up is off
+    explanation: Selecting a word no longer looks it up online.
+    presets: []
+    impact: low
+    profile: { key: allowDefinitionLookup, value: false }

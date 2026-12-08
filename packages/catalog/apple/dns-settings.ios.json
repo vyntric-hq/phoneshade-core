@@ -1,0 +1,39 @@
+{
+  "source": "https://github.com/apple/device-management",
+  "commit": "9e7fdbe23990b2551c4b29b39bc8b0de956805eb",
+  "payloadType": "com.apple.dnsSettings.managed",
+  "payloadIntroduced": "14.0",
+  "payloadSupervised": false,
+  "keys": [
+    {
+      "key": "DNSSettings",
+      "type": "dictionary",
+      "default": null,
+      "introduced": "14.0",
+      "supervised": false,
+      "manualInstallAllowed": true,
+      "userEnrollment": "forbidden",
+      "summary": "A dictionary that defines a configuration for an encrypted DNS server."
+    },
+    {
+      "key": "OnDemandRules",
+      "type": "array",
+      "default": null,
+      "introduced": "14.0",
+      "supervised": false,
+      "manualInstallAllowed": true,
+      "userEnrollment": "forbidden",
+      "summary": "An array of rules that define the DNS settings."
+    },
+    {
+      "key": "ProhibitDisablement",
+      "type": "boolean",
+      "default": false,
+      "introduced": "14.0",
+      "supervised": true,
+      "manualInstallAllowed": true,
+      "userEnrollment": "forbidden",
+      "summary": "If `true`, the system prohibits users from disabling DNS settings."
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+area: sharing-and-nearby
+title: Sharing with people nearby
+entries:
+  - key: restrictions.allowAirDrop
+    name: AirDrop is off
+    explanation: Nobody nearby can send you files or photos with AirDrop.
+    presets: [maximum]
+    impact: noticeable
+    profile: { key: allowAirDrop, value: false }
+
+  - key: restrictions.allowActivityContinuation
+    name: Handoff is off
+    explanation: What you're doing on your phone stops showing up on your other Apple devices.
+    presets: [maximum]
+    impact: noticeable
+    profile: { key: allowActivityContinuation, value: false }
+
+  - key: restrictions.allowAutoUnlock
+    name: Your watch doesn't unlock other devices
+    explanation: Your Apple Watch no longer unlocks your Mac or phone for you.
+    presets: [maximum]
+    impact: low
+    profile: { key: allowAutoUnlock, value: false }
+
+  - key: restrictions.allowProximitySetupToNewDevice
+    name: No setup pop-ups from nearby phones
+    explanation: Your phone stops offering to set up new devices held near it, including a new iPhone of your own.
+    presets: []
+    impact: low
+    profile: { key: allowProximitySetupToNewDevice, value: false }
+
+  - key: restrictions.allowiPhoneMirroring
+    name: Your Mac can't show this phone
+    explanation: iPhone Mirroring is off, so a Mac can't show or control this phone.
+    presets: [maximum]
+    impact: low
+    profile: { key: allowiPhoneMirroring, value: false }
+
+  - key: restrictions.allowiPhoneWidgetsOnMac
+    name: Phone widgets stay off your Mac
+    explanation: Widgets from this phone don't appear on Macs signed in to your account.
+    presets: [maximum]
+    impact: low
+    profile: { key: allowiPhoneWidgetsOnMac, value: false }
+
+  - key: restrictions.forceAirPlayOutgoingRequestsPairingPassword
+    name: AirPlay asks for a code
+    explanation: TVs and speakers you AirPlay to must show a code before they connect.
+    presets: [maximum]
+    impact: noticeable
+    profile: { key: forceAirPlayOutgoingRequestsPairingPassword, value: true }
+
+  - key: restrictions.allowVideoConferencingRemoteControl
+    name: Nobody can control your phone on FaceTime
+    explanation: People on a FaceTime call can't ask to take control of your phone.
+    presets: [enhanced, maximum]
+    impact: low
+    profile: { key: allowVideoConferencingRemoteControl, value: false }
+
+  - key: restrictions.allowRemoteScreenObservation
+    name: Your screen can't be watched remotely
+    explanation: Classroom apps can't view your screen.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    profile: { key: allowRemoteScreenObservation, value: false }
+
+  - key: manual.sharing.airDropContactsOnly
+    name: AirDrop from your contacts only
+    explanation: Only people in your contacts can send you files with AirDrop.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [General, AirDrop]
+      set: Contacts Only
+      undo: Everyone for 10 Minutes
+      verify: self
+
+  - key: manual.sharing.bringingDevicesTogether
+    name: No sharing by holding phones together
+    explanation: Holding your phone near someone else's no longer starts sharing contact details.
+    presets: [enhanced, maximum]
+    impact: low
+    manual:
+      path: [General, AirDrop, Bringing Devices Together]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.sharing.automaticAirPlay
+    name: Your phone doesn't AirPlay on its own
+    explanation: Your phone never connects to nearby TVs or speakers by itself.
+    presets: [enhanced, maximum]
+    impact: none
+    manual:
+      path: [General, AirPlay & Continuity, Automatically AirPlay]
+      set: Never
+      undo: Automatic
+      verify: self
+
+  - key: manual.sharing.deviceName
+    name: A phone name without your name
+    explanation: People nearby see a plain name for your phone instead of your own name.
+    presets: [enhanced, maximum]
+    impact: low
+    manual:
+      path: [General, About, Name]
+      set: A name without your own name
+      undo: Your previous name
+      verify: self
+
+  - key: manual.sharing.focusStatus
+    name: Your Focus stays private
+    explanation: Apps and people can't see when you have notifications silenced.
+    presets: [enhanced, maximum]
+    impact: none
+    manual:
+      path: [Focus, Focus Status]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.sharing.journalingDiscovery
+    name: Nearby people don't learn you were there
+    explanation: Other people's journaling suggestions can't tell you were nearby.
+    presets: [enhanced, maximum]
+    impact: none
+    manual:
+      path: [Privacy & Security, Journaling Suggestions, Discoverable by Others]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.sharing.hotspotPassword
+    name: A long hotspot password
+    explanation: Your Personal Hotspot uses a long password that's hard to guess.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Personal Hotspot, Wi-Fi Password]
+      set: At least 12 characters
+      undo: Your previous password
+      verify: self

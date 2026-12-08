@@ -1,0 +1,22 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store
+
+# Environment and secrets: never commit real values
+.env
+.env.*
+!.env.example
+*.env
+*secrets*.txt
+*.p8
+*.p12
+*.pem
+*.key
+*.csr
+*.crt
+*.mobileprovision
+minisign.key
+AuthKey_*
+samples/

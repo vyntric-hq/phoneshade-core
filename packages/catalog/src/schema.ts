@@ -1,0 +1,163 @@
+import { z } from "zod";
+
+export const PRESET_IDS = ["basic", "enhanced", "maximum"] as const;
+export type PresetId = (typeof PRESET_IDS)[number];
+
+/** What the user will notice once a setting is applied. Basic only ever contains `none`. */
+export const IMPACTS = ["none", "low", "noticeable"] as const;
+export type Impact = (typeof IMPACTS)[number];
+
+/**
+ * Who can confirm a manual step was done.
+ * - server: the management server can read it from the phone (for example "a passcode is set").
+ * - app: the Phone Shade app can read it on the phone.
+ * - self: only the user's own answer is the record; the app never claims to have verified it.
+ */
+export const VERIFICATIONS = ["server", "app", "self"] as const;
+export type Verification = (typeof VERIFICATIONS)[number];
+
+export const QUICK_CONTROLS = ["camera"] as const;
+
+const settingName = z
+  .string()
+  .min(3)
+  .max(60)
+  .refine((s) => s === s.trim(), "no surrounding whitespace");
+
+const oneSentence = z
+  .string()
+  .min(10)
+  .max(170)
+  .refine((s) => s.endsWith("."), "ends with a period")
+  .refine((s) => !/[.!?]\s+\S/.test(s), "exactly one sentence");
+
+const presets = z.array(z.enum(PRESET_IDS)).refine((p) => new Set(p).size === p.length, "no duplicates");
+
+const commonFields = {
+  key: z.string().regex(/^[a-z]+(\.[a-zA-Z0-9]+)+$/, "dotted camelCase key"),
+  name: settingName,
+  explanation: oneSentence,
+  presets,
+  impact: z.enum(IMPACTS),
+  /** Pro users may switch this single item on or off. */
+  customizable: z.boolean().default(true),
+  /** One of Apple's own protections, shown as an explicit checklist item. */
+  appleProtection: z.boolean().default(false),
+  /** Driven by a quick control on the home screen, never by a preset. */
+  quickControl: z.enum(QUICK_CONTROLS).optional(),
+  /** Can't be fully undone (deleted data stays deleted). The app asks for confirmation first. */
+  irreversible: z.boolean().default(false),
+  /** Internal note for maintainers; never shown to users. */
+  note: z.string().optional(),
+};
+
+/** A key in Apple's Restrictions payload, enforced by the Phone Shade settings profile. */
+export const profileSource = z.object({
+  ...commonFields,
+  profile: z.object({
+    key: z.string().regex(/^[a-zA-Z]+$/),
+    value: z.union([z.boolean(), z.number()]),
+  }),
+});
+
+/** Enforced on the phone by the Phone Shade filtering extension. */
+export const filterSource = z.object({
+  ...commonFields,
+  filter: z.object({ feature: z.string().regex(/^[a-z][a-z0-9-]*$/) }),
+});
+
+/** A step Apple only lets a person do, walked through by the guided checklist. */
+export const manualSource = z.object({
+  ...commonFields,
+  manual: z.object({
+    /** Path under the Settings app, one entry per screen or row tapped. */
+    path: z.array(z.string().min(1)).min(1),
+    /** The state to set, in the words iOS shows. */
+    set: z.string().min(1),
+    /** The state that undoes it, in the words iOS shows. */
+    undo: z.string().min(1),
+    verify: z.enum(VERIFICATIONS),
+    /** For server or app verification: what is read, for maintainers. */
+    readsFrom: z.string().optional(),
+  }),
+});
+
+export const entrySource = z.union([profileSource.strict(), filterSource.strict(), manualSource.strict()]);
+export type EntrySource = z.infer<typeof entrySource>;
+
+export const areaFileSource = z
+  .object({
+    area: z.string().regex(/^[a-z][a-z-]*$/),
+    title: settingName,
+    entries: z.array(entrySource).min(1),
+  })
+  .strict();
+export type AreaFileSource = z.infer<typeof areaFileSource>;
+
+export const exclusionSource = z
+  .object({
+    key: z.string().regex(/^[a-zA-Z]+$/),
+    reason: z.string().min(10),
+    /** Forbidden keys may never appear in any preset or custom selection. */
+    forbidden: z.boolean().default(false),
+  })
+  .strict();
+export const exclusionsFileSource = z.object({ exclusions: z.array(exclusionSource) }).strict();
+export type ExclusionSource = z.infer<typeof exclusionSource>;
+
+/* ---------- Built catalog (the artifact every consumer reads) ---------- */
+
+export type Enforcement =
+  | {
+      kind: "profile";
+      payloadType: "com.apple.applicationaccess";
+      key: string;
+      value: boolean | number;
+      valueType: "boolean" | "integer" | "real";
+      appleDefault: unknown;
+      introduced: string;
+      deprecated: string | null;
+    }
+  | { kind: "filter"; feature: string }
+  | {
+      kind: "manual";
+      settingsPath: string[];
+      set: string;
+      verify: Verification;
+      readsFrom: string | null;
+    };
+
+export type Reversal =
+  | { kind: "automatic"; how: string }
+  | { kind: "manual"; settingsPath: string[]; set: string };
+
+export interface CatalogEntry {
+  key: string;
+  area: string;
+  name: string;
+  explanation: string;
+  presets: PresetId[];
+  impact: Impact;
+  customizable: boolean;
+  appleProtection: boolean;
+  irreversible: boolean;
+  quickControl: (typeof QUICK_CONTROLS)[number] | null;
+  needsSupervision: boolean;
+  enforcement: Enforcement;
+  reversal: Reversal;
+}
+
+export interface CatalogArea {
+  id: string;
+  title: string;
+}
+
+export interface Catalog {
+  schemaVersion: 1;
+  /** sha256 of the sources, so consumers can tell catalog versions apart without a clock. */
+  contentHash: string;
+  appleSchema: { source: string; commit: string };
+  areas: CatalogArea[];
+  entries: CatalogEntry[];
+  exclusions: ExclusionSource[];
+}

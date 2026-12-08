@@ -1,0 +1,75 @@
+area: network
+title: Wi-Fi and connections
+entries:
+  - key: restrictions.allowUntrustedTLSPrompt
+    name: Untrusted connections are refused
+    explanation: Your phone refuses connections that can't prove who they are, instead of asking you.
+    presets: [enhanced, maximum]
+    impact: low
+    profile: { key: allowUntrustedTLSPrompt, value: false }
+
+  - key: manual.network.privateAddress
+    name: A private address on every Wi-Fi network
+    explanation: Each Wi-Fi network sees a different address for your phone, so networks can't connect your visits.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Wi-Fi, Each network, Private Wi-Fi Address]
+      set: Fixed or Rotating
+      undo: "Off"
+      verify: self
+
+  - key: manual.network.rotatingAddress
+    name: Your Wi-Fi address keeps changing
+    explanation: Your phone changes its Wi-Fi address over time, so even one network can't follow it.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Wi-Fi, Each network, Private Wi-Fi Address]
+      set: Rotating
+      undo: Fixed
+      verify: self
+
+  - key: manual.network.limitIpWifi
+    name: Trackers can't see your address on Wi-Fi
+    explanation: Known trackers in Mail and Safari can't see your internet address on Wi-Fi.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Wi-Fi, Each network, Limit IP Address Tracking]
+      set: "On"
+      undo: "Off"
+      verify: self
+
+  - key: manual.network.limitIpCellular
+    name: Trackers can't see your address on cellular
+    explanation: Known trackers in Mail and Safari can't see your internet address on mobile data.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Cellular, Cellular Data Options, Limit IP Address Tracking]
+      set: "On"
+      undo: "Off"
+      verify: self
+
+  - key: manual.network.autoJoinHotspot
+    name: Your phone asks before joining hotspots
+    explanation: Your phone asks you before it joins a personal hotspot.
+    presets: [enhanced, maximum]
+    impact: none
+    manual:
+      path: [Wi-Fi, Auto-Join Hotspot]
+      set: Ask to Join
+      undo: Automatic
+      verify: self
+
+  - key: manual.network.forgetOldNetworks
+    name: Old public Wi-Fi is forgotten
+    explanation: Your phone stops joining public networks you no longer use, like old hotels and airports.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Wi-Fi, Edit]
+      set: Forget networks you no longer use
+      undo: Join the network again
+      verify: self

@@ -1,0 +1,29 @@
+{
+  "name": "@phoneshade/catalog",
+  "version": "0.1.0",
+  "description": "Phone Shade preset catalog: every setting, what it does, and which presets include it.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./catalog.json": "./dist/catalog.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && tsx scripts/build-catalog.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "apple:snapshot": "tsx scripts/snapshot-apple-schema.ts"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  }
+}

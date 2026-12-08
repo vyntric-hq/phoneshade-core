@@ -1,0 +1,97 @@
+area: analytics
+title: Sharing with Apple and app makers
+entries:
+  - key: restrictions.allowDiagnosticSubmission
+    name: Usage reports stay on your phone
+    explanation: Your phone stops sending Apple and app makers reports about how you use it.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    profile: { key: allowDiagnosticSubmission, value: false }
+
+  - key: manual.analytics.improveSiri
+    name: Siri recordings aren't reviewed
+    explanation: Apple stops keeping recordings of what you say to Siri for people to review.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Privacy & Security, Analytics & Improvements, Improve Siri & Dictation]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.analytics.iCloudAnalytics
+    name: iCloud usage isn't shared
+    explanation: Apple stops collecting information about how you use iCloud.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Privacy & Security, Analytics & Improvements, Share iCloud Analytics]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.analytics.improveHealth
+    name: Health data isn't shared
+    explanation: Apple stops collecting your health and activity data to improve its features.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Privacy & Security, Analytics & Improvements, Improve Health & Activity]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.analytics.improveFitness
+    name: Fitness+ use isn't shared
+    explanation: Apple stops collecting how you use Fitness+.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Privacy & Security, Analytics & Improvements, Improve Fitness+]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.analytics.improveWheelchair
+    name: Wheelchair data isn't shared
+    explanation: Apple stops collecting activity data from Wheelchair Mode.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Privacy & Security, Analytics & Improvements, Improve Wheelchair Mode]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.analytics.improveSafety
+    name: Crash detection data isn't shared
+    explanation: Apple stops collecting data from crash and fall detection, which keep working as before.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Privacy & Security, Analytics & Improvements, Improve Safety Features]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.analytics.improveAssistiveTouch
+    name: AssistiveTouch use isn't shared
+    explanation: Apple stops collecting how you use AssistiveTouch.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Privacy & Security, Analytics & Improvements, Improve AssistiveTouch]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.analytics.improveSearch
+    name: Your searches don't train Apple's search
+    explanation: Apple stops using what you search for to improve its search results.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Search, Help Apple Improve Search]
+      set: "Off"
+      undo: "On"
+      verify: self

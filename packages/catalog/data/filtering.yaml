@@ -1,0 +1,67 @@
+# Enforced by the Phone Shade filtering extension on the phone. Lookups are filtered
+# on the phone and the rest go to Quad9; Phone Shade's servers never see them.
+area: filtering
+title: Blocking trackers and ads
+entries:
+  - key: filter.trackers
+    name: Trackers are blocked
+    explanation: Hidden services that record what you do in apps and websites are blocked before they load.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    filter: { feature: trackers }
+
+  - key: filter.privateLookups
+    name: Your browsing lookups stay private
+    explanation: Your phone looks up website addresses through Quad9, a privacy nonprofit, over an encrypted connection.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    filter: { feature: encrypted-resolver }
+
+  - key: filter.harmfulSites
+    name: Known scam sites are blocked
+    explanation: Sites known for scams and harmful downloads don't open.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    filter: { feature: malicious }
+
+  - key: filter.cryptomining
+    name: Hidden crypto mining is blocked
+    explanation: Websites can't secretly use your phone's battery to mine cryptocurrency.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    filter: { feature: cryptomining }
+
+  - key: filter.ads
+    name: Ads are blocked
+    explanation: Ads inside apps and websites are blocked before they load.
+    presets: [enhanced, maximum]
+    impact: low
+    filter: { feature: ads }
+
+  - key: filter.appMakers
+    name: Apps share less with their makers
+    explanation: Apps can't send detailed usage reports back to the companies that made them.
+    presets: [enhanced, maximum]
+    impact: low
+    filter: { feature: telemetry }
+
+  - key: filter.noBypass
+    name: Apps can't go around the blocking
+    explanation: Apps can't reach well-known outside lookup services to get around the blocking.
+    presets: [enhanced, maximum]
+    impact: none
+    filter: { feature: resolver-bypass }
+
+  - key: filter.socialTrackers
+    name: Social media can't follow you elsewhere
+    explanation: Facebook, TikTok, and similar companies can't track you through other apps and sites, which can break signing in with them.
+    presets: [maximum]
+    impact: noticeable
+    filter: { feature: social-trackers }
+
+  - key: filter.newSites
+    name: Brand-new websites are blocked
+    explanation: Websites created in the last month, a common sign of a scam, don't open.
+    presets: [maximum]
+    impact: noticeable
+    filter: { feature: newly-registered }

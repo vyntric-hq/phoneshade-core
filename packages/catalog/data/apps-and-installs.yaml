@@ -1,0 +1,30 @@
+area: apps-and-installs
+title: Where apps come from
+entries:
+  - key: restrictions.allowEnterpriseAppTrust
+    name: No apps from unknown companies
+    explanation: Your phone can't be talked into trusting apps that skip the App Store, including ones a workplace hands out.
+    presets: [enhanced, maximum]
+    impact: low
+    profile: { key: allowEnterpriseAppTrust, value: false }
+
+  - key: restrictions.allowMarketplaceAppInstallation
+    name: Apps only from the App Store
+    explanation: Other app marketplaces can't install apps on your phone.
+    presets: [maximum]
+    impact: noticeable
+    profile: { key: allowMarketplaceAppInstallation, value: false }
+
+  - key: restrictions.allowWebDistributionAppInstallation
+    name: No apps installed from websites
+    explanation: Websites can't install apps directly on your phone.
+    presets: [maximum]
+    impact: noticeable
+    profile: { key: allowWebDistributionAppInstallation, value: false }
+
+  - key: restrictions.allowAppClips
+    name: App Clips are off
+    explanation: Small instant apps opened from codes and tags won't run, and any you have are removed.
+    presets: [maximum]
+    impact: low
+    profile: { key: allowAppClips, value: false }

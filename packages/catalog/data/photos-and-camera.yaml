@@ -1,0 +1,31 @@
+area: photos-and-camera
+title: Photos and camera
+entries:
+  - key: manual.photos.lockHiddenAlbums
+    name: Hidden photos stay locked
+    explanation: Your Hidden and Recently Deleted albums stay locked until Face ID sees you.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Apps, Photos, Use Face ID]
+      set: "On"
+      undo: "Off"
+      verify: self
+
+  - key: manual.photos.enhancedVisualSearch
+    name: Photos aren't matched against Apple's landmarks
+    explanation: Photos stops checking your pictures against Apple's database of places and landmarks.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Apps, Photos, Enhanced Visual Search]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: restrictions.allowSharedStream
+    name: Shared albums are off
+    explanation: Shared albums stop working, since Apple can read them even with its strongest iCloud protection on.
+    presets: [maximum]
+    impact: noticeable
+    profile: { key: allowSharedStream, value: false }
