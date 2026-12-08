@@ -17,7 +17,7 @@ import { buildView, type DeviceState } from "../domain/view.js";
 import { type DeviceCa, issueIdentity } from "../mdm/identity.js";
 import type { MdmQueue } from "../mdm/nanomdm.js";
 import { checkinFacts, deviceInfoOf, errorSummary, parseReport, passcodePresentOf, profileListOf } from "../mdm/results.js";
-import { type Actor, audit, recentAudit } from "../store/audit.js";
+import { type Actor, audit, auditPage, recentAudit } from "../store/audit.js";
 import {
   enrollmentsWithUnsent,
   findCommand,
@@ -155,6 +155,16 @@ export class DeviceService {
     return inTx(this.d.sql, async (tx) => {
       const e = await enrollments.findByTokenHash(tx, sha256(deviceToken));
       return e ? this.view(tx, e, null) : null;
+    });
+  }
+
+  /** One page of what happened on this phone, newest first; `next` is the cursor for the page after it. */
+  async activity(deviceToken: string, before: string | null, limit: number): Promise<{ entries: DeviceState["activity"]; next: string | null } | null> {
+    return inTx(this.d.sql, async (tx) => {
+      const e = await enrollments.findByTokenHash(tx, sha256(deviceToken));
+      if (!e) return null;
+      const page = await auditPage(tx, e.id, before, limit);
+      return { entries: page.entries.map((a) => ({ at: a.at.toISOString(), actor: a.actor, action: a.action, detail: a.detail })), next: page.next };
     });
   }
 

@@ -29,6 +29,7 @@ const presetBody = z.object({ preset: z.enum(PRESET_IDS) }).strict();
 const offBody = z.object({ off: z.boolean() }).strict();
 const shadesUpBody = z.object({ duration: z.enum(["15m", "1h", "untilResumed"]) }).strict();
 const checklistBody = z.object({ state: z.enum(["todo", "done", "skipped", "later"]) }).strict();
+const activityQuery = z.object({ before: z.string().regex(/^\d{1,18}$/).optional(), limit: z.coerce.number().int().min(1).max(100).default(50) });
 const checklistKey = z.string().regex(/^[a-z]+(\.[a-zA-Z0-9]+)+$/).max(100);
 
 const webhookEvent = z.object({
@@ -104,6 +105,13 @@ export function createApp(d: HttpDeps): Hono {
   });
 
   app.get("/v1/device", device((t) => d.service.state(t)));
+  app.get(
+    "/v1/device/activity",
+    device(async (t, c) => {
+      const query = activityQuery.parse({ before: c.req.query("before"), limit: c.req.query("limit") });
+      return d.service.activity(t, query.before ?? null, query.limit);
+    }),
+  );
   app.post("/v1/device/enroll-link", device((t) => d.service.newEnrollLink(t)));
   app.put("/v1/device/preset", device(async (t, c) => d.service.setPreset(t, presetBody.parse(await jsonBody(c)).preset)));
   app.put("/v1/device/quick-controls/camera", device(async (t, c) => d.service.setCamera(t, offBody.parse(await jsonBody(c)).off)));

@@ -131,6 +131,24 @@ describe.skipIf(!TEST_DB)("a phone's life with Phone Shade, through the HTTP API
     expect(await latestIos()).toMatchObject({ state: "todo", check: "notYet" });
   });
 
+  it("pages through the whole history, newest first, and refuses a bad cursor", async () => {
+    const { token } = await enrolledPhone("enhanced");
+    for (const off of [true, false, true, false]) await call("PUT", "/v1/device/quick-controls/camera", token, { off });
+    const first = (await call("GET", "/v1/device/activity?limit=3", token)).json;
+    expect(first["entries"].map((a: any) => a.action)).toEqual(["camera.on", "camera.off", "camera.on"]);
+    expect(first["next"]).toMatch(/^\d+$/);
+    const seen = [...first["entries"]];
+    for (let next = first["next"]; next; ) {
+      const page = (await call("GET", `/v1/device/activity?limit=3&before=${next}`, token)).json;
+      seen.push(...page["entries"]);
+      next = page["next"];
+    }
+    expect(seen.map((a: any) => a.action)).toContain("setup.started");
+    expect(new Set(seen.map((a: any) => `${a.at}${a.action}`)).size).toBeGreaterThanOrEqual(5);
+    expect((await call("GET", "/v1/device/activity?before=abc", token)).status).toBe(400);
+    expect((await call("GET", "/v1/device/activity", "wrong-token")).status).toBe(401);
+  });
+
   it("an item the phone says is no longer true is asked again, even if it was marked done", async () => {
     const { token } = await enrolledPhone("enhanced");
     expect((await call("PUT", "/v1/device/checklist/manual.protection.latestIos", token, { state: "done" })).status).toBeLessThan(300);

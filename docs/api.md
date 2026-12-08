@@ -32,6 +32,7 @@ sha256. A 401 means the token is unknown: the app starts setup again.
 | --- | --- | --- |
 | `POST /v1/devices` | `{ "preset": "basic" \| "enhanced" \| "maximum" }` | 201 `{ "deviceToken": string, "state": DeviceState }`. Rate limit 10 per hour per address. |
 | `GET /v1/device` | | `DeviceState` |
+| `GET /v1/device/activity?limit=&before=` | | `{ "entries": [activity…], "next": string \| null }`: one page of the phone's history, newest first (`limit` 1–100, default 50). Pass `next` back as `before` for the older page; `null` means the end. `DeviceState.activity` carries only the newest 30. |
 | `POST /v1/device/enroll-link` | | `DeviceState` with a fresh `enrollment.enrollUrl` (links last 24 hours) |
 | `PUT /v1/device/preset` | `{ "preset": ... }` | `DeviceState` |
 | `PUT /v1/device/quick-controls/camera` | `{ "off": bool }` | `DeviceState` |

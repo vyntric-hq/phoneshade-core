@@ -18,3 +18,17 @@ export async function recentAudit(tx: Tx, enrollmentId: string, limit = 50): Pro
     SELECT at, actor, action, detail FROM shade.audit_log WHERE enrollment_id = ${enrollmentId}
     ORDER BY at DESC, id DESC LIMIT ${Math.min(limit, 200)}`;
 }
+
+/** One page of a phone's history, newest first. `before` is the cursor the previous page returned. */
+export async function auditPage(tx: Tx, enrollmentId: string, before: string | null, limit: number): Promise<{ entries: AuditEntry[]; next: string | null }> {
+  const size = Math.max(1, Math.min(limit, 100));
+  const rows = await tx<(AuditEntry & { id: string })[]>`
+    SELECT id::text AS id, at, actor, action, detail FROM shade.audit_log
+    WHERE enrollment_id = ${enrollmentId} ${before === null ? tx`` : tx`AND id < ${before}::bigint`}
+    ORDER BY id DESC LIMIT ${size + 1}`;
+  const page = rows.slice(0, size);
+  return {
+    entries: page.map(({ at, actor, action, detail }) => ({ at, actor, action, detail })),
+    next: rows.length > size ? page[page.length - 1]!.id : null,
+  };
+}
