@@ -154,7 +154,7 @@ Development builds reference this repo as a local Swift package (`../../phonesha
 
 ## 29. Checks the server can confirm
 
-Passcode set (SecurityInfo) and Find My (Activation Lock) are confirmed from the phone. "Latest iOS" needs Apple's release feed, which is served under Apple's own root certificate. It moves to confirmed in Phase 4 with that root pinned; until then it is self-reported.
+Passcode set (SecurityInfo) and Find My (Activation Lock) are confirmed from the phone. "Latest iOS" is confirmed too: the server reads Apple's release feed (gdmf.apple.com, trusted only through Apple's own root, which is pinned in the code), keeps the list in memory, refreshes it every six hours, and compares it with the version the phone reports. A phone on the newest iOS for its model is never asked to check; one that is behind is told an update is waiting. If the feed has never been read, the item falls back to self-reported.
 
 ## 30. Finishing touches, not a checklist
 

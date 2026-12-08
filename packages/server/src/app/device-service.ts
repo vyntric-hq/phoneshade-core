@@ -75,6 +75,8 @@ export interface DeviceServiceDeps {
   publicBaseUrl: string;
   pushTopic: string;
   deviceCa: DeviceCa;
+  /** Whether a phone (model, iOS version) is on the newest iOS; null when it can't be told. */
+  isLatestIos: (model: string | null, osVersion: string | null) => boolean | null;
 }
 
 export const sha256 = (s: string): Buffer => createHash("sha256").update(s).digest();
@@ -555,7 +557,7 @@ export class DeviceService {
       enrollments.listChecklist(tx, e.id),
       recentAudit(tx, e.id, 30),
     ]);
-    return buildView({ enrollment: e, plan: desiredState(this.d.catalog, e).plan, profiles, checklist, activity, enrollUrl, setupLinkLive: this.linkCanDownload(e), setupWaitEndsAt: this.waitEndsAt(e) });
+    return buildView({ enrollment: e, plan: desiredState(this.d.catalog, e).plan, profiles, checklist, activity, enrollUrl, setupLinkLive: this.linkCanDownload(e), setupWaitEndsAt: this.waitEndsAt(e), facts: { onLatestIos: this.d.isLatestIos(e.model, e.osVersion) } });
   }
 
   /**

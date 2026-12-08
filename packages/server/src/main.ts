@@ -1,6 +1,7 @@
 import { readBuiltCatalog } from "@phoneshade/catalog";
 import { serve } from "@hono/node-server";
 import { DeviceService } from "./app/device-service.js";
+import { fetchAppleReleases, IosReleases } from "./apple/ios-releases.js";
 import { loadConfig } from "./config.js";
 import { createSql } from "./db.js";
 import { createApp } from "./http/app.js";
@@ -21,6 +22,13 @@ const catalog = readBuiltCatalog();
 const applied = await migrate(sql);
 if (applied.length) log("migrations applied", { applied });
 
+/** Apple's list of current iOS releases, re-read every few hours; requests never wait on it. */
+const RELEASES_REFRESH_MS = 6 * 60 * 60 * 1000;
+const iosReleases = new IosReleases(fetchAppleReleases, log);
+void iosReleases.refresh();
+const releasesTimer = setInterval(() => void iosReleases.refresh(), RELEASES_REFRESH_MS);
+releasesTimer.unref();
+
 const service = new DeviceService({
   sql,
   log,
@@ -30,6 +38,7 @@ const service = new DeviceService({
   publicBaseUrl: config.PUBLIC_BASE_URL,
   pushTopic: config.MDM_PUSH_TOPIC,
   deviceCa: loadDeviceCa(config.MDM_DEVICE_CA_CERT_PEM, config.MDM_DEVICE_CA_KEY_PEM),
+  isLatestIos: (model, osVersion) => iosReleases.isLatest(model, osVersion),
 });
 
 const healthy = async (): Promise<boolean> => {

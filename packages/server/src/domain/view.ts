@@ -37,10 +37,17 @@ export interface DeviceState {
   catalogHash: string;
 }
 
-/** Checklist items the server can read from the phone, and the fact each one depends on. */
-const SERVER_CHECKS: Record<string, (e: Enrollment) => boolean | null> = {
+/** What the server knows beyond the phone's own row. */
+export interface ViewFacts {
+  /** Whether the phone is on the newest iOS for its model; null when Apple's feed can't say. */
+  onLatestIos: boolean | null;
+}
+
+/** Checklist items the server can confirm itself, so the person is never asked to check them. */
+const SERVER_CHECKS: Record<string, (e: Enrollment, facts: ViewFacts) => boolean | null> = {
   "manual.protection.passcodeSet": (e) => e.passcodePresent,
   "manual.protection.findMy": (e) => e.activationLock,
+  "manual.protection.latestIos": (_e, facts) => facts.onLatestIos,
 };
 
 export function buildView(args: {
@@ -52,6 +59,7 @@ export function buildView(args: {
   enrollUrl: string | null;
   setupLinkLive: boolean;
   setupWaitEndsAt: Date | null;
+  facts: ViewFacts;
 }): DeviceState {
   const { enrollment: e, plan, profiles } = args;
   const states = new Map(args.checklist.map((c) => [c.key, c.state]));
@@ -84,9 +92,11 @@ export function buildView(args: {
     shadesUp: e.pausedAt ? { since: e.pausedAt.toISOString(), until: e.pauseUntil?.toISOString() ?? null } : null,
     items: { applied, skipped: plan.skipped },
     checklist: plan.checklist.map((item) => {
-      const fact = SERVER_CHECKS[item.key]?.(e) ?? null;
+      const fact = SERVER_CHECKS[item.key]?.(e, args.facts) ?? null;
       const check = fact === true ? "confirmed" : fact === false ? "notYet" : "selfReported";
-      const state = fact === true ? "done" : (states.get(item.key) ?? "todo");
+      const chosen = states.get(item.key) ?? "todo";
+      // What the phone reports wins over an earlier "done": an item that stopped being true is asked again.
+      const state = fact === true ? "done" : fact === false && chosen === "done" ? "todo" : chosen;
       return { key: item.key, state, check };
     }),
     activity: args.activity.map((a) => ({ at: a.at.toISOString(), actor: a.actor, action: a.action, detail: a.detail })),

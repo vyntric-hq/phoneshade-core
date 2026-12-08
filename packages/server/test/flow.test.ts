@@ -113,6 +113,33 @@ describe.skipIf(!TEST_DB)("a phone's life with Phone Shade, through the HTTP API
     expect(state["activity"].map((a: any) => a.action)).toContain("setup.finished");
   });
 
+  it("confirms the newest iOS itself, says when one is waiting, and asks only when Apple's list is unknown", async () => {
+    const { token } = await enrolledPhone("enhanced");
+    const latestIos = async () => (await call("GET", "/v1/device", token)).json["checklist"].find((c: any) => c.key === "manual.protection.latestIos");
+    expect(await latestIos()).toMatchObject({ state: "todo", check: "selfReported" });
+
+    h.feed.list = [
+      { version: "26.2", devices: ["iPhone17,1"] },
+      { version: "26.1", devices: ["iPhone17,1"] },
+      { version: "27.0", devices: ["iPhone18,1"] },
+    ];
+    await h.releases.refresh();
+    expect(await latestIos()).toEqual({ key: "manual.protection.latestIos", state: "done", check: "confirmed" });
+
+    h.feed.list = [...h.feed.list, { version: "26.3", devices: ["iPhone17,1"] }];
+    await h.releases.refresh();
+    expect(await latestIos()).toMatchObject({ state: "todo", check: "notYet" });
+  });
+
+  it("an item the phone says is no longer true is asked again, even if it was marked done", async () => {
+    const { token } = await enrolledPhone("enhanced");
+    expect((await call("PUT", "/v1/device/checklist/manual.protection.latestIos", token, { state: "done" })).status).toBeLessThan(300);
+    h.feed.list = [{ version: "26.3", devices: ["iPhone17,1"] }];
+    await h.releases.refresh();
+    const item = (await call("GET", "/v1/device", token)).json["checklist"].find((c: any) => c.key === "manual.protection.latestIos");
+    expect(item).toEqual({ key: "manual.protection.latestIos", state: "todo", check: "notYet" });
+  });
+
   it("switching presets resends only the settings profile; resending the same preset sends nothing", async () => {
     const { token } = await enrolledPhone("basic");
     await ackAll();

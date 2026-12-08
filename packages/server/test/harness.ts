@@ -1,4 +1,5 @@
 import forge from "node-forge";
+import { IosReleases, type IosRelease } from "../src/apple/ios-releases.js";
 import { issueIdentity } from "../src/mdm/identity.js";
 import { createHmac } from "node:crypto";
 import { readBuiltCatalog } from "@phoneshade/catalog";
@@ -49,6 +50,9 @@ export function makeApp(sql: Sql) {
   const mdm = new FakeMdm();
   const clock = new TestClock();
   const catalog = readBuiltCatalog();
+  /** What Apple's release feed says; empty (unknown) until a test fills it and refreshes. */
+  const feed: { list: IosRelease[] } = { list: [] };
+  const releases = new IosReleases(async () => feed.list);
   const service = new DeviceService({
     sql,
     catalog,
@@ -57,6 +61,7 @@ export function makeApp(sql: Sql) {
     publicBaseUrl: "https://api.test",
     pushTopic: "com.apple.mgmt.External.test",
     deviceCa: DEVICE_CA,
+    isLatestIos: (model, osVersion) => releases.isLatest(model, osVersion),
   });
   const app = createApp({
     service,
@@ -67,7 +72,7 @@ export function makeApp(sql: Sql) {
     now: clock.now,
     log: () => {},
   });
-  return { app, mdm, clock, service, catalog };
+  return { app, mdm, clock, service, catalog, feed, releases };
 }
 
 export function plistBody(dict: Record<string, unknown>): string {
