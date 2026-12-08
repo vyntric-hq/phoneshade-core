@@ -6,7 +6,7 @@ import { SETUP_SCRIPT_CSP } from "../src/http/setup-page.js";
 import { startWorker } from "../src/worker.js";
 // Test assertions walk loosely typed JSON replies.
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { DEVICE_CA, freshDatabase, phoneSignature, makeApp, plistBody, signedWebhook, TEST_DB } from "./harness.js";
+import { DEVICE_CA, freshDatabase, phoneSignature, makeApp, plistBody, SERVICE_KEY, signedWebhook, TEST_DB } from "./harness.js";
 
 const UDID = "00008140-000A1B2C3D4E001E";
 
@@ -271,6 +271,185 @@ describe.skipIf(!TEST_DB)("a phone's life with Phone Shade, through the HTTP API
     const list = asked.find((c) => c.requestType === "ProfileList")!;
     await reply(list, "Acknowledged", { ProfileList: [] });
     expect(h.mdm.take().map((c) => c.identifier).sort()).toEqual(["app.phoneshade.controls", "app.phoneshade.filter"]);
+  });
+
+  /* ---------- Plans and the website backend's door ---------- */
+
+  const service = async (method: string, path: string, body?: unknown, key: string | null = SERVICE_KEY) => {
+    const res = await h.app.request(`/service/v1${path}`, {
+      method,
+      headers: { "content-type": "application/json", ...(key ? { authorization: `Bearer ${key}` } : {}) },
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    });
+    return { status: res.status, json: (await res.json().catch(() => null)) as Record<string, any> };
+  };
+
+  const runWorker = async () => {
+    const stop = startWorker({ sql, service: h.service, now: h.clock.now, log: () => {} });
+    await new Promise((r) => setTimeout(r, 400));
+    await stop();
+  };
+
+  /** Links the app's phone the way the website does, and returns its enrollment ID. */
+  const linked = async (token: string) => {
+    const code = (await call("POST", "/v1/device/link-code", token)).json["code"];
+    return (await service("POST", "/link-codes/redeem", { code })).json;
+  };
+
+  it("a new phone starts a seven-day trial, and when it runs out everything is lifted by itself", async () => {
+    const { token } = await enrolledPhone();
+    await ackAll();
+    const state = (await call("GET", "/v1/device", token)).json;
+    expect(state["plan"]).toEqual({ tier: "trial", until: "2026-12-15T15:00:00.000Z" });
+    expect(state["protection"]).toBe("applied");
+
+    h.clock.advance(7 * 24 * 60 * 60_000 + 1000);
+    await runWorker();
+    const removals = h.mdm.take().filter((c) => c.requestType === "RemoveProfile");
+    expect(removals).toHaveLength(2);
+    for (const c of removals) await reply(c);
+    const ended = (await call("GET", "/v1/device", token)).json;
+    expect(ended["plan"]).toEqual({ tier: "ended", until: null });
+    expect(ended["protection"]).toBe("ended");
+    expect(ended["items"].applied).toEqual([]);
+    expect(ended["activity"].map((a: any) => a.action)).toContain("plan.ended");
+  });
+
+  it("the website backend links a phone with a one-use code, sets its plan, and an ended plan comes back on payment", async () => {
+    const { token } = await enrolledPhone();
+    await ackAll();
+    const code = (await call("POST", "/v1/device/link-code", token)).json["code"] as string;
+    const first = await service("POST", "/link-codes/redeem", { code });
+    expect(first.status).toBe(200);
+    expect(first.json["enrollmentId"]).toMatch(/^e_/);
+    expect(first.json["phoneHash"]).toMatch(/^[a-f0-9]{64}$/);
+    expect(first.json["phoneHash"]).not.toContain(UDID);
+    expect((await service("POST", "/link-codes/redeem", { code })).status).toBe(404);
+    const id = first.json["enrollmentId"];
+
+    const ended = await service("PUT", `/enrollments/${id}/plan`, { tier: "ended", until: null });
+    expect(ended.json["state"].protection).toMatch(/applying|ended/);
+    for (const c of h.mdm.take()) await reply(c);
+    expect((await call("GET", "/v1/device", token)).json["protection"]).toBe("ended");
+
+    const paid = await service("PUT", `/enrollments/${id}/plan`, { tier: "starter", until: "2027-01-08T15:00:00.000Z" });
+    expect(paid.json["state"].plan).toEqual({ tier: "starter", until: "2027-01-08T15:00:00.000Z" });
+    expect(h.mdm.take().filter((c) => c.requestType === "InstallProfile")).toHaveLength(2);
+    // Repeating the same plan changes nothing and sends nothing.
+    await service("PUT", `/enrollments/${id}/plan`, { tier: "starter", until: "2027-01-08T15:00:00.000Z" });
+    expect(h.mdm.take()).toHaveLength(0);
+    expect((await service("GET", `/enrollments/${id}/activity?limit=5`)).json["entries"][0].action).toBe("plan.changed");
+  });
+
+  it("a link code expires after five minutes", async () => {
+    const { token } = await enrolledPhone();
+    const code = (await call("POST", "/v1/device/link-code", token)).json["code"];
+    h.clock.advance(5 * 60_000 + 1);
+    expect((await service("POST", "/link-codes/redeem", { code })).status).toBe(404);
+  });
+
+  it("the service door refuses a missing or wrong key, and is shut entirely when no key is configured", async () => {
+    const { token } = await enrolledPhone();
+    const { enrollmentId } = await linked(token);
+    for (const key of [null, "wrong", `${SERVICE_KEY}x`, token]) {
+      expect((await service("GET", `/enrollments/${enrollmentId}`, undefined, key)).status).toBe(401);
+      expect((await service("PUT", `/enrollments/${enrollmentId}/plan`, { tier: "pro", until: null }, key)).status).toBe(401);
+    }
+    // The app's own token never opens it, and the service key never works as a device token.
+    expect((await call("GET", "/v1/device", SERVICE_KEY)).status).toBe(401);
+    expect((await service("GET", "/enrollments/e_doesnotexist0000")).status).toBe(404);
+    expect((await service("PUT", `/enrollments/${enrollmentId}/plan`, { tier: "gold", until: null })).status).toBe(400);
+  });
+
+  it("one trial per phone: setting the same phone up again continues or ends it, never restarts it", async () => {
+    const first = await enrolledPhone();
+    await ackAll();
+    h.clock.advance(3 * 24 * 60 * 60_000);
+    await checkin("CheckOut", first.ps);
+
+    const second = await enrolledPhone();
+    expect((await call("GET", "/v1/device", second.token)).json["plan"]).toEqual({ tier: "trial", until: "2026-12-15T15:00:00.000Z" });
+    await ackAll();
+    h.clock.advance(5 * 24 * 60 * 60_000);
+    await runWorker();
+    h.mdm.take();
+    await checkin("CheckOut", second.ps);
+
+    const third = await enrolledPhone();
+    const state = (await call("GET", "/v1/device", third.token)).json;
+    expect(state["plan"]).toEqual({ tier: "ended", until: null });
+    expect(h.mdm.take().filter((c) => c.requestType === "InstallProfile")).toHaveLength(0);
+  });
+
+  it("the portal and support act on a phone by ID, and the activity says who did it", async () => {
+    const { token } = await enrolledPhone();
+    await ackAll();
+    const { enrollmentId: id } = await linked(token);
+    expect((await service("PUT", `/enrollments/${id}/preset`, { preset: "maximum", actor: "support" })).json["state"].preset).toBe("maximum");
+    expect((await service("POST", `/enrollments/${id}/shades-up`, { duration: "untilResumed", actor: "support" })).json["state"].shadesUp).not.toBeNull();
+    expect((await service("DELETE", `/enrollments/${id}/shades-up?actor=support`)).json["state"].shadesUp).toBeNull();
+    const activity = (await call("GET", "/v1/device", token)).json["activity"];
+    expect(activity.slice(0, 3).map((a: any) => [a.actor, a.action])).toEqual([["support", "shadesUp.ended"], ["support", "shadesUp.started"], ["support", "preset.changed"]]);
+    expect((await service("PUT", `/enrollments/${id}/preset`, { preset: "maximum", actor: "phone-shade" })).status).toBe(400);
+
+    expect((await service("DELETE", `/enrollments/${id}`)).json).toEqual({ outcome: "removing" });
+    expect(h.mdm.take().some((c) => c.requestType === "RemoveProfile" && c.identifier === "app.phoneshade.enrollment")).toBe(true);
+  });
+
+  it("a plan that loses the Bluetooth switch turns Bluetooth back on first", async () => {
+    const { token } = await enrolledPhone();
+    await ackAll((c) => (c.requestType === "DeviceInformation" ? { QueryResponses: { OSVersion: "26.2", IsSupervised: true } } : {}));
+    await ackAll();
+    expect((await call("PUT", "/v1/device/quick-controls/bluetooth", token, { off: true })).json["quickControls"].bluetooth).toEqual({ off: true, switchable: true });
+    await ackAll();
+    const { enrollmentId: id } = await linked(token);
+    const state = (await service("PUT", `/enrollments/${id}/plan`, { tier: "ended", until: null })).json["state"];
+    expect(state.quickControls.bluetooth).toEqual({ off: false, switchable: false });
+    expect(h.mdm.take().some((c) => c.requestType === "Settings")).toBe(true);
+  });
+
+  it("the plans migration puts phones that were already set up into the one-trial record", async () => {
+    const { ps } = await enrolledPhone();
+    await sql`DELETE FROM shade.trials`;
+    await sql.unsafe(`INSERT INTO shade.trials (phone_hash, started_at)
+      SELECT encode(sha256(convert_to('phoneshade:phone:' || udid, 'UTF8')), 'hex'), now() FROM shade.enrollments WHERE udid IS NOT NULL`);
+    h.clock.advance(8 * 24 * 60 * 60_000);
+    await checkin("CheckOut", ps);
+    const again = await enrolledPhone();
+    expect((await call("GET", "/v1/device", again.token)).json["plan"].tier).toBe("ended");
+  });
+
+  it("own switches and an own lookup service are Pro: used on Pro and the trial, refused and ignored on Starter", async () => {
+    const { token } = await enrolledPhone("basic");
+    await ackAll();
+    const custom = h.catalog.entries.filter((e) => e.customizable && e.enforcement.kind === "profile" && !e.needsSupervision);
+    const extra = custom.find((e) => !e.presets.includes("basic"))!;
+    const on = await call("PUT", "/v1/device/custom", token, { turnedOn: [extra.key], turnedOff: [] });
+    expect(on.json["custom"]).toEqual({ turnedOn: [extra.key], turnedOff: [] });
+    expect(h.mdm.take().map((c) => c.identifier)).toEqual(["app.phoneshade.controls"]);
+    expect((await call("PUT", "/v1/device/custom", token, { turnedOn: ["made.up"], turnedOff: [] })).status).toBe(400);
+    expect((await call("PUT", "/v1/device/custom", token, { turnedOn: [extra.key], turnedOff: [extra.key] })).status).toBe(400);
+
+    const dns = await call("PUT", "/v1/device/dns", token, { provider: "nextdns", input: "https://dns.nextdns.io/abc123" });
+    expect(dns.json["dns"]).toEqual({ provider: "nextdns" });
+    expect(dns.json["items"].skipped.some((s: any) => s.reason === "own_dns_service")).toBe(true);
+    const sent = h.mdm.take();
+    expect(sent.some((c) => c.requestType === "InstallProfile" && c.identifier === "app.phoneshade.dns")).toBe(true);
+    for (const c of sent) await reply(c);
+    const bad = await call("PUT", "/v1/device/dns", token, { provider: "nextdns", input: "https://evil.example/abc123" });
+    expect(bad.status).toBe(400);
+    expect(bad.json["error"]).toBe("invalid_input");
+
+    // Down to Starter: the choices are kept but no longer applied, and can't be changed.
+    const { enrollmentId: id } = await linked(token);
+    await service("PUT", `/enrollments/${id}/plan`, { tier: "starter", until: null });
+    const after = h.mdm.take();
+    expect(after.some((c) => c.requestType === "RemoveProfile" && c.identifier === "app.phoneshade.dns")).toBe(true);
+    expect(after.some((c) => c.requestType === "InstallProfile" && c.identifier === "app.phoneshade.filter")).toBe(true);
+    const refused = await call("PUT", "/v1/device/custom", token, { turnedOn: [], turnedOff: [] });
+    expect(refused.status).toBe(409);
+    expect(refused.json["error"]).toBe("needs_pro");
+    expect((await call("DELETE", "/v1/device/dns", token)).json["dns"]).toBeNull();
   });
 
   it("removal from Settings is recorded, and NanoMDM's copy of the phone is deleted", async () => {

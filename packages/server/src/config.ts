@@ -19,6 +19,8 @@ const schema = z.object({
   NANOMDM_URL: z.url(),
   NANOMDM_API_KEY: z.string().min(32),
   NANOMDM_WEBHOOK_HMAC_KEY: z.string().min(32),
+  /** Shared with the website backend for /service/v1. Unset leaves that door closed. */
+  CORE_SERVICE_KEY: z.string().min(32).optional(),
   MDM_PUSH_TOPIC: z.string().startsWith("com.apple.mgmt."),
   MDM_PUSH_CERT_PEM: pem,
   MDM_PUSH_KEY_PEM: pem,

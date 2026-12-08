@@ -1,5 +1,6 @@
 import { CONTROLS_IDENTIFIER, FILTER_IDENTIFIER, type Plan } from "@phoneshade/profile-engine";
-import type { ChecklistState, DeviceProfile, Enrollment } from "../store/enrollments.js";
+import type { ChecklistState, DeviceProfile, Enrollment, PlanTier } from "../store/enrollments.js";
+import { hasPro } from "./desired.js";
 import type { AuditEntry } from "../store/audit.js";
 
 /** The JSON the app reads. Documented in docs/api.md; change both together. */
@@ -24,7 +25,13 @@ export interface DeviceState {
     lastSeenAt: string | null;
   };
   preset: Plan["preset"];
-  protection: "waiting" | "applying" | "applied" | "paused" | "attention" | "removed";
+  /** "ended": the plan ran out and Phone Shade has lifted everything until one is active again. */
+  protection: "waiting" | "applying" | "applied" | "paused" | "attention" | "removed" | "ended";
+  plan: { tier: PlanTier; until: string | null };
+  /** The person's own switches on top of the level (Pro). */
+  custom: { turnedOn: string[]; turnedOff: string[] };
+  /** Their own encrypted lookup service, if one is set (Pro). */
+  dns: null | { provider: "nextdns" | "controld" };
   quickControls: {
     camera: { off: boolean };
     /** Only switchable from the app on supervised phones; otherwise the app guides the user. */
@@ -64,7 +71,7 @@ export function buildView(args: {
   const { enrollment: e, plan, profiles } = args;
   const states = new Map(args.checklist.map((c) => [c.key, c.state]));
   // An item is reported as applied only once the phone has confirmed the profile carrying it.
-  const confirmed = (identifier: string) => !e.pausedAt && profiles.some((p) => p.identifier === identifier && p.state === "installed");
+  const confirmed = (identifier: string) => !e.pausedAt && e.planTier !== "ended" && profiles.some((p) => p.identifier === identifier && p.state === "installed");
   const applied = [
     ...(confirmed(CONTROLS_IDENTIFIER) ? plan.profile : []),
     ...(confirmed(FILTER_IDENTIFIER) ? plan.filter : []),
@@ -85,9 +92,12 @@ export function buildView(args: {
     },
     preset: e.preset,
     protection: protectionOf(e, profiles),
+    plan: { tier: e.planTier, until: e.planUntil?.toISOString() ?? null },
+    custom: { turnedOn: e.turnedOn, turnedOff: e.turnedOff },
+    dns: e.dnsProvider ? { provider: e.dnsProvider } : null,
     quickControls: {
       camera: { off: e.cameraOff },
-      bluetooth: { off: e.bluetoothOff, switchable: e.supervised === true },
+      bluetooth: { off: e.bluetoothOff, switchable: e.supervised === true && hasPro(e) },
     },
     shadesUp: e.pausedAt ? { since: e.pausedAt.toISOString(), until: e.pauseUntil?.toISOString() ?? null } : null,
     items: { applied, skipped: plan.skipped },
@@ -107,6 +117,7 @@ export function buildView(args: {
 function protectionOf(e: Enrollment, profiles: DeviceProfile[]): DeviceState["protection"] {
   if (e.status === "waiting") return "waiting";
   if (e.status === "removed") return "removed";
+  if (e.planTier === "ended") return profiles.some((p) => p.state === "removing") ? "applying" : "ended";
   if (e.pausedAt) return profiles.some((p) => p.state === "removing") ? "applying" : "paused";
   if (profiles.some((p) => p.state === "failed")) return "attention";
   if (profiles.length === 0 || profiles.some((p) => p.state !== "installed")) return "applying";

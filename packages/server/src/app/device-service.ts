@@ -6,12 +6,15 @@ import {
   buildCommand,
   type CommandSpec,
   compileEnrollmentProfile,
+  type DnsProvider,
   ENROLLMENT_PROFILE_IDENTIFIER,
+  parseIntegrationInput,
   PHONESHADE_PROFILE_IDENTIFIERS,
+  resolvePlan,
 } from "@phoneshade/profile-engine";
 import type postgres from "postgres";
 import { inTx, type Sql } from "../db.js";
-import { desiredState } from "../domain/desired.js";
+import { desiredState, hasPro, OLDEST_SUPPORTED_IOS } from "../domain/desired.js";
 import { driftedProfiles, reconcileActions } from "../domain/reconcile.js";
 import { buildView, type DeviceState } from "../domain/view.js";
 import { type DeviceCa, issueIdentity } from "../mdm/identity.js";
@@ -30,7 +33,8 @@ import {
   unsentCommand,
 } from "../store/commands.js";
 import * as enrollments from "../store/enrollments.js";
-import type { ChecklistState, Enrollment } from "../store/enrollments.js";
+import type { ChecklistState, Enrollment, PlanTier } from "../store/enrollments.js";
+import * as plans from "../store/plans.js";
 import * as timers from "../store/timers.js";
 
 export type ShadesUpDuration = "15m" | "1h" | "untilResumed";
@@ -50,6 +54,23 @@ export type SetupLinkState =
   | { kind: "done" }
   | { kind: "expired" };
 const DRIFT_CHECK_EVERY_MS = 6 * 60 * 60_000;
+/** Every phone's first week, before any account or payment exists. One per phone, ever. */
+export const TRIAL_MS = 7 * 24 * 60 * 60_000;
+const LINK_CODE_TTL_MS = 5 * 60_000;
+
+/** Which phone a request is about: the app's bearer token, or (for the website backend) the enrollment ID. */
+export type PhoneRef = string | { enrollmentId: string };
+
+/** What the website backend gets back about a phone. */
+export interface ServiceView {
+  enrollmentId: string;
+  /** A one-way hash of the phone's hardware ID; null until the phone has finished setup. */
+  phoneHash: string | null;
+  state: DeviceState;
+}
+
+/** A one-way hash of a phone's hardware ID: the key for "one trial per phone". */
+export const phoneHashOf = (udid: string): string => createHash("sha256").update(`phoneshade:phone:${udid}`).digest("hex");
 const BASIC_QUERIES = ["OSVersion", "ProductName", "IsSupervised", "IsActivationLockEnabled"].filter((q) => ALLOWED_DEVICE_QUERIES.has(q));
 
 type TxSql = postgres.TransactionSql;
@@ -96,6 +117,7 @@ export class DeviceService {
     const deviceToken = token(32);
     const enrollSecret = token(24);
     const id = `e_${token(16)}`;
+    const planUntil = new Date(this.d.clock.now().getTime() + TRIAL_MS);
     return inTx(this.d.sql, async (tx) => {
       await enrollments.insertEnrollment(tx, {
         id,
@@ -104,7 +126,9 @@ export class DeviceService {
         enrollSecretExpiresAt: new Date(this.d.clock.now().getTime() + ENROLL_LINK_TTL_MS),
         linkIssuedAt: this.d.clock.now(),
         preset,
+        planUntil,
       });
+      await timers.schedule(tx, "plan-end", id, planUntil);
       await audit(tx, id, "you", "setup.started", { preset });
       const e = (await enrollments.findById(tx, id))!;
       return { deviceToken, state: await this.view(tx, e, this.enrollUrl(enrollSecret)) };
@@ -151,17 +175,17 @@ export class DeviceService {
     });
   }
 
-  async state(deviceToken: string): Promise<DeviceState | null> {
+  async state(phone: PhoneRef): Promise<DeviceState | null> {
     return inTx(this.d.sql, async (tx) => {
-      const e = await enrollments.findByTokenHash(tx, sha256(deviceToken));
+      const e = await this.find(tx, phone);
       return e ? this.view(tx, e, null) : null;
     });
   }
 
   /** One page of what happened on this phone, newest first; `next` is the cursor for the page after it. */
-  async activity(deviceToken: string, before: string | null, limit: number): Promise<{ entries: DeviceState["activity"]; next: string | null } | null> {
+  async activity(phone: PhoneRef, before: string | null, limit: number): Promise<{ entries: DeviceState["activity"]; next: string | null } | null> {
     return inTx(this.d.sql, async (tx) => {
-      const e = await enrollments.findByTokenHash(tx, sha256(deviceToken));
+      const e = await this.find(tx, phone);
       if (!e) return null;
       const page = await auditPage(tx, e.id, before, limit);
       return { entries: page.entries.map((a) => ({ at: a.at.toISOString(), actor: a.actor, action: a.action, detail: a.detail })), next: page.next };
@@ -184,12 +208,110 @@ export class DeviceService {
     });
   }
 
-  async setPreset(deviceToken: string, preset: PresetId): Promise<DeviceState | null> {
-    return this.mutate(deviceToken, async (tx, e) => {
+  async setPreset(phone: PhoneRef, preset: PresetId, actor: Actor = "you"): Promise<DeviceState | null> {
+    return this.mutate(phone, async (tx, e) => {
       if (e.preset === preset) return;
       await enrollments.updateEnrollment(tx, e.id, { preset });
-      await audit(tx, e.id, "you", "preset.changed", { from: e.preset, to: preset });
+      await audit(tx, e.id, actor, "preset.changed", { from: e.preset, to: preset });
     });
+  }
+
+  /**
+   * The person's own switches on top of their level (Pro). Replaces the whole set; keys must
+   * be catalog items that can be toggled on their own.
+   */
+  async setCustom(deviceToken: string, turnedOn: string[], turnedOff: string[]): Promise<DeviceState | null> {
+    return this.mutate(deviceToken, async (tx, e) => {
+      if (!hasPro(e)) throw new ConflictError("needs_pro", "Your own switches are part of Pro.");
+      const on = [...new Set(turnedOn)].sort();
+      const off = [...new Set(turnedOff)].sort();
+      // Refuses unknown keys, items that can't be toggled, and a key that is both on and off.
+      resolvePlan(this.d.catalog, { preset: e.preset, turnedOn: on, turnedOff: off }, { supervised: false, osVersion: OLDEST_SUPPORTED_IOS });
+      await enrollments.updateEnrollment(tx, e.id, { turnedOn: on, turnedOff: off });
+      await audit(tx, e.id, "you", "custom.changed", { on: on.length, off: off.length });
+    });
+  }
+
+  /** Points the phone at the person's own NextDNS or Control D account (Pro); null goes back to Phone Shade's filtering. */
+  async setDns(deviceToken: string, choice: { provider: DnsProvider; input: string } | null): Promise<DeviceState | null> {
+    return this.mutate(deviceToken, async (tx, e) => {
+      if (choice === null) {
+        if (!e.dnsProvider) return;
+        await enrollments.updateEnrollment(tx, e.id, { dnsProvider: null, dnsId: null });
+        await audit(tx, e.id, "you", "dns.off");
+        return;
+      }
+      if (!hasPro(e)) throw new ConflictError("needs_pro", "Using your own service is part of Pro.");
+      const parsed = parseIntegrationInput(choice.provider, choice.input);
+      if (e.dnsProvider === parsed.provider && e.dnsId === parsed.id) return;
+      await enrollments.updateEnrollment(tx, e.id, { dnsProvider: parsed.provider, dnsId: parsed.id });
+      await audit(tx, e.id, "you", "dns.on", { provider: parsed.provider });
+    });
+  }
+
+  /* ---------- Plans, and the website backend's door ---------- */
+
+  /** A single-use code the app hands to the website, so the website learns which phone this is. */
+  async linkCode(deviceToken: string): Promise<{ code: string; expiresAt: string } | null> {
+    return inTx(this.d.sql, async (tx) => {
+      const e = await enrollments.findByTokenHash(tx, sha256(deviceToken));
+      if (!e) return null;
+      const code = token(32);
+      const expiresAt = new Date(this.d.clock.now().getTime() + LINK_CODE_TTL_MS);
+      await plans.insertLinkCode(tx, sha256(code), e.id, expiresAt);
+      return { code, expiresAt: expiresAt.toISOString() };
+    });
+  }
+
+  /** Uses up a link code and says which phone it was for. Null if unknown, used or expired. */
+  async redeemLinkCode(code: string): Promise<ServiceView | null> {
+    return inTx(this.d.sql, async (tx) => {
+      const id = await plans.takeLinkCode(tx, sha256(code), this.d.clock.now());
+      const e = id ? await enrollments.findById(tx, id) : null;
+      return e ? this.serviceView(tx, e) : null;
+    });
+  }
+
+  async phone(enrollmentId: string): Promise<ServiceView | null> {
+    return inTx(this.d.sql, async (tx) => {
+      const e = await enrollments.findById(tx, enrollmentId);
+      return e ? this.serviceView(tx, e) : null;
+    });
+  }
+
+  /**
+   * Sets a phone's plan. "ended" lifts everything Phone Shade put on the phone until a plan
+   * is active again; any other tier with an end date ends by itself when the date passes.
+   * Safe to repeat.
+   */
+  async setPlan(enrollmentId: string, tier: PlanTier, until: Date | null): Promise<DeviceState | null> {
+    return this.mutate({ enrollmentId }, async (tx, e) => {
+      const planUntil = tier === "ended" ? null : until;
+      if (e.planTier === tier && (e.planUntil?.getTime() ?? null) === (planUntil?.getTime() ?? null)) return;
+      await this.applyPlan(tx, e, tier, planUntil);
+    });
+  }
+
+  private async applyPlan(tx: TxSql, e: Enrollment, tier: PlanTier, until: Date | null): Promise<void> {
+    await enrollments.updateEnrollment(tx, e.id, { planTier: tier, planUntil: until });
+    if (until) await timers.schedule(tx, "plan-end", e.id, until);
+    else await timers.cancel(tx, "plan-end", e.id);
+    if (tier !== e.planTier) await audit(tx, e.id, "phone-shade", tier === "ended" ? "plan.ended" : "plan.changed", { from: e.planTier, to: tier });    // Bluetooth stays however the last command left it, and only Pro can switch it: a plan
+    // that loses the switch gets Bluetooth back on first, so it is never stuck off.
+    const losesSwitch = tier !== "pro" && tier !== "trial";
+    if (losesSwitch && e.bluetoothOff && e.supervised && e.status === "active" && e.udid !== null) {
+      await this.send(tx, e, { type: "SetBluetooth", enabled: true });
+      await enrollments.updateEnrollment(tx, e.id, { bluetoothOff: false });
+      await audit(tx, e.id, "phone-shade", "bluetooth.on");
+    }
+  }
+
+  private async serviceView(tx: TxSql, e: Enrollment): Promise<ServiceView> {
+    return { enrollmentId: e.id, phoneHash: e.udid ? phoneHashOf(e.udid) : null, state: await this.view(tx, e, null) };
+  }
+
+  private find(tx: TxSql, phone: PhoneRef, opts: { lock?: boolean } = {}): Promise<Enrollment | null> {
+    return typeof phone === "string" ? enrollments.findByTokenHash(tx, sha256(phone), opts) : enrollments.findById(tx, phone.enrollmentId, opts);
   }
 
   async setCamera(deviceToken: string, off: boolean): Promise<DeviceState | null> {
@@ -203,7 +325,7 @@ export class DeviceService {
   async setBluetooth(deviceToken: string, off: boolean): Promise<DeviceState | null> {
     return this.mutate(deviceToken, async (tx, e) => {
       if (e.status !== "active" || e.udid === null) throw new ConflictError("not_enrolled", "Finish setting up Phone Shade first.");
-      if (e.supervised !== true) throw new ConflictError("needs_supervision", "This phone switches Bluetooth in Settings.");
+        if (e.supervised !== true || !hasPro(e)) throw new ConflictError("needs_supervision", "This phone switches Bluetooth in Settings.");
       if (e.bluetoothOff === off) return;
       await enrollments.updateEnrollment(tx, e.id, { bluetoothOff: off });
       const cmd = await this.send(tx, e, { type: "SetBluetooth", enabled: !off });
@@ -212,21 +334,21 @@ export class DeviceService {
     });
   }
 
-  async startShadesUp(deviceToken: string, duration: ShadesUpDuration): Promise<DeviceState | null> {
-    return this.mutate(deviceToken, async (tx, e) => {
+  async startShadesUp(phone: PhoneRef, duration: ShadesUpDuration, actor: Actor = "you"): Promise<DeviceState | null> {
+    return this.mutate(phone, async (tx, e) => {
       const now = this.d.clock.now();
       const until = duration === "untilResumed" ? null : new Date(now.getTime() + DURATIONS[duration]);
       await enrollments.updateEnrollment(tx, e.id, { pausedAt: e.pausedAt ?? now, pauseUntil: until });
       if (until) await timers.schedule(tx, "shades-down", e.id, until);
       else await timers.cancel(tx, "shades-down", e.id);
-      await audit(tx, e.id, "you", "shadesUp.started", { until: until?.toISOString() ?? null });
+      await audit(tx, e.id, actor, "shadesUp.started", { until: until?.toISOString() ?? null });
     });
   }
 
-  async endShadesUp(deviceToken: string): Promise<DeviceState | null> {
-    return this.mutate(deviceToken, async (tx, e) => {
+  async endShadesUp(phone: PhoneRef, actor: Actor = "you"): Promise<DeviceState | null> {
+    return this.mutate(phone, async (tx, e) => {
       if (!e.pausedAt) return;
-      await this.lowerShades(tx, e, "you");
+      await this.lowerShades(tx, e, actor);
     });
   }
 
@@ -250,9 +372,9 @@ export class DeviceService {
    * Removes Phone Shade from the phone: the enrollment profile goes, and with it everything
    * Phone Shade installed. Before the phone has enrolled, the record is simply deleted.
    */
-  async remove(deviceToken: string): Promise<"removing" | "deleted" | null> {
+  async remove(phone: PhoneRef): Promise<"removing" | "deleted" | null> {
     const result = await inTx(this.d.sql, async (tx) => {
-      const e = await enrollments.findByTokenHash(tx, sha256(deviceToken), { lock: true });
+      const e = await this.find(tx, phone, { lock: true });
       if (!e) return null;
       if (e.status !== "active" || e.udid === null) {
         await forgetPhone(tx, e.udid);
@@ -344,7 +466,24 @@ export class DeviceService {
       return false;
     }
     await enrollments.updateEnrollment(tx, e.id, { udid });
+    await this.settleTrial(tx, e, udid);
     return true;
+  }
+
+  /**
+   * One trial per phone. The first setup of a phone starts its trial; setting the same phone
+   * up again continues that trial where it stood, or starts as "ended" if it ran out. Only
+   * touches phones still on the trial every setup starts with.
+   */
+  private async settleTrial(tx: TxSql, e: Enrollment, udid: string): Promise<void> {
+    if (e.planTier !== "trial") return;
+    const now = this.d.clock.now();
+    const hash = phoneHashOf(udid);
+    const started = await plans.trialStart(tx, hash);
+    if (!started) return plans.recordTrial(tx, hash, now);
+    const until = new Date(started.getTime() + TRIAL_MS);
+    if (until <= now) await this.applyPlan(tx, e, "ended", null);
+    else await this.applyPlan(tx, e, "trial", until);
   }
 
   private async onReport(tx: TxSql, ev: Extract<MdmEvent, { kind: "report" }>): Promise<string | null> {
@@ -452,6 +591,14 @@ export class DeviceService {
       if (e.pausedAt && e.pauseUntil && e.pauseUntil <= now) await this.lowerShades(tx, e, "phone-shade");
       return;
     }
+    if (t.kind === "plan-end") {
+      await timers.finish(tx, t.key);
+      if (e.planTier !== "ended" && e.planUntil && e.planUntil <= now) {
+        await this.applyPlan(tx, e, "ended", null);
+        await this.reconcile(tx, (await enrollments.findById(tx, e.id))!);
+      }
+      return;
+    }
     if (t.kind === "drift-check") {
       if (e.status !== "active") return timers.finish(tx, t.key);
       await this.askForReport(tx, e);
@@ -462,11 +609,11 @@ export class DeviceService {
   /* ---------- Internals ---------- */
 
   private async mutate(
-    deviceToken: string,
+    phone: PhoneRef,
     change: (tx: TxSql, e: Enrollment) => Promise<string | void>,
   ): Promise<DeviceState | null> {
     const result = await inTx(this.d.sql, async (tx) => {
-      const e = await enrollments.findByTokenHash(tx, sha256(deviceToken), { lock: true });
+      const e = await this.find(tx, phone, { lock: true });
       if (!e) return null;
       const enrollUrl = (await change(tx, e)) ?? null;
       const updated = (await enrollments.findById(tx, e.id))!;
@@ -610,6 +757,7 @@ async function housekeeping(tx: TxSql, now: Date): Promise<void> {
   const day = 24 * 60 * 60_000;
   await tx`DELETE FROM shade.rate_limits WHERE window_start < ${new Date(now.getTime() - day)}`;
   await tx`DELETE FROM shade.commands WHERE created_at < ${new Date(now.getTime() - 30 * day)}`;
+  await plans.deleteExpiredLinkCodes(tx, now);
   // Setups not finished within a week of their latest link are forgotten, and so is NanoMDM's
   // record of any phone that got halfway.
   const stale = await tx<{ id: string; udid: string | null }[]>`

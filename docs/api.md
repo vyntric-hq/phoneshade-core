@@ -40,6 +40,10 @@ sha256. A 401 means the token is unknown: the app starts setup again.
 | `POST /v1/device/shades-up` | `{ "duration": "15m" \| "1h" \| "untilResumed" }` | `DeviceState` |
 | `DELETE /v1/device/shades-up` | | `DeviceState` |
 | `PUT /v1/device/checklist/{key}` | `{ "state": "todo" \| "done" \| "skipped" \| "later" }` | `DeviceState` |
+| `POST /v1/device/link-code` | | `{ "code": string, "expiresAt": iso }`: a single-use code, good for five minutes, that the app hands to the website so the website learns which phone a signed-in person is holding. The app's token is never shared. |
+| `PUT /v1/device/custom` | `{ "turnedOn": [key], "turnedOff": [key] }` | `DeviceState`. The person's own switches on top of the level; replaces the whole set. 409 `needs_pro` unless the plan is `pro` or `trial`; 400 for unknown keys or items that can't be toggled. |
+| `PUT /v1/device/dns` | `{ "provider": "nextdns" \| "controld", "input": id or the provider's link }` | `DeviceState`. Their own encrypted lookup service; Phone Shade's filtering steps aside. 409 `needs_pro`; 400 `invalid_input` with a message that is safe to show. |
+| `DELETE /v1/device/dns` | | `DeviceState`, back on Phone Shade's filtering |
 | `POST /v1/device/refresh` | | `DeviceState`; asks the phone to report now |
 | `DELETE /v1/device` | | `{ "outcome": "removing" \| "deleted" }` |
 | `GET /setup/{secret}` | | The setup page the app opens in Safari. It guides the person through download, Apple's safety wait and approving in Settings. It knows where setup stands: ready, download again after iPhone's wait, done ("You're all set"), or expired (404). Every state links back to the app (`phoneshade://setup`). |
@@ -85,6 +89,13 @@ Authenticated endpoints allow 120 requests a minute per phone.
 }
 ```
 
+`plan`: `{ "tier": "trial" | "starter" | "pro" | "ended", "until": iso | null }`. A new phone starts on
+a seven-day `trial` before any account exists (one per phone, ever: setting the same phone up again
+continues the first trial or starts as `ended`). When `until` passes, the server moves the phone to
+`ended` itself: everything Phone Shade put on the phone is lifted, `protection` reads `"ended"`, and
+it all comes back when a plan is set again. `custom` is `{ "turnedOn": [key], "turnedOff": [key] }`
+and `dns` is `null | { "provider" }`; both are kept but not applied below Pro.
+
 `check`: `confirmed` means the server read it from the phone (shown as done, can't be unticked);
 `notYet` means the phone reports it isn't done; `selfReported` means only the user's answer is
 the record ("You marked this done. We can't check it from here.").
@@ -109,3 +120,23 @@ Activity actions: `setup.started`, `setup.profileDownloaded`, `setup.finished`,
 4. The user opens Settings, taps "Profile Downloaded", and installs it.
 5. Poll `GET /v1/device` every 3 seconds while the app is in front, until `enrollment.status`
    is `active`. `protection` then goes `applying` → `applied` within a few seconds.
+
+## Service API (website backend)
+
+Under `/service/v1`, with `Authorization: Bearer <CORE_SERVICE_KEY>` (one shared key, compared in
+constant time; with no key configured every request is refused). These reach phones by enrollment
+ID and go through the same use cases, safety rules and audit log as the app's requests. Replies are
+`{ "enrollmentId", "phoneHash": string | null, "state": DeviceState }` unless noted; an unknown
+phone is 404 `not_found`. `phoneHash` is a one-way hash of the phone's hardware ID (null until setup
+finishes).
+
+| Method and path | Body | Notes |
+| --- | --- | --- |
+| `POST /link-codes/redeem` | `{ "code" }` | Uses the code up. 404 if unknown, used or expired. |
+| `GET /enrollments/{id}` | | |
+| `PUT /enrollments/{id}/plan` | `{ "tier", "until": iso \| null }` | Idempotent. `ended` lifts everything; a later tier puts it back. |
+| `PUT /enrollments/{id}/preset` | `{ "preset", "actor": "you" \| "support" }` | The actor is recorded in the phone's activity. |
+| `POST /enrollments/{id}/shades-up` | `{ "duration", "actor" }` | |
+| `DELETE /enrollments/{id}/shades-up?actor=` | | |
+| `GET /enrollments/{id}/activity?limit=&before=` | | `{ "entries", "next" }` |
+| `DELETE /enrollments/{id}` | | `{ "outcome": "removing" \| "deleted" }` |

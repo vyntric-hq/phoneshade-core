@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { PRESET_IDS } from "@phoneshade/catalog";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import { parsePlistXml } from "@phoneshade/profile-engine";
+import { IntegrationInputError, parsePlistXml, SelectionError } from "@phoneshade/profile-engine";
 import { z } from "zod";
 import { ConflictError, type DeviceService, type MdmEvent, type SetupLinkState } from "../app/device-service.js";
 import type { Sql } from "../db.js";
@@ -15,6 +15,8 @@ export interface HttpDeps {
   sql: Sql;
   nanomdmUrl: string;
   webhookHmacKey: string;
+  /** The website backend's key for /service/v1. Null switches that door off entirely. */
+  serviceKey: string | null;
   healthy: () => Promise<boolean>;
   now: () => Date;
   log: (msg: string, fields?: Record<string, unknown>) => void;
@@ -30,6 +32,15 @@ const offBody = z.object({ off: z.boolean() }).strict();
 const shadesUpBody = z.object({ duration: z.enum(["15m", "1h", "untilResumed"]) }).strict();
 const checklistBody = z.object({ state: z.enum(["todo", "done", "skipped", "later"]) }).strict();
 const activityQuery = z.object({ before: z.string().regex(/^\d{1,18}$/).optional(), limit: z.coerce.number().int().min(1).max(100).default(50) });
+const itemKeys = z.array(z.string().regex(/^[a-z]+(\.[a-zA-Z0-9]+)+$/).max(100)).max(300);
+const customBody = z.object({ turnedOn: itemKeys, turnedOff: itemKeys }).strict();
+const dnsBody = z.object({ provider: z.enum(["nextdns", "controld"]), input: z.string().min(1).max(200) }).strict();
+const enrollmentId = z.string().regex(/^[A-Za-z0-9_-]{8,128}$/);
+const actor = z.enum(["you", "support"]);
+const linkCodeBody = z.object({ code: z.string().regex(/^[A-Za-z0-9_-]{43}$/) }).strict();
+const planBody = z.object({ tier: z.enum(["trial", "starter", "pro", "ended"]), until: z.iso.datetime({ offset: true }).nullable() }).strict();
+const servicePresetBody = z.object({ preset: z.enum(PRESET_IDS), actor }).strict();
+const serviceShadesUpBody = z.object({ duration: z.enum(["15m", "1h", "untilResumed"]), actor }).strict();
 const checklistKey = z.string().regex(/^[a-z]+(\.[a-zA-Z0-9]+)+$/).max(100);
 
 const webhookEvent = z.object({
@@ -60,10 +71,13 @@ export function createApp(d: HttpDeps): Hono {
   app.use("/mdm", bodyLimit({ maxSize: MAX_MDM_BODY, onError: tooLarge }));
   app.use("/internal/*", bodyLimit({ maxSize: MAX_MDM_BODY, onError: tooLarge }));
   app.use("/v1/*", bodyLimit({ maxSize: MAX_JSON_BODY, onError: tooLarge }));
+  app.use("/service/*", bodyLimit({ maxSize: MAX_JSON_BODY, onError: tooLarge }));
 
   app.onError((err, c) => {
     if (err instanceof ConflictError) return c.json({ error: err.code, message: err.message }, 409);
-    if (err instanceof z.ZodError || err instanceof SyntaxError) return c.json({ error: "bad_request" }, 400);
+    if (err instanceof z.ZodError || err instanceof SyntaxError || err instanceof SelectionError) return c.json({ error: "bad_request" }, 400);
+    // Written for the person who pasted it: safe to show.
+    if (err instanceof IntegrationInputError) return c.json({ error: "invalid_input", message: err.message }, 400);
     if (err instanceof BodyTooLarge) return c.json({ error: "too_large" }, 413);
     // Never log request bodies or URLs: they can hold tokens and enrollment links.
     d.log("request failed", { route: routeLabel(c), error: err.name, message: err.message });
@@ -122,6 +136,13 @@ export function createApp(d: HttpDeps): Hono {
     "/v1/device/checklist/:key",
     device(async (t, c) => d.service.setChecklist(t, checklistKey.parse(c.req.param("key")), checklistBody.parse(await jsonBody(c)).state)),
   );
+  app.post("/v1/device/link-code", device((t) => d.service.linkCode(t)));
+  app.put("/v1/device/custom", device(async (t, c) => {
+    const body = customBody.parse(await jsonBody(c));
+    return d.service.setCustom(t, body.turnedOn, body.turnedOff);
+  }));
+  app.put("/v1/device/dns", device(async (t, c) => d.service.setDns(t, dnsBody.parse(await jsonBody(c)))));
+  app.delete("/v1/device/dns", device((t) => d.service.setDns(t, null)));
   app.post("/v1/device/refresh", device((t) => d.service.refresh(t)));
   app.delete("/v1/device", device(async (t) => {
     const outcome = await d.service.remove(t);
@@ -193,6 +214,58 @@ export function createApp(d: HttpDeps): Hono {
       headers: { "content-type": upstream.headers.get("content-type") ?? "application/xml" },
     });
   });
+
+  /* ---------- Website backend (service key) ---------- */
+
+  /**
+   * The website backend's door: plans, linking a phone to an account, and acting on a phone
+   * by its ID (the portal, support under a grant, account deletion). One shared key, compared
+   * in constant time; rate limited per address before the key is looked at. Everything here
+   * goes through the same use cases, safety rules and audit log as the app's own requests.
+   */
+  const service = <T>(handler: (c: Context) => Promise<T | null>) => async (c: Context) => {
+    const tooMany = await limited(c, "service", 60, 600);
+    if (tooMany) return tooMany;
+    const given = Buffer.from(/^Bearer (.+)$/.exec(c.req.header("authorization") ?? "")?.[1] ?? "");
+    const expected = Buffer.from(d.serviceKey ?? "");
+    if (expected.length === 0 || given.length !== expected.length || !timingSafeEqual(given, expected)) return c.json({ error: "unauthorized" }, 401);
+    const result = await handler(c);
+    if (result === null) return c.json({ error: "not_found" }, 404);
+    return c.json(result as object);
+  };
+  const idParam = (c: Context) => enrollmentId.parse(c.req.param("id"));
+  /** After a change by ID, the full service view (the change itself returned the app's view). */
+  const changed = async (id: string, state: unknown) => (state === null ? null : d.service.phone(id));
+
+  app.post("/service/v1/link-codes/redeem", service(async (c) => d.service.redeemLinkCode(linkCodeBody.parse(await jsonBody(c)).code)));
+  app.get("/service/v1/enrollments/:id", service((c) => d.service.phone(idParam(c))));
+  app.put("/service/v1/enrollments/:id/plan", service(async (c) => {
+    const id = idParam(c);
+    const body = planBody.parse(await jsonBody(c));
+    return changed(id, await d.service.setPlan(id, body.tier, body.until ? new Date(body.until) : null));
+  }));
+  app.put("/service/v1/enrollments/:id/preset", service(async (c) => {
+    const id = idParam(c);
+    const body = servicePresetBody.parse(await jsonBody(c));
+    return changed(id, await d.service.setPreset({ enrollmentId: id }, body.preset, body.actor));
+  }));
+  app.post("/service/v1/enrollments/:id/shades-up", service(async (c) => {
+    const id = idParam(c);
+    const body = serviceShadesUpBody.parse(await jsonBody(c));
+    return changed(id, await d.service.startShadesUp({ enrollmentId: id }, body.duration, body.actor));
+  }));
+  app.delete("/service/v1/enrollments/:id/shades-up", service(async (c) => {
+    const id = idParam(c);
+    return changed(id, await d.service.endShadesUp({ enrollmentId: id }, actor.parse(c.req.query("actor") ?? "you")));
+  }));
+  app.get("/service/v1/enrollments/:id/activity", service((c) => {
+    const query = activityQuery.parse({ before: c.req.query("before"), limit: c.req.query("limit") });
+    return d.service.activity({ enrollmentId: idParam(c) }, query.before ?? null, query.limit);
+  }));
+  app.delete("/service/v1/enrollments/:id", service(async (c) => {
+    const outcome = await d.service.remove({ enrollmentId: idParam(c) });
+    return outcome === null ? null : { outcome };
+  }));
 
   /* ---------- NanoMDM webhook ---------- */
 

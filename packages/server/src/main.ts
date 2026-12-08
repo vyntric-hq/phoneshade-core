@@ -50,7 +50,7 @@ const healthy = async (): Promise<boolean> => {
   }
 };
 
-const app = createApp({ service, sql, nanomdmUrl: config.NANOMDM_URL, webhookHmacKey: config.NANOMDM_WEBHOOK_HMAC_KEY, healthy, now, log });
+const app = createApp({ service, sql, nanomdmUrl: config.NANOMDM_URL, webhookHmacKey: config.NANOMDM_WEBHOOK_HMAC_KEY, serviceKey: config.CORE_SERVICE_KEY ?? null, healthy, now, log });
 const server = serve({ fetch: app.fetch, port: config.PORT, hostname: "::" }, (info) => log("listening", { port: info.port, catalog: catalog.contentHash.slice(0, 12) }));
 
 /** NanoMDM needs the push certificate to wake phones. Uploading is idempotent, so every replica does it at boot. */

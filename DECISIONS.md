@@ -163,3 +163,13 @@ Device testing showed the full manual list (77 items at Enhanced, 114 at Maximum
 ## 31. What was stopped, by kind
 
 The filter counts blocked lookups by kind (ads, trackers, reports to app makers, scam sites) per day, for the last eight days, in the app group. Counts only: names are never stored, so Home can show "1,284 things stopped" and the week's total without keeping any browsing history. Per-app counts are possible on iOS but are not collected.
+
+## 32. Plans live in core as a tier and a date, nothing more
+
+Core knows a phone's tier (`trial`, `starter`, `pro`, `ended`) and when it runs out; it knows nothing about accounts, prices or payments. Those live in the private website backend, which sets the tier through a key-protected service API. A new phone starts on a seven-day trial so it works before any account exists, and core ends an expired plan itself (a timer row, like Shades Up), so a backend outage can never leave a lapsed phone managed, or a paid one unmanaged for long. "Ended" has the same effect as Shades Up with no timer: every Phone Shade profile is removed and the management profile stays in place, inert. The trial includes the Pro features, so people see everything before choosing.
+
+One trial per phone is enforced here too, with a one-way hash of the phone's hardware ID kept after removal: setting a phone up again continues its first trial or starts as ended. The website backend adds Apple's DeviceCheck on top.
+
+## 33. Linking a phone to an account without sharing its token
+
+The app asks core for a single-use code (five minutes) and hands that to the website; the website redeems it over the service API and learns the enrollment ID. The phone's bearer token never leaves the app, and the website never sees the phone's hardware ID, only the hash.

@@ -24,8 +24,17 @@ export interface Enrollment {
   profileDownloads: number;
   /** The download that most likely started iPhone's security delay. */
   setupWaitStartedAt: Date | null;
+  planTier: PlanTier;
+  /** When the tier runs out; core moves the phone to "ended" then. Null for no end (and for "ended"). */
+  planUntil: Date | null;
+  turnedOn: string[];
+  turnedOff: string[];
+  dnsProvider: "nextdns" | "controld" | null;
+  dnsId: string | null;
   createdAt: Date;
 }
+
+export type PlanTier = "trial" | "starter" | "pro" | "ended";
 
 export type ProfileState = "installing" | "installed" | "removing" | "failed";
 
@@ -42,15 +51,16 @@ export interface DeviceProfile {
 export type ChecklistState = "todo" | "done" | "skipped" | "later";
 
 const COLUMNS = `id, status, udid, preset, camera_off, bluetooth_off, paused_at, pause_until, supervised, os_version,
-  model, passcode_present, activation_lock, last_seen_at, enroll_secret_expires_at, link_issued_at, profile_downloads, setup_wait_started_at, created_at`;
+  model, passcode_present, activation_lock, last_seen_at, enroll_secret_expires_at, link_issued_at, profile_downloads, setup_wait_started_at,
+  plan_tier, plan_until, turned_on, turned_off, dns_provider, dns_id, created_at`;
 
 export async function insertEnrollment(
   tx: Tx,
-  e: { id: string; tokenHash: Buffer; enrollSecretHash: Buffer; enrollSecretExpiresAt: Date; linkIssuedAt: Date; preset: PresetId },
+  e: { id: string; tokenHash: Buffer; enrollSecretHash: Buffer; enrollSecretExpiresAt: Date; linkIssuedAt: Date; preset: PresetId; planUntil: Date },
 ): Promise<void> {
   await tx`
-    INSERT INTO shade.enrollments (id, token_hash, enroll_secret_hash, enroll_secret_expires_at, link_issued_at, status, preset)
-    VALUES (${e.id}, ${e.tokenHash}, ${e.enrollSecretHash}, ${e.enrollSecretExpiresAt}, ${e.linkIssuedAt}, 'waiting', ${e.preset})`;
+    INSERT INTO shade.enrollments (id, token_hash, enroll_secret_hash, enroll_secret_expires_at, link_issued_at, status, preset, plan_tier, plan_until)
+    VALUES (${e.id}, ${e.tokenHash}, ${e.enrollSecretHash}, ${e.enrollSecretExpiresAt}, ${e.linkIssuedAt}, 'waiting', ${e.preset}, 'trial', ${e.planUntil})`;
 }
 
 /** Looks up by bearer token hash. Locks the row when called inside a transaction with lock: true. */
@@ -112,6 +122,12 @@ type Patch = Partial<{
   linkIssuedAt: Date | null;
   profileDownloads: number;
   setupWaitStartedAt: Date | null;
+  planTier: PlanTier;
+  planUntil: Date | null;
+  turnedOn: string[];
+  turnedOff: string[];
+  dnsProvider: "nextdns" | "controld" | null;
+  dnsId: string | null;
 }>;
 
 const PATCH_COLUMNS: Record<keyof Patch, string> = {
@@ -133,6 +149,12 @@ const PATCH_COLUMNS: Record<keyof Patch, string> = {
   linkIssuedAt: "link_issued_at",
   profileDownloads: "profile_downloads",
   setupWaitStartedAt: "setup_wait_started_at",
+  planTier: "plan_tier",
+  planUntil: "plan_until",
+  turnedOn: "turned_on",
+  turnedOff: "turned_off",
+  dnsProvider: "dns_provider",
+  dnsId: "dns_id",
 };
 
 export async function updateEnrollment(tx: Tx, id: string, patch: Patch): Promise<void> {

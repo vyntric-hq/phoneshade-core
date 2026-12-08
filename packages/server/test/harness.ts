@@ -31,6 +31,8 @@ export class FakeMdm implements MdmQueue {
   }
 }
 
+export const SERVICE_KEY = "test-service-key-0123456789-0123456789";
+
 export class TestClock {
   constructor(public t = new Date("2026-12-08T15:00:00Z")) {}
   now = () => new Date(this.t);
@@ -68,6 +70,7 @@ export function makeApp(sql: Sql) {
     sql,
     nanomdmUrl: "http://nanomdm.invalid:9000",
     webhookHmacKey: HMAC_KEY,
+    serviceKey: SERVICE_KEY,
     healthy: async () => true,
     now: clock.now,
     log: () => {},
