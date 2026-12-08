@@ -15,7 +15,8 @@
  * iOS refuses erase, lock, app installs and the list of apps. Change both together.
  */
 
-const MARK = `<svg aria-hidden="true" width="44" height="44" viewBox="352 196 320 632"><defs><clipPath id="s"><path d="M416 196H608A64 64 0 0 1 672 260V764A64 64 0 0 1 608 828H416A64 64 0 0 1 352 764V260A64 64 0 0 1 416 196Z"/></clipPath></defs><g clip-path="url(#s)"><rect fill="#F5D98B" x="352" y="196" width="320" height="632"/><path fill="#5B5794" d="M352 196H672V292H660C653 362 653 438 660 512H364C371 438 371 362 364 292H352Z"/></g><rect fill="#363366" x="444" y="222" width="136" height="46" rx="23"/></svg>`;
+/** brand/logo-mark.svg, cropped to the phone. In dark mode the frame turns off-white, as in logo-mark-white.svg. */
+const MARK = `<svg class="mark" aria-hidden="true" width="25" height="44" viewBox="312 156 400 712"><defs><clipPath id="s"><path d="M416 196H608A64 64 0 0 1 672 260V764A64 64 0 0 1 608 828H416A64 64 0 0 1 352 764V260A64 64 0 0 1 416 196Z"/></clipPath></defs><g clip-path="url(#s)"><rect fill="#F5D98B" x="352" y="196" width="320" height="632"/><path fill="#5B5794" d="M352 196H672V292H660C653 362 653 438 660 512H364C371 438 371 362 364 292H352Z"/></g><g fill="#363366"><rect x="444" y="222" width="136" height="46" rx="23"/><rect x="360" y="494" width="304" height="40" rx="20"/><rect x="503" y="530" width="18" height="46"/><path fill-rule="evenodd" d="M512 570A33 33 0 1 1 512 636A33 33 0 1 1 512 570ZM512 587A16 16 0 1 0 512 619A16 16 0 1 0 512 587Z"/></g><path class="frame" fill="#363366" fill-rule="evenodd" d="M416 156H608A104 104 0 0 1 712 260V764A104 104 0 0 1 608 868H416A104 104 0 0 1 312 764V260A104 104 0 0 1 416 156ZM416 196H608A64 64 0 0 1 672 260V764A64 64 0 0 1 608 828H416A64 64 0 0 1 352 764V260A64 64 0 0 1 416 196Z"/></svg>`;
 
 const STYLE = `
 :root{color-scheme:light dark}
@@ -40,7 +41,7 @@ summary{cursor:pointer;font-weight:500;padding:4px 0}
 details p{margin-top:6px}
 .more{margin-top:26px;display:grid;gap:4px;border-top:1px solid #E9E4D8;padding-top:14px}
 .more details{margin-top:0;padding:6px 0;border-bottom:1px solid #E9E4D8}
-@media (prefers-color-scheme:dark){body{background:#363366;color:#F6F1E7}li{background:#363366;border-color:#5B5794}.n,.btn{background:#F5D98B;color:#363366}}
+@media (prefers-color-scheme:dark){.mark .frame{fill:#F6F1E7}body{background:#363366;color:#F6F1E7}li{background:#363366;border-color:#5B5794}.n,.btn{background:#F5D98B;color:#363366}}
 `;
 
 function page(title: string, body: string): string {
