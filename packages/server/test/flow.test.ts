@@ -343,13 +343,17 @@ describe.skipIf(!TEST_DB)("a phone's life with Phone Shade, through the HTTP API
   it("a setup link stops after too many downloads or a day, and the app's new link works", async () => {
     const created = await call("POST", "/v1/devices", undefined, { preset: "basic" });
     const url = created.json["state"].enrollment.enrollUrl as string;
+    const token = created.json["deviceToken"];
+    expect(created.json["state"].enrollment.setupLinkLive).toBe(true);
     for (let i = 0; i < 10; i++) expect((await h.app.request(downloadPath(url))).status).toBe(200);
     expect((await h.app.request(downloadPath(url))).status).toBe(303);
+    // The app learns the link is used up, so it asks for a new one instead of reopening it.
+    expect((await call("GET", "/v1/device", token)).json["enrollment"].setupLinkLive).toBe(false);
     const page = await h.app.request(new URL(url).pathname);
     expect(page.status).toBe(404);
     expect(await page.text()).toContain("This setup link has expired.");
 
-    const fresh = await call("POST", "/v1/device/enroll-link", created.json["deviceToken"]);
+    const fresh = await call("POST", "/v1/device/enroll-link", token);
     expect(fresh.json["enrollment"].setupStep).toBe("download");
     const freshUrl = fresh.json["enrollment"].enrollUrl as string;
     expect((await h.app.request(downloadPath(freshUrl))).status).toBe(200);

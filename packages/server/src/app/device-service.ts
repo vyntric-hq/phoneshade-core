@@ -112,7 +112,7 @@ export class DeviceService {
   async enrollmentProfile(enrollSecret: string): Promise<string | null> {
     return inTx(this.d.sql, async (tx) => {
       const e = await enrollments.findByEnrollSecret(tx, sha256(enrollSecret), this.d.clock.now());
-      if (!e || e.profileDownloads >= MAX_PROFILE_DOWNLOADS) return null;
+      if (!e || !this.linkCanDownload(e)) return null;
       const identity = await issueIdentity(this.d.deviceCa, e.id, this.d.clock.now());
       await enrollments.updateEnrollment(tx, e.id, { profileDownloads: e.profileDownloads + 1 });
       await audit(tx, e.id, "you", "setup.profileDownloaded");
@@ -130,12 +130,7 @@ export class DeviceService {
     return inTx(this.d.sql, async (tx) => {
       const e = await enrollments.findBySetupLink(tx, sha256(enrollSecret));
       if (e?.status === "active") return "done";
-      const live =
-        e?.status === "waiting" &&
-        e.enrollSecretExpiresAt !== null &&
-        e.enrollSecretExpiresAt > this.d.clock.now() &&
-        e.profileDownloads < MAX_PROFILE_DOWNLOADS;
-      if (!live) return "expired";
+      if (!e || !this.linkCanDownload(e)) return "expired";
       return e.profileDownloads > 0 ? "downloadAgain" : "ready";
     });
   }
@@ -546,7 +541,17 @@ export class DeviceService {
       enrollments.listChecklist(tx, e.id),
       recentAudit(tx, e.id, 30),
     ]);
-    return buildView({ enrollment: e, plan: desiredState(this.d.catalog, e).plan, profiles, checklist, activity, enrollUrl });
+    return buildView({ enrollment: e, plan: desiredState(this.d.catalog, e).plan, profiles, checklist, activity, enrollUrl, setupLinkLive: this.linkCanDownload(e) });
+  }
+
+  /** Whether the setup's current link still downloads (the same rule enrollmentProfile applies). */
+  private linkCanDownload(e: Enrollment): boolean {
+    return (
+      e.status === "waiting" &&
+      e.enrollSecretExpiresAt !== null &&
+      e.enrollSecretExpiresAt > this.d.clock.now() &&
+      e.profileDownloads < MAX_PROFILE_DOWNLOADS
+    );
   }
 
   private enrollUrl(secret: string): string {

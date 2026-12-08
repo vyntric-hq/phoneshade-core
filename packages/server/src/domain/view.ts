@@ -14,6 +14,8 @@ export interface DeviceState {
      * safety wait). Null once active or removed.
      */
     setupStep: "download" | "approve" | null;
+    /** While waiting: whether the last link issued still downloads. If not, the app asks for a new one. */
+    setupLinkLive: boolean;
     supervised: boolean | null;
     osVersion: string | null;
     model: string | null;
@@ -46,6 +48,7 @@ export function buildView(args: {
   checklist: { key: string; state: ChecklistState }[];
   activity: AuditEntry[];
   enrollUrl: string | null;
+  setupLinkLive: boolean;
 }): DeviceState {
   const { enrollment: e, plan, profiles } = args;
   const states = new Map(args.checklist.map((c) => [c.key, c.state]));
@@ -62,6 +65,7 @@ export function buildView(args: {
       status: e.status,
       enrollUrl: e.status === "waiting" ? args.enrollUrl : null,
       setupStep: e.status !== "waiting" ? null : e.profileDownloads > 0 ? "approve" : "download",
+      setupLinkLive: args.setupLinkLive,
       supervised: e.supervised,
       osVersion: e.osVersion,
       model: e.model,

@@ -55,6 +55,7 @@ Authenticated endpoints allow 120 requests a minute per phone.
     "status": "waiting" | "active" | "removed",
     "enrollUrl": "https://…/setup/…" | null,    // the setup page; only right after a link is issued
     "setupStep": "download" | "approve" | null, // while waiting: not downloaded yet / downloaded, finish in Settings
+    "setupLinkLive": true,                      // while waiting: the last link still downloads; if false, POST /v1/device/enroll-link
     "supervised": true | false | null,          // null until the phone reports
     "osVersion": "26.2" | null,
     "model": "iPhone17,1" | null,
