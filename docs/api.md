@@ -89,6 +89,12 @@ Authenticated endpoints allow 120 requests a minute per phone.
 }
 ```
 
+`quickControls.switchShortcut`: `string | null`, the public address of the signed "Phone Shade Switch"
+shortcut (`GET /shortcuts/phone-shade-switch.shortcut`). The app adds it to the Shortcuts app once and
+then runs it with one word (`wifi-on`, `wifi-off`, `bluetooth-on`, `bluetooth-off`) to flip those
+switches on any phone. Null until a signed copy is committed (`pnpm --filter @phoneshade/server shortcut`,
+on a Mac signed in to iCloud).
+
 `plan`: `{ "tier": "trial" | "starter" | "pro" | "ended", "until": iso | null }`. A new phone starts on
 a seven-day `trial` before any account exists (one per phone, ever: setting the same phone up again
 continues the first trial or starts as `ended`). When `until` passes, the server moves the phone to

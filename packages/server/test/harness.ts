@@ -64,6 +64,7 @@ export function makeApp(sql: Sql) {
     pushTopic: "com.apple.mgmt.External.test",
     deviceCa: DEVICE_CA,
     isLatestIos: (model, osVersion) => releases.isLatest(model, osVersion),
+    switchShortcutUrl: "https://api.test/shortcuts/phone-shade-switch.shortcut",
   });
   const app = createApp({
     service,
@@ -71,6 +72,7 @@ export function makeApp(sql: Sql) {
     nanomdmUrl: "http://nanomdm.invalid:9000",
     webhookHmacKey: HMAC_KEY,
     serviceKey: SERVICE_KEY,
+    switchShortcut: Buffer.from("signed-shortcut-bytes"),
     healthy: async () => true,
     now: clock.now,
     log: () => {},

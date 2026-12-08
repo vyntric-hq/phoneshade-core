@@ -36,6 +36,11 @@ export interface DeviceState {
     camera: { off: boolean };
     /** Only switchable from the app on supervised phones; otherwise the app guides the user. */
     bluetooth: { off: boolean; switchable: boolean };
+    /**
+     * Where the app gets the "Phone Shade Switch" shortcut, which flips Wi-Fi and Bluetooth
+     * on any phone through the Shortcuts app. Null when the server has no signed copy.
+     */
+    switchShortcut: string | null;
   };
   shadesUp: null | { since: string; until: string | null };
   items: { applied: string[]; skipped: { key: string; reason: string }[] };
@@ -48,6 +53,7 @@ export interface DeviceState {
 export interface ViewFacts {
   /** Whether the phone is on the newest iOS for its model; null when Apple's feed can't say. */
   onLatestIos: boolean | null;
+  switchShortcutUrl: string | null;
 }
 
 /** Checklist items the server can confirm itself, so the person is never asked to check them. */
@@ -98,6 +104,7 @@ export function buildView(args: {
     quickControls: {
       camera: { off: e.cameraOff },
       bluetooth: { off: e.bluetoothOff, switchable: e.supervised === true && hasPro(e) },
+      switchShortcut: args.facts.switchShortcutUrl,
     },
     shadesUp: e.pausedAt ? { since: e.pausedAt.toISOString(), until: e.pauseUntil?.toISOString() ?? null } : null,
     items: { applied, skipped: plan.skipped },
@@ -117,7 +124,8 @@ export function buildView(args: {
 function protectionOf(e: Enrollment, profiles: DeviceProfile[]): DeviceState["protection"] {
   if (e.status === "waiting") return "waiting";
   if (e.status === "removed") return "removed";
-  if (e.planTier === "ended") return profiles.some((p) => p.state === "removing") ? "applying" : "ended";
+  // "Ended" is only said once the phone has confirmed everything is off it.
+  if (e.planTier === "ended") return profiles.length > 0 ? "applying" : "ended";
   if (e.pausedAt) return profiles.some((p) => p.state === "removing") ? "applying" : "paused";
   if (profiles.some((p) => p.state === "failed")) return "attention";
   if (profiles.length === 0 || profiles.some((p) => p.state !== "installed")) return "applying";

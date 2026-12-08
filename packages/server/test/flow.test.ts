@@ -341,6 +341,15 @@ describe.skipIf(!TEST_DB)("a phone's life with Phone Shade, through the HTTP API
     expect((await service("GET", `/enrollments/${id}/activity?limit=5`)).json["entries"][0].action).toBe("plan.changed");
   });
 
+  it("serves the switch shortcut and tells the app where it is", async () => {
+    const { token } = await enrolledPhone();
+    const url = (await call("GET", "/v1/device", token)).json["quickControls"].switchShortcut as string;
+    const res = await h.app.request(new URL(url).pathname);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-disposition")).toContain("Phone Shade Switch.shortcut");
+    expect(Buffer.from(await res.arrayBuffer()).toString()).toBe("signed-shortcut-bytes");
+  });
+
   it("a link code expires after five minutes", async () => {
     const { token } = await enrolledPhone();
     const code = (await call("POST", "/v1/device/link-code", token)).json["code"];

@@ -10,7 +10,8 @@
     "start": "node dist/src/main.js",
     "migrate": "node dist/src/migrate-cli.js",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "shortcut": "node bin/build-switch-shortcut.mjs"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",

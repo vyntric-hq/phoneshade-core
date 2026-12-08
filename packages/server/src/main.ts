@@ -1,10 +1,11 @@
+import { existsSync, readFileSync } from "node:fs";
 import { readBuiltCatalog } from "@phoneshade/catalog";
 import { serve } from "@hono/node-server";
 import { DeviceService } from "./app/device-service.js";
 import { fetchAppleReleases, IosReleases } from "./apple/ios-releases.js";
 import { loadConfig } from "./config.js";
 import { createSql } from "./db.js";
-import { createApp } from "./http/app.js";
+import { createApp, SWITCH_SHORTCUT_PATH } from "./http/app.js";
 import { loadDeviceCa } from "./mdm/identity.js";
 import { migrate } from "./migrate.js";
 import { NanoMdmClient } from "./mdm/nanomdm.js";
@@ -29,6 +30,10 @@ void iosReleases.refresh();
 const releasesTimer = setInterval(() => void iosReleases.refresh(), RELEASES_REFRESH_MS);
 releasesTimer.unref();
 
+/** Built and signed by hand (bin/build-switch-shortcut.mjs); absent until then. */
+const switchShortcutFile = new URL("../../assets/phone-shade-switch.shortcut", import.meta.url);
+const switchShortcut = existsSync(switchShortcutFile) ? readFileSync(switchShortcutFile) : null;
+
 const service = new DeviceService({
   sql,
   log,
@@ -39,6 +44,7 @@ const service = new DeviceService({
   pushTopic: config.MDM_PUSH_TOPIC,
   deviceCa: loadDeviceCa(config.MDM_DEVICE_CA_CERT_PEM, config.MDM_DEVICE_CA_KEY_PEM),
   isLatestIos: (model, osVersion) => iosReleases.isLatest(model, osVersion),
+  switchShortcutUrl: switchShortcut ? new URL(SWITCH_SHORTCUT_PATH, config.PUBLIC_BASE_URL).toString() : null,
 });
 
 const healthy = async (): Promise<boolean> => {
@@ -50,7 +56,7 @@ const healthy = async (): Promise<boolean> => {
   }
 };
 
-const app = createApp({ service, sql, nanomdmUrl: config.NANOMDM_URL, webhookHmacKey: config.NANOMDM_WEBHOOK_HMAC_KEY, serviceKey: config.CORE_SERVICE_KEY ?? null, healthy, now, log });
+const app = createApp({ service, sql, nanomdmUrl: config.NANOMDM_URL, webhookHmacKey: config.NANOMDM_WEBHOOK_HMAC_KEY, serviceKey: config.CORE_SERVICE_KEY ?? null, switchShortcut, healthy, now, log });
 const server = serve({ fetch: app.fetch, port: config.PORT, hostname: "::" }, (info) => log("listening", { port: info.port, catalog: catalog.contentHash.slice(0, 12) }));
 
 /** NanoMDM needs the push certificate to wake phones. Uploading is idempotent, so every replica does it at boot. */

@@ -15,12 +15,17 @@ export interface HttpDeps {
   sql: Sql;
   nanomdmUrl: string;
   webhookHmacKey: string;
+  /** The signed "Phone Shade Switch" shortcut file, or null when it hasn't been built (the route is then a 404). */
+  switchShortcut: Buffer | null;
   /** The website backend's key for /service/v1. Null switches that door off entirely. */
   serviceKey: string | null;
   healthy: () => Promise<boolean>;
   now: () => Date;
   log: (msg: string, fields?: Record<string, unknown>) => void;
 }
+
+/** Where the signed switch shortcut is served. */
+export const SWITCH_SHORTCUT_PATH = "/shortcuts/phone-shade-switch.shortcut";
 
 const MAX_MDM_BODY = 4 * 1024 * 1024;
 const MAX_JSON_BODY = 16 * 1024;
@@ -212,6 +217,20 @@ export function createApp(d: HttpDeps): Hono {
     return new Response(await upstream.arrayBuffer(), {
       status: upstream.status,
       headers: { "content-type": upstream.headers.get("content-type") ?? "application/xml" },
+    });
+  });
+
+  /* ---------- The switch shortcut ---------- */
+
+  // A signed shortcut file the Shortcuts app imports. Public and the same for everyone.
+  app.get(SWITCH_SHORTCUT_PATH, async (c) => {
+    const tooMany = await limited(c, "shortcut", 60, 60);
+    if (tooMany) return tooMany;
+    if (!d.switchShortcut) return c.json({ error: "not_found" }, 404);
+    return c.body(new Uint8Array(d.switchShortcut), 200, {
+      "content-type": "application/octet-stream",
+      "content-disposition": 'attachment; filename="Phone Shade Switch.shortcut"',
+      "cache-control": "public, max-age=3600",
     });
   });
 
