@@ -42,11 +42,11 @@ const COLUMNS = `id, status, udid, preset, camera_off, bluetooth_off, paused_at,
 
 export async function insertEnrollment(
   tx: Tx,
-  e: { id: string; tokenHash: Buffer; enrollSecretHash: Buffer; enrollSecretExpiresAt: Date; preset: PresetId },
+  e: { id: string; tokenHash: Buffer; enrollSecretHash: Buffer; enrollSecretExpiresAt: Date; linkIssuedAt: Date; preset: PresetId },
 ): Promise<void> {
   await tx`
     INSERT INTO shade.enrollments (id, token_hash, enroll_secret_hash, enroll_secret_expires_at, link_issued_at, status, preset)
-    VALUES (${e.id}, ${e.tokenHash}, ${e.enrollSecretHash}, ${e.enrollSecretExpiresAt}, now(), 'waiting', ${e.preset})`;
+    VALUES (${e.id}, ${e.tokenHash}, ${e.enrollSecretHash}, ${e.enrollSecretExpiresAt}, ${e.linkIssuedAt}, 'waiting', ${e.preset})`;
 }
 
 /** Looks up by bearer token hash. Locks the row when called inside a transaction with lock: true. */

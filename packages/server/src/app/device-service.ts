@@ -89,6 +89,7 @@ export class DeviceService {
         tokenHash: sha256(deviceToken),
         enrollSecretHash: sha256(enrollSecret),
         enrollSecretExpiresAt: new Date(this.d.clock.now().getTime() + ENROLL_LINK_TTL_MS),
+        linkIssuedAt: this.d.clock.now(),
         preset,
       });
       await audit(tx, id, "you", "setup.started", { preset });
@@ -113,6 +114,11 @@ export class DeviceService {
         identity,
       });
     });
+  }
+
+  /** Whether a setup link can still be downloaded. Looking doesn't use it up. */
+  async isLiveEnrollLink(enrollSecret: string): Promise<boolean> {
+    return inTx(this.d.sql, async (tx) => (await enrollments.findByEnrollSecret(tx, sha256(enrollSecret), this.d.clock.now())) !== null);
   }
 
   async state(deviceToken: string): Promise<DeviceState | null> {
@@ -453,7 +459,7 @@ export class DeviceService {
 
   /** Retries outboxes that weren't sent right away (NanoMDM was down, or a timer queued them). */
   async dispatchPending(): Promise<void> {
-    const ids = await enrollmentsWithUnsent(this.d.sql, new Date(this.d.clock.now().getTime() + 1));
+    const ids = await enrollmentsWithUnsent(this.d.sql);
     for (const id of ids) await this.dispatch(id);
   }
 
@@ -523,7 +529,7 @@ export class DeviceService {
   }
 
   private enrollUrl(secret: string): string {
-    return new URL(`/enroll/${secret}`, this.d.publicBaseUrl).toString();
+    return new URL(`/setup/${secret}`, this.d.publicBaseUrl).toString();
   }
 }
 

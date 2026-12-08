@@ -7,6 +7,7 @@ import { z } from "zod";
 import { ConflictError, type DeviceService, type MdmEvent } from "../app/device-service.js";
 import type { Sql } from "../db.js";
 import { enrollmentIdFromSignature } from "../mdm/signature.js";
+import { setupPage, setupPageUsed } from "./setup-page.js";
 import { hit } from "../store/rate-limits.js";
 
 export interface HttpDeps {
@@ -117,7 +118,18 @@ export function createApp(d: HttpDeps): Hono {
     return outcome === null ? null : { outcome };
   }));
 
-  /* ---------- Enrollment profile ---------- */
+  /* ---------- Setup page and enrollment profile ---------- */
+
+  app.get("/setup/:secret", async (c) => {
+    const tooMany = await limited(c, "enroll", 3600, 30);
+    if (tooMany) return tooMany;
+    const secret = c.req.param("secret");
+    const valid = /^[A-Za-z0-9_-]{32}$/.test(secret) && (await d.service.isLiveEnrollLink(secret));
+    c.header("content-security-policy", "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+    c.header("referrer-policy", "no-referrer");
+    c.header("cache-control", "no-store");
+    return c.html(valid ? setupPage(secret) : setupPageUsed(), valid ? 200 : 404);
+  });
 
   app.get("/enroll/:secret", async (c) => {
     const tooMany = await limited(c, "enroll", 3600, 30);
@@ -125,10 +137,8 @@ export function createApp(d: HttpDeps): Hono {
     const secret = c.req.param("secret");
     const xml = /^[A-Za-z0-9_-]{32}$/.test(secret) ? await d.service.enrollmentProfile(secret) : null;
     if (!xml) {
-      return c.html(
-        "<!doctype html><meta name=viewport content='width=device-width'><title>Phone Shade</title><p style='font:17px -apple-system;color:#363366;background:#F6F1E7;padding:24px'>This setup link has expired. Open Phone Shade and tap Set up again.</p>",
-        404,
-      );
+      c.header("cache-control", "no-store");
+      return c.html(setupPageUsed(), 404);
     }
     return c.body(xml, 200, {
       "content-type": "application/x-apple-aspen-config",

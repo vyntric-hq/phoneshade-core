@@ -41,7 +41,8 @@ sha256. A 401 means the token is unknown: the app starts setup again.
 | `PUT /v1/device/checklist/{key}` | `{ "state": "todo" \| "done" \| "skipped" \| "later" }` | `DeviceState` |
 | `POST /v1/device/refresh` | | `DeviceState`; asks the phone to report now |
 | `DELETE /v1/device` | | `{ "outcome": "removing" \| "deleted" }` |
-| `GET /enroll/{secret}` | | The enrollment profile (`application/x-apple-aspen-config`), opened in Safari |
+| `GET /setup/{secret}` | | The setup page the app opens in Safari. It guides the person through download, Apple's safety wait and approving in Settings. Viewing it doesn't use up the link. |
+| `GET /enroll/{secret}` | | The enrollment profile (`application/x-apple-aspen-config`), from the setup page's Download button. Works once. |
 | `GET /healthz` | | `{ "ok": bool }`, 200 or 503 |
 
 Authenticated endpoints allow 120 requests a minute per phone.
@@ -52,7 +53,8 @@ Authenticated endpoints allow 120 requests a minute per phone.
 {
   "enrollment": {
     "status": "waiting" | "active" | "removed",
-    "enrollUrl": "https://…/enroll/…" | null,   // only while waiting
+    "enrollUrl": "https://…/setup/…" | null,    // the setup page; only right after a link is issued
+    "setupStep": "download" | "approve" | null, // while waiting: not downloaded yet / downloaded, finish in Settings
     "supervised": true | false | null,          // null until the phone reports
     "osVersion": "26.2" | null,
     "model": "iPhone17,1" | null,
@@ -93,8 +95,12 @@ Activity actions: `setup.started`, `setup.profileDownloaded`, `setup.finished`,
 ## Setup flow
 
 1. `POST /v1/devices` with the chosen preset. Keep `deviceToken`.
-2. Open `state.enrollment.enrollUrl` in Safari (not an in-app browser: only Safari can hand a
-   profile to Settings). iOS says "Profile Downloaded".
-3. The user opens Settings, taps "Profile Downloaded", and installs it.
-4. Poll `GET /v1/device` every 3 seconds while the app is in front, until `enrollment.status`
+2. Explain the steps in the app first, then open `state.enrollment.enrollUrl` in Safari (not an
+   in-app browser: only Safari can hand a profile to Settings). It is Phone Shade's setup page,
+   which repeats the steps and has the Download button.
+3. After the download, iOS may start a safety wait of about an hour (Stolen Device Protection)
+   before it allows the install. `setupStep` is now `approve`; the app shows "finish in Settings"
+   and explains the wait.
+4. The user opens Settings, taps "Profile Downloaded", and installs it.
+5. Poll `GET /v1/device` every 3 seconds while the app is in front, until `enrollment.status`
    is `active`. `protection` then goes `applying` → `applied` within a few seconds.

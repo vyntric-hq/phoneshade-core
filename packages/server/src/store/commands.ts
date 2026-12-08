@@ -60,9 +60,10 @@ export async function markSent(tx: Tx, uuid: string): Promise<void> {
   await tx`UPDATE shade.commands SET sent_at = now(), xml = NULL WHERE uuid = ${uuid}`;
 }
 
-export async function enrollmentsWithUnsent(tx: Tx, olderThan: Date): Promise<string[]> {
+/** Phones with commands not yet sent. A send already in progress is skipped by its lock. */
+export async function enrollmentsWithUnsent(tx: Tx): Promise<string[]> {
   const rows = await tx<{ enrollmentId: string }[]>`
-    SELECT DISTINCT enrollment_id FROM shade.commands WHERE sent_at IS NULL AND created_at < ${olderThan} LIMIT 50`;
+    SELECT DISTINCT enrollment_id FROM shade.commands WHERE sent_at IS NULL LIMIT 50`;
   return rows.map((r) => r.enrollmentId);
 }
 

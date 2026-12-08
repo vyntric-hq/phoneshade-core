@@ -39,13 +39,16 @@ describe.skipIf(!TEST_DB)("a phone's life with Phone Shade, through the HTTP API
   const reply = (cmd: SafeCommand, status = "Acknowledged", body: Record<string, unknown> = {}) =>
     event("mdm.Connect", { acknowledge_event: { udid: UDID, status, raw_payload: plistBody({ CommandUUID: cmd.uuid, Status: status, UDID, ...body }) } });
 
+  /** The setup page's Download button: the page is /setup/{secret}, the download /enroll/{secret}. */
+  const downloadPath = (setupUrl: string) => new URL(setupUrl).pathname.replace(/^\/setup\//, "/enroll/");
+
   /** Sets up a phone and acknowledges everything it was sent. Returns the app's token. */
   async function enrolledPhone(preset = "enhanced") {
     const created = await call("POST", "/v1/devices", undefined, { preset });
     expect(created.status).toBe(201);
     const token = created.json["deviceToken"] as string;
     const enrollUrl = created.json["state"].enrollment.enrollUrl as string;
-    const profile = await h.app.request(new URL(enrollUrl).pathname);
+    const profile = await h.app.request(downloadPath(enrollUrl));
     expect(profile.headers.get("content-type")).toBe("application/x-apple-aspen-config");
     const xml = await profile.text();
     const mdm = (parsePlistXml(xml)["PayloadContent"] as Record<string, unknown>[]).find((p) => p["PayloadType"] === "com.apple.mdm")!;
@@ -62,7 +65,7 @@ describe.skipIf(!TEST_DB)("a phone's life with Phone Shade, through the HTTP API
   it("serves a safe enrollment profile with a working identity, once per setup", async () => {
     const created = await call("POST", "/v1/devices", undefined, { preset: "basic" });
     expect(created.json["state"].protection).toBe("waiting");
-    const path = new URL(created.json["state"].enrollment.enrollUrl).pathname;
+    const path = downloadPath(created.json["state"].enrollment.enrollUrl);
     const xml = await (await h.app.request(path)).text();
     expect(() => assertEnrollmentProfileSafe(xml)).not.toThrow();
 
@@ -256,7 +259,7 @@ describe.skipIf(!TEST_DB)("a phone's life with Phone Shade, through the HTTP API
   it("refuses a correctly signed MDM request that names another phone's UDID", async () => {
     await enrolledPhone();
     const created = await call("POST", "/v1/devices", undefined, { preset: "basic" });
-    const xml = await (await h.app.request(new URL(created.json["state"].enrollment.enrollUrl).pathname)).text();
+    const xml = await (await h.app.request(downloadPath(created.json["state"].enrollment.enrollUrl))).text();
     const mdm = (parsePlistXml(xml)["PayloadContent"] as Record<string, unknown>[]).find((p) => p["PayloadType"] === "com.apple.mdm")!;
     const ps = new URL(mdm["ServerURL"] as string).searchParams.get("ps")!;
     const body = `<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0"><dict><key>MessageType</key><string>Authenticate</string><key>UDID</key><string>${UDID}</string></dict></plist>`;
@@ -284,20 +287,41 @@ describe.skipIf(!TEST_DB)("a phone's life with Phone Shade, through the HTTP API
     expect(h.mdm.take().map((c) => c.identifier)).toEqual(["app.phoneshade.controls"]);
   });
 
+  it("the setup page guides without using up the link, and setup reports its step", async () => {
+    const created = await call("POST", "/v1/devices", undefined, { preset: "basic" });
+    const url = created.json["state"].enrollment.enrollUrl as string;
+    expect(new URL(url).pathname).toMatch(/^\/setup\//);
+    expect(created.json["state"].enrollment.setupStep).toBe("download");
+    for (let i = 0; i < 2; i++) {
+      const page = await h.app.request(new URL(url).pathname);
+      expect(page.status).toBe(200);
+      expect(page.headers.get("content-security-policy")).toContain("default-src 'none'");
+      const html = await page.text();
+      expect(html).toContain(`href="${downloadPath(url)}"`);
+      expect(html).not.toMatch(/\bMDM\b|<script/i);
+    }
+    expect((await h.app.request(downloadPath(url))).status).toBe(200);
+    const token = created.json["deviceToken"];
+    expect((await call("GET", "/v1/device", token)).json["enrollment"].setupStep).toBe("approve");
+    const used = await h.app.request(new URL(url).pathname);
+    expect(used.status).toBe(404);
+    expect(await used.text()).toContain("This link has been used.");
+  });
+
   it("a setup link works for one download only", async () => {
     const created = await call("POST", "/v1/devices", undefined, { preset: "basic" });
-    const path = new URL(created.json["state"].enrollment.enrollUrl).pathname;
+    const path = downloadPath(created.json["state"].enrollment.enrollUrl);
     expect((await h.app.request(path)).status).toBe(200);
     expect((await h.app.request(path)).status).toBe(404);
     const again = await call("POST", "/v1/device/enroll-link", created.json["deviceToken"]);
-    expect((await h.app.request(new URL(again.json["enrollment"].enrollUrl).pathname)).status).toBe(200);
+    expect((await h.app.request(downloadPath(again.json["enrollment"].enrollUrl))).status).toBe(200);
   });
 
   it("a phone that already belongs to a live setup can't be claimed by another one", async () => {
     const victim = await enrolledPhone();
     await ackAll();
     const created = await call("POST", "/v1/devices", undefined, { preset: "basic" });
-    const xml = await (await h.app.request(new URL(created.json["state"].enrollment.enrollUrl).pathname)).text();
+    const xml = await (await h.app.request(downloadPath(created.json["state"].enrollment.enrollUrl))).text();
     const mdm = (parsePlistXml(xml)["PayloadContent"] as Record<string, unknown>[]).find((p) => p["PayloadType"] === "com.apple.mdm")!;
     const attackerPs = new URL(mdm["ServerURL"] as string).searchParams.get("ps")!;
     expect(await h.service.mayCheckIn(attackerPs, UDID)).toBe(false);

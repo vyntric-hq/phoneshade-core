@@ -6,8 +6,14 @@ import type { AuditEntry } from "../store/audit.js";
 export interface DeviceState {
   enrollment: {
     status: "waiting" | "active" | "removed";
-    /** Where the phone downloads its enrollment profile; only while waiting. */
+    /** The setup page to open in Safari; only right after a link is issued. */
     enrollUrl: string | null;
+    /**
+     * Where setup stands while waiting: "download" until the settings are downloaded,
+     * "approve" once they are (the person finishes in Settings, maybe after Apple's
+     * safety wait). Null once active or removed.
+     */
+    setupStep: "download" | "approve" | null;
     supervised: boolean | null;
     osVersion: string | null;
     model: string | null;
@@ -55,6 +61,7 @@ export function buildView(args: {
     enrollment: {
       status: e.status,
       enrollUrl: e.status === "waiting" ? args.enrollUrl : null,
+      setupStep: e.status !== "waiting" ? null : e.enrollSecretExpiresAt === null ? "approve" : "download",
       supervised: e.supervised,
       osVersion: e.osVersion,
       model: e.model,
