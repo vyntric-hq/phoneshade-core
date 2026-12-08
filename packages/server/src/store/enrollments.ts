@@ -20,6 +20,8 @@ export interface Enrollment {
   lastSeenAt: Date | null;
   enrollSecretExpiresAt: Date | null;
   linkIssuedAt: Date | null;
+  /** How many times the current setup link has been downloaded. */
+  profileDownloads: number;
   createdAt: Date;
 }
 
@@ -38,7 +40,7 @@ export interface DeviceProfile {
 export type ChecklistState = "todo" | "done" | "skipped" | "later";
 
 const COLUMNS = `id, status, udid, preset, camera_off, bluetooth_off, paused_at, pause_until, supervised, os_version,
-  model, passcode_present, activation_lock, last_seen_at, enroll_secret_expires_at, link_issued_at, created_at`;
+  model, passcode_present, activation_lock, last_seen_at, enroll_secret_expires_at, link_issued_at, profile_downloads, created_at`;
 
 export async function insertEnrollment(
   tx: Tx,
@@ -73,7 +75,13 @@ export async function findByUdid(tx: Tx, udid: string, opts: { lock?: boolean } 
   return rows[0] ?? null;
 }
 
-/** The enrollment a one-time download link belongs to, if the link is still valid. Locks the row. */
+/** The setup a link belongs to, whatever its state, so the setup page can say what's next. */
+export async function findBySetupLink(tx: Tx, secretHash: Buffer): Promise<Enrollment | null> {
+  const rows = await tx.unsafe<Enrollment[]>(`SELECT ${COLUMNS} FROM shade.enrollments WHERE enroll_secret_hash = $1`, [secretHash]);
+  return rows[0] ?? null;
+}
+
+/** The enrollment a download link belongs to, if the link can still be downloaded. Locks the row. */
 export async function findByEnrollSecret(tx: Tx, secretHash: Buffer, now: Date): Promise<Enrollment | null> {
   const rows = await tx.unsafe<Enrollment[]>(
     `SELECT ${COLUMNS} FROM shade.enrollments
@@ -100,6 +108,7 @@ type Patch = Partial<{
   enrollSecretHash: Buffer | null;
   enrollSecretExpiresAt: Date | null;
   linkIssuedAt: Date | null;
+  profileDownloads: number;
 }>;
 
 const PATCH_COLUMNS: Record<keyof Patch, string> = {
@@ -119,6 +128,7 @@ const PATCH_COLUMNS: Record<keyof Patch, string> = {
   enrollSecretHash: "enroll_secret_hash",
   enrollSecretExpiresAt: "enroll_secret_expires_at",
   linkIssuedAt: "link_issued_at",
+  profileDownloads: "profile_downloads",
 };
 
 export async function updateEnrollment(tx: Tx, id: string, patch: Patch): Promise<void> {

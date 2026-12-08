@@ -62,7 +62,7 @@ describe.skipIf(!TEST_DB)("a phone's life with Phone Shade, through the HTTP API
     for (const c of h.mdm.take()) await reply(c, "Acknowledged", extra(c));
   }
 
-  it("serves a safe enrollment profile with a working identity, once per setup", async () => {
+  it("serves a safe enrollment profile with a working identity", async () => {
     const created = await call("POST", "/v1/devices", undefined, { preset: "basic" });
     expect(created.json["state"].protection).toBe("waiting");
     const path = downloadPath(created.json["state"].enrollment.enrollUrl);
@@ -78,7 +78,9 @@ describe.skipIf(!TEST_DB)("a phone's life with Phone Shade, through the HTTP API
     const mdm = (p["PayloadContent"] as Record<string, unknown>[]).find((x) => x["PayloadType"] === "com.apple.mdm")!;
     expect(new URL(mdm["ServerURL"] as string).searchParams.get("ps")).toBe(cert.subject.getField("CN").value);
 
-    expect((await h.app.request("/enroll/not-a-real-link-not-a-real-link00")).status).toBe(404);
+    const unknown = await h.app.request("/enroll/not-a-real-link-not-a-real-link00");
+    expect(unknown.status).toBe(303);
+    expect((await h.app.request(unknown.headers.get("location")!)).status).toBe(404);
   });
 
   it("enrolls, installs the preset, and reports it applied once the phone confirms", async () => {
@@ -306,18 +308,54 @@ describe.skipIf(!TEST_DB)("a phone's life with Phone Shade, through the HTTP API
     expect((await h.app.request(downloadPath(url))).status).toBe(200);
     const token = created.json["deviceToken"];
     expect((await call("GET", "/v1/device", token)).json["enrollment"].setupStep).toBe("approve");
-    const used = await h.app.request(new URL(url).pathname);
-    expect(used.status).toBe(404);
-    expect(await used.text()).toContain("This link has been used.");
+    // After a download the page welcomes the person back and still offers the download.
+    const back = await h.app.request(new URL(url).pathname);
+    expect(back.status).toBe(200);
+    const backHtml = await back.text();
+    expect(backHtml).toContain("Welcome back.");
+    expect(backHtml).toContain(`href="${downloadPath(url)}"`);
+    expect(backHtml).toContain('href="phoneshade://setup"');
   });
 
-  it("a setup link works for one download only", async () => {
+  it("a setup link downloads again after iPhone's security delay, until the phone finishes setup", async () => {
     const created = await call("POST", "/v1/devices", undefined, { preset: "basic" });
-    const path = downloadPath(created.json["state"].enrollment.enrollUrl);
-    expect((await h.app.request(path)).status).toBe(200);
-    expect((await h.app.request(path)).status).toBe(404);
-    const again = await call("POST", "/v1/device/enroll-link", created.json["deviceToken"]);
-    expect((await h.app.request(downloadPath(again.json["enrollment"].enrollUrl))).status).toBe(200);
+    const url = created.json["state"].enrollment.enrollUrl as string;
+    // First download: iPhone starts its security delay and discards it.
+    expect((await h.app.request(downloadPath(url))).status).toBe(200);
+    h.clock.advance(80 * 60_000);
+    // After the wait: the same link works, and the phone sets up with it.
+    const again = await h.app.request(downloadPath(url));
+    expect(again.status).toBe(200);
+    const mdm = (parsePlistXml(await again.text())["PayloadContent"] as Record<string, unknown>[]).find((p) => p["PayloadType"] === "com.apple.mdm")!;
+    const ps = new URL(mdm["ServerURL"] as string).searchParams.get("ps")!;
+    await checkin("Authenticate", ps, { OSVersion: "26.2", ProductName: "iPhone17,1" });
+    await checkin("TokenUpdate", ps);
+    expect((await call("GET", "/v1/device", created.json["deviceToken"])).json["enrollment"].status).toBe("active");
+
+    // Once set up, the link no longer downloads; it sends the person to a page that says so.
+    const after = await h.app.request(downloadPath(url));
+    expect(after.status).toBe(303);
+    const done = await h.app.request(after.headers.get("location")!);
+    expect(done.status).toBe(200);
+    expect(await done.text()).toContain("You're all set.");
+  });
+
+  it("a setup link stops after too many downloads or a day, and the app's new link works", async () => {
+    const created = await call("POST", "/v1/devices", undefined, { preset: "basic" });
+    const url = created.json["state"].enrollment.enrollUrl as string;
+    for (let i = 0; i < 10; i++) expect((await h.app.request(downloadPath(url))).status).toBe(200);
+    expect((await h.app.request(downloadPath(url))).status).toBe(303);
+    const page = await h.app.request(new URL(url).pathname);
+    expect(page.status).toBe(404);
+    expect(await page.text()).toContain("This setup link has expired.");
+
+    const fresh = await call("POST", "/v1/device/enroll-link", created.json["deviceToken"]);
+    expect(fresh.json["enrollment"].setupStep).toBe("download");
+    const freshUrl = fresh.json["enrollment"].enrollUrl as string;
+    expect((await h.app.request(downloadPath(freshUrl))).status).toBe(200);
+    expect((await h.app.request(downloadPath(url))).status).toBe(303);
+    h.clock.advance(25 * 60 * 60_000);
+    expect((await h.app.request(downloadPath(freshUrl))).status).toBe(303);
   });
 
   it("a phone that already belongs to a live setup can't be claimed by another one", async () => {

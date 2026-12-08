@@ -1,8 +1,9 @@
 /**
  * The page the app opens in Safari to turn on protection. It guides the person through
  * iOS's own screens (download, Apple's safety wait, approving in Settings) so none of them
- * arrives as a surprise. It holds no script and nothing personal; the download button is
- * the only thing that uses the link, and it works once.
+ * arrives as a surprise. It holds no script and nothing personal. It knows where the setup
+ * stands (SetupLinkState): ready, waiting to download again after iPhone's security delay,
+ * done, or expired, and every state ends with a way back to the app.
  *
  * Wording follows brand/brief.md: no "profile" or "MDM" in our own words, with one
  * exception: the "What is device management?" explainer names MDM, because iOS's own
@@ -30,7 +31,10 @@ li{background:#F6F1E7;border:1px solid #E9E4D8;border-radius:18px;padding:18px;d
 .n{grid-row:span 3;width:32px;height:32px;border-radius:50%;background:#5B5794;color:#F6F1E7;display:grid;place-items:center;font-weight:600;font-size:15px}
 h2{font-size:17px;font-weight:600;margin:3px 0 2px}
 .btn{display:block;margin-top:12px;text-align:center;background:#5B5794;color:#F6F1E7;text-decoration:none;font-weight:500;padding:15px;border-radius:14px}
+.btn.quiet{background:transparent;color:inherit;border:1px solid currentColor}
 .note{margin-top:24px;font-size:15px;opacity:.8}
+.welcome{background:#F5D98B;color:#363366;border-radius:18px;padding:16px 18px;margin-bottom:22px}
+.welcome h2{margin-top:0}
 details{margin-top:10px;font-size:15px}
 summary{cursor:pointer;font-weight:500;padding:4px 0}
 details p{margin-top:6px}
@@ -43,23 +47,30 @@ function page(title: string, body: string): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title><style>${STYLE}</style></head><body><main><header>${MARK}<span>Phone Shade</span></header>${body}</main></body></html>`;
 }
 
-const steps = (downloadHref: string | null) => `
+/** Opens the app. Registered as the app's URL scheme in phoneshade-app/ios/project.yml. */
+export const APP_URL = "phoneshade://setup";
+
+const openApp = (quiet: boolean) => `<a class="btn${quiet ? " quiet" : ""}" href="${APP_URL}">Open Phone Shade</a>`;
+
+const steps = (downloadHref: string) => `
 <ol>
   <li><span class="n">1</span><h2>Download Phone Shade's settings.</h2>
     <p>Tap Download, then tap Allow.</p>
-    ${downloadHref ? `<a class="btn" href="${downloadHref}">Download</a>` : `<p>You've already done this step.</p>`}
+    <a class="btn" href="${downloadHref}">Download</a>
   </li>
-  <li><span class="n">2</span><h2>iPhone may ask you to wait.</h2>
-    <p>With Stolen Device Protection on, iPhone adds a safety wait of about an hour. This is Apple's own protection, and nothing is wrong. Tap to start the wait; iPhone tells you when it's over.</p>
+  <li><span class="n">2</span><h2>If iPhone asks you to wait</h2>
+    <p>iPhone may ask you to start a security delay of about an hour. Start it. This is Apple's Stolen Device Protection, and nothing is wrong. If Safari then says it couldn't install, that's expected too.</p>
+    <p>When iPhone tells you the wait is over, come back here and tap Download again. Do it soon: after about an hour, iPhone asks you to wait again.</p>
     <details><summary>Why does iPhone make me wait?</summary>
-      <p>Stolen Device Protection holds back big changes for an hour, so someone who learns your passcode can't make them on the spot. It's a good sign: your iPhone is looking after you. Depending on your settings and where you are, you might not see a wait at all.</p>
+      <p>Stolen Device Protection holds back big changes for an hour when you're away from places iPhone knows, like home, so someone who learns your passcode can't make them on the spot. It's a good sign: your iPhone is looking after you. At home, you usually won't see a wait at all.</p>
     </details>
   </li>
   <li><span class="n">3</span><h2>Finish in Settings.</h2>
-    <p>Open Settings and tap “Profile Downloaded” near the top. Tap Install and enter your passcode.</p>
+    <p>Open Settings and tap “Profile Downloaded” near the top. Tap Install and enter your passcode. Not there? Tap Download again; iPhone clears downloads after a few minutes.</p>
   </li>
   <li><span class="n">4</span><h2>Go back to Phone Shade.</h2>
     <p>It picks up from here by itself.</p>
+    ${openApp(true)}
   </li>
 </ol>`;
 
@@ -79,24 +90,39 @@ const MORE = `
   </details>
 </section>`;
 
-export function setupPage(secret: string): string {
+const TITLE = "Turn on Phone Shade";
+
+/** A link that can be downloaded. After a first download, it opens with what to do next. */
+export function setupPage(secret: string, downloadedBefore: boolean): string {
+  const intro = downloadedBefore
+    ? `<div class="welcome"><h2>Welcome back.</h2><p>If iPhone's wait is over, tap Download again, then finish in Settings.</p></div>`
+    : "";
   return page(
-    "Turn on Phone Shade",
-    `<h1>Turn on protection.</h1>
+    TITLE,
+    `${intro}<h1>Turn on protection.</h1>
 <p class="lead">You've installed the app. Now iPhone needs your OK to let Phone Shade manage its privacy settings. It's Apple's built-in way to do this, and you can remove it anytime.</p>
 ${steps(`/enroll/${secret}`)}
-${MORE}
-<p class="note">You can close this page after step 1.</p>`,
+${MORE}`,
   );
 }
 
-/** For a link already used or expired: the person is most likely mid-way, so show what's next. */
-export function setupPageUsed(): string {
+/** The phone finished setup with this link. */
+export function setupPageDone(): string {
   return page(
-    "Turn on Phone Shade",
-    `<h1>This link has been used.</h1>
-<p class="lead">If you've downloaded the settings, carry on from step 2. To start again, open Phone Shade and tap Start again.</p>
-${steps(null)}
+    TITLE,
+    `<h1>You're all set.</h1>
+<p class="lead">Phone Shade's settings are on this iPhone. Go back to the app to see what's protected.</p>
+${openApp(false)}`,
+  );
+}
+
+/** An unknown, expired or used-up link. Nothing is wrong: the app hands out a fresh one. */
+export function setupPageExpired(): string {
+  return page(
+    TITLE,
+    `<h1>Let's get you a fresh link.</h1>
+<p class="lead">This setup link has expired. Nothing is wrong. Open Phone Shade and tap Continue, and it opens a new one.</p>
+${openApp(false)}
 ${MORE}`,
   );
 }

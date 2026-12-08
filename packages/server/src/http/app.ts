@@ -7,7 +7,7 @@ import { z } from "zod";
 import { ConflictError, type DeviceService, type MdmEvent } from "../app/device-service.js";
 import type { Sql } from "../db.js";
 import { enrollmentIdFromSignature } from "../mdm/signature.js";
-import { setupPage, setupPageUsed } from "./setup-page.js";
+import { setupPage, setupPageExpired, setupPageDone } from "./setup-page.js";
 import { hit } from "../store/rate-limits.js";
 
 export interface HttpDeps {
@@ -22,6 +22,8 @@ export interface HttpDeps {
 
 const MAX_MDM_BODY = 4 * 1024 * 1024;
 const MAX_JSON_BODY = 16 * 1024;
+/** A setup link's secret: 24 random bytes, base64url. */
+const SETUP_SECRET = /^[A-Za-z0-9_-]{32}$/;
 
 const presetBody = z.object({ preset: z.enum(PRESET_IDS) }).strict();
 const offBody = z.object({ off: z.boolean() }).strict();
@@ -124,22 +126,28 @@ export function createApp(d: HttpDeps): Hono {
     const tooMany = await limited(c, "enroll", 3600, 30);
     if (tooMany) return tooMany;
     const secret = c.req.param("secret");
-    const valid = /^[A-Za-z0-9_-]{32}$/.test(secret) && (await d.service.isLiveEnrollLink(secret));
+    const state = SETUP_SECRET.test(secret) ? await d.service.setupLink(secret) : "expired";
     c.header("content-security-policy", "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
     c.header("referrer-policy", "no-referrer");
     c.header("cache-control", "no-store");
-    return c.html(valid ? setupPage(secret) : setupPageUsed(), valid ? 200 : 404);
+    switch (state) {
+      case "ready":
+      case "downloadAgain":
+        return c.html(setupPage(secret, state === "downloadAgain"), 200);
+      case "done":
+        return c.html(setupPageDone(), 200);
+      case "expired":
+        return c.html(setupPageExpired(), 404);
+    }
   });
 
   app.get("/enroll/:secret", async (c) => {
     const tooMany = await limited(c, "enroll", 3600, 30);
     if (tooMany) return tooMany;
     const secret = c.req.param("secret");
-    const xml = /^[A-Za-z0-9_-]{32}$/.test(secret) ? await d.service.enrollmentProfile(secret) : null;
-    if (!xml) {
-      c.header("cache-control", "no-store");
-      return c.html(setupPageUsed(), 404);
-    }
+    const xml = SETUP_SECRET.test(secret) ? await d.service.enrollmentProfile(secret) : null;
+    // Not downloadable: the setup page explains why (done, expired) and what to do.
+    if (!xml) return c.redirect(SETUP_SECRET.test(secret) ? `/setup/${secret}` : "/setup/expired", 303);
     return c.body(xml, 200, {
       "content-type": "application/x-apple-aspen-config",
       "content-disposition": 'attachment; filename="Phone Shade.mobileconfig"',

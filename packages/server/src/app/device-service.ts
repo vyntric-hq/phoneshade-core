@@ -38,6 +38,10 @@ const DURATIONS: Record<Exclude<ShadesUpDuration, "untilResumed">, number> = { "
 const ENROLL_LINK_TTL_MS = 24 * 60 * 60_000;
 /** A setup must finish within this long after its link was issued, or the phone is refused. */
 const SETUP_WINDOW_MS = 7 * 24 * 60 * 60_000;
+/** Downloads per link: enough for several security delays, few enough to bound identities minted. */
+const MAX_PROFILE_DOWNLOADS = 10;
+
+export type SetupLinkState = "ready" | "downloadAgain" | "done" | "expired";
 const DRIFT_CHECK_EVERY_MS = 6 * 60 * 60_000;
 const BASIC_QUERIES = ["OSVersion", "ProductName", "IsSupervised", "IsActivationLockEnabled"].filter((q) => ALLOWED_DEVICE_QUERIES.has(q));
 
@@ -98,14 +102,19 @@ export class DeviceService {
     });
   }
 
-  /** The enrollment profile behind a one-time link, or null if the link is unknown or used. */
+  /**
+   * The enrollment profile behind a setup link, or null if the link is unknown, expired, used
+   * up, or its phone has finished setup. The link works more than once on purpose: iPhone's
+   * security delay discards the first download, so the person downloads again when the wait
+   * is over. Each download carries a fresh identity for the same setup; the first phone to
+   * check in is bound to it (mayCheckIn), after which no other identity for it is accepted.
+   */
   async enrollmentProfile(enrollSecret: string): Promise<string | null> {
     return inTx(this.d.sql, async (tx) => {
       const e = await enrollments.findByEnrollSecret(tx, sha256(enrollSecret), this.d.clock.now());
-      if (!e) return null;
+      if (!e || e.profileDownloads >= MAX_PROFILE_DOWNLOADS) return null;
       const identity = await issueIdentity(this.d.deviceCa, e.id, this.d.clock.now());
-      // One download per link: a link seen by anyone else afterwards is useless.
-      await enrollments.updateEnrollment(tx, e.id, { enrollSecretHash: null, enrollSecretExpiresAt: null });
+      await enrollments.updateEnrollment(tx, e.id, { profileDownloads: e.profileDownloads + 1 });
       await audit(tx, e.id, "you", "setup.profileDownloaded");
       return compileEnrollmentProfile({
         enrollmentId: e.id,
@@ -116,9 +125,19 @@ export class DeviceService {
     });
   }
 
-  /** Whether a setup link can still be downloaded. Looking doesn't use it up. */
-  async isLiveEnrollLink(enrollSecret: string): Promise<boolean> {
-    return inTx(this.d.sql, async (tx) => (await enrollments.findByEnrollSecret(tx, sha256(enrollSecret), this.d.clock.now())) !== null);
+  /** Where the setup behind a link stands, for the setup page. Looking doesn't change anything. */
+  async setupLink(enrollSecret: string): Promise<SetupLinkState> {
+    return inTx(this.d.sql, async (tx) => {
+      const e = await enrollments.findBySetupLink(tx, sha256(enrollSecret));
+      if (e?.status === "active") return "done";
+      const live =
+        e?.status === "waiting" &&
+        e.enrollSecretExpiresAt !== null &&
+        e.enrollSecretExpiresAt > this.d.clock.now() &&
+        e.profileDownloads < MAX_PROFILE_DOWNLOADS;
+      if (!live) return "expired";
+      return e.profileDownloads > 0 ? "downloadAgain" : "ready";
+    });
   }
 
   async state(deviceToken: string): Promise<DeviceState | null> {
@@ -138,6 +157,7 @@ export class DeviceService {
         enrollSecretHash: sha256(secret),
         enrollSecretExpiresAt: new Date(this.d.clock.now().getTime() + ENROLL_LINK_TTL_MS),
         linkIssuedAt: this.d.clock.now(),
+        profileDownloads: 0,
       });
       return this.enrollUrl(secret);
     });
@@ -276,7 +296,8 @@ export class DeviceService {
     // TokenUpdate
     await enrollments.updateEnrollment(tx, e.id, { lastSeenAt: now });
     if (e.status === "active") return null;
-    await enrollments.updateEnrollment(tx, e.id, { status: "active", enrollSecretHash: null, enrollSecretExpiresAt: null, linkIssuedAt: null });
+    // The link stays known (but can't download) so its setup page can say "You're all set".
+    await enrollments.updateEnrollment(tx, e.id, { status: "active", enrollSecretExpiresAt: null, linkIssuedAt: null });
     await audit(tx, e.id, "your-phone", "setup.finished");
     await timers.schedule(tx, "drift-check", e.id, new Date(now.getTime() + DRIFT_CHECK_EVERY_MS));
     const active = (await enrollments.findById(tx, e.id))!;

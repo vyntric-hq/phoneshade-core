@@ -41,8 +41,8 @@ sha256. A 401 means the token is unknown: the app starts setup again.
 | `PUT /v1/device/checklist/{key}` | `{ "state": "todo" \| "done" \| "skipped" \| "later" }` | `DeviceState` |
 | `POST /v1/device/refresh` | | `DeviceState`; asks the phone to report now |
 | `DELETE /v1/device` | | `{ "outcome": "removing" \| "deleted" }` |
-| `GET /setup/{secret}` | | The setup page the app opens in Safari. It guides the person through download, Apple's safety wait and approving in Settings. Viewing it doesn't use up the link. |
-| `GET /enroll/{secret}` | | The enrollment profile (`application/x-apple-aspen-config`), from the setup page's Download button. Works once. |
+| `GET /setup/{secret}` | | The setup page the app opens in Safari. It guides the person through download, Apple's safety wait and approving in Settings. It knows where setup stands: ready, download again after iPhone's wait, done ("You're all set"), or expired (404). Every state links back to the app (`phoneshade://setup`). |
+| `GET /enroll/{secret}` | | The enrollment profile (`application/x-apple-aspen-config`), from the setup page's Download button. Works up to 10 times within the link's 24 hours, until the phone finishes setup; each download carries a fresh identity, and the first phone to check in is bound. When it can't download, it redirects (303) to the setup page, which says why. |
 | `GET /healthz` | | `{ "ok": bool }`, 200 or 503 |
 
 Authenticated endpoints allow 120 requests a minute per phone.
@@ -98,9 +98,11 @@ Activity actions: `setup.started`, `setup.profileDownloaded`, `setup.finished`,
 2. Explain the steps in the app first, then open `state.enrollment.enrollUrl` in Safari (not an
    in-app browser: only Safari can hand a profile to Settings). It is Phone Shade's setup page,
    which repeats the steps and has the Download button.
-3. After the download, iOS may start a safety wait of about an hour (Stolen Device Protection)
-   before it allows the install. `setupStep` is now `approve`; the app shows "finish in Settings"
-   and explains the wait.
+3. After the download, iOS may ask to start a security delay of about an hour (Stolen Device
+   Protection, away from familiar locations) and discards the download. `setupStep` is now
+   `approve`; the app shows "finish in Settings" with a Download again button. When iOS says the
+   wait is over, the person downloads again from the same link (within about an hour, or iOS
+   asks for a new delay).
 4. The user opens Settings, taps "Profile Downloaded", and installs it.
 5. Poll `GET /v1/device` every 3 seconds while the app is in front, until `enrollment.status`
    is `active`. `protection` then goes `applying` → `applied` within a few seconds.

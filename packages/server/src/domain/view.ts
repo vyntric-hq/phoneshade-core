@@ -61,7 +61,7 @@ export function buildView(args: {
     enrollment: {
       status: e.status,
       enrollUrl: e.status === "waiting" ? args.enrollUrl : null,
-      setupStep: e.status !== "waiting" ? null : e.enrollSecretExpiresAt === null ? "approve" : "download",
+      setupStep: e.status !== "waiting" ? null : e.profileDownloads > 0 ? "approve" : "download",
       supervised: e.supervised,
       osVersion: e.osVersion,
       model: e.model,
