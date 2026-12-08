@@ -298,7 +298,10 @@ describe.skipIf(!TEST_DB)("a phone's life with Phone Shade, through the HTTP API
       expect(page.headers.get("content-security-policy")).toContain("default-src 'none'");
       const html = await page.text();
       expect(html).toContain(`href="${downloadPath(url)}"`);
-      expect(html).not.toMatch(/\bMDM\b|<script/i);
+      expect(html).not.toMatch(/<script/i);
+      // "MDM" appears only inside the closed explainer that defines it.
+      expect(html.match(/\bMDM\b/g)?.length).toBe(2);
+      expect(html).toContain("<summary>What is device management?</summary>");
     }
     expect((await h.app.request(downloadPath(url))).status).toBe(200);
     const token = created.json["deviceToken"];

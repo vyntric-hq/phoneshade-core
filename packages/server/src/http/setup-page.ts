@@ -4,8 +4,14 @@
  * arrives as a surprise. It holds no script and nothing personal; the download button is
  * the only thing that uses the link, and it works once.
  *
- * Wording follows brand/brief.md: no "profile" or "MDM" in our own words. iOS labels the
- * user must tap are quoted exactly, because that is what they will see.
+ * Wording follows brand/brief.md: no "profile" or "MDM" in our own words, with one
+ * exception: the "What is device management?" explainer names MDM, because iOS's own
+ * screens say it and a person who sees it unexplained may stop. iOS labels the user must
+ * tap are quoted exactly. The explainers are closed by default, so the page stays short.
+ *
+ * Every claim in "What can Phone Shade see?" is enforced by the phone itself: the setup
+ * grants only the access rights in ACCESS_RIGHTS (profile-engine/src/enrollment.ts), so
+ * iOS refuses erase, lock, app installs and the list of apps. Change both together.
  */
 
 const MARK = `<svg aria-hidden="true" width="44" height="44" viewBox="352 196 320 632"><defs><clipPath id="s"><path d="M416 196H608A64 64 0 0 1 672 260V764A64 64 0 0 1 608 828H416A64 64 0 0 1 352 764V260A64 64 0 0 1 416 196Z"/></clipPath></defs><g clip-path="url(#s)"><rect fill="#F5D98B" x="352" y="196" width="320" height="632"/><path fill="#5B5794" d="M352 196H672V292H660C653 362 653 438 660 512H364C371 438 371 362 364 292H352Z"/></g><rect fill="#363366" x="444" y="222" width="136" height="46" rx="23"/></svg>`;
@@ -25,6 +31,11 @@ li{background:#F6F1E7;border:1px solid #E9E4D8;border-radius:18px;padding:18px;d
 h2{font-size:17px;font-weight:600;margin:3px 0 2px}
 .btn{display:block;margin-top:12px;text-align:center;background:#5B5794;color:#F6F1E7;text-decoration:none;font-weight:500;padding:15px;border-radius:14px}
 .note{margin-top:24px;font-size:15px;opacity:.8}
+details{margin-top:10px;font-size:15px}
+summary{cursor:pointer;font-weight:500;padding:4px 0}
+details p{margin-top:6px}
+.more{margin-top:26px;display:grid;gap:4px;border-top:1px solid #E9E4D8;padding-top:14px}
+.more details{margin-top:0;padding:6px 0;border-bottom:1px solid #E9E4D8}
 @media (prefers-color-scheme:dark){body{background:#363366;color:#F6F1E7}li{background:#363366;border-color:#5B5794}.n,.btn{background:#F5D98B;color:#363366}}
 `;
 
@@ -40,6 +51,9 @@ const steps = (downloadHref: string | null) => `
   </li>
   <li><span class="n">2</span><h2>iPhone may ask you to wait.</h2>
     <p>With Stolen Device Protection on, iPhone adds a safety wait of about an hour. This is Apple's own protection, and nothing is wrong. Tap to start the wait; iPhone tells you when it's over.</p>
+    <details><summary>Why does iPhone make me wait?</summary>
+      <p>Stolen Device Protection holds back big changes for an hour, so someone who learns your passcode can't make them on the spot. It's a good sign: your iPhone is looking after you. Depending on your settings and where you are, you might not see a wait at all.</p>
+    </details>
   </li>
   <li><span class="n">3</span><h2>Finish in Settings.</h2>
     <p>Open Settings and tap “Profile Downloaded” near the top. Tap Install and enter your passcode.</p>
@@ -49,12 +63,28 @@ const steps = (downloadHref: string | null) => `
   </li>
 </ol>`;
 
+const MORE = `
+<section class="more" aria-label="More about this">
+  <details><summary>What is device management?</summary>
+    <p>iPhone may use the words “device management” or “MDM”. MDM stands for mobile device management. It's Apple's built-in way for an app like Phone Shade to switch on privacy settings for you, instead of you finding each one by hand.</p>
+    <p>Schools and workplaces use the same feature. Here, you choose it, and you can remove it anytime.</p>
+  </details>
+  <details><summary>What can Phone Shade see and change?</summary>
+    <p>Phone Shade can switch on the privacy settings you picked, and check basics like your iPhone model, iOS version, and whether a passcode is set.</p>
+    <p>It can't see your messages, photos, email, contacts, location, or the websites you visit, and it can't see which apps you have. It can't erase or lock your phone or install apps. iPhone itself enforces these limits.</p>
+  </details>
+  <details><summary>Can I undo this?</summary>
+    <p>Yes, anytime. Remove it in the Phone Shade app, or in Settings under General, then VPN &amp; Device Management. Phone Shade's settings come off with it.</p>
+  </details>
+</section>`;
+
 export function setupPage(secret: string): string {
   return page(
     "Turn on Phone Shade",
     `<h1>Turn on protection.</h1>
 <p class="lead">You've installed the app. Now iPhone needs your OK to let Phone Shade manage its privacy settings. It's Apple's built-in way to do this, and you can remove it anytime.</p>
 ${steps(`/enroll/${secret}`)}
+${MORE}
 <p class="note">You can close this page after step 1.</p>`,
   );
 }
@@ -65,6 +95,7 @@ export function setupPageUsed(): string {
     "Turn on Phone Shade",
     `<h1>This link has been used.</h1>
 <p class="lead">If you've downloaded the settings, carry on from step 2. To start again, open Phone Shade and tap Start again.</p>
-${steps(null)}`,
+${steps(null)}
+${MORE}`,
   );
 }
