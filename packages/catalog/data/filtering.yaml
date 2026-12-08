@@ -60,9 +60,9 @@ entries:
     impact: noticeable
     filter: { feature: social-trackers }
 
-  - key: filter.newSites
-    name: Brand-new websites are blocked
-    explanation: Websites created in the last month, a common sign of a scam, don't open.
+  - key: filter.scams
+    name: Fake shops and scam sites are blocked
+    explanation: Lookalike shops and scam sites that copy real brands don't open.
     presets: [maximum]
-    impact: noticeable
-    filter: { feature: newly-registered }
+    impact: low
+    filter: { feature: scams }

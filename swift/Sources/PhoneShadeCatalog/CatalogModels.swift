@@ -1,0 +1,228 @@
+import Foundation
+
+// Swift mirror of the built catalog in `packages/catalog/src/schema.ts` (`Catalog`,
+// `CatalogEntry`, `Enforcement`, `Reversal`). Field names match the JSON exactly so the two
+// stay easy to compare in review.
+
+/// One of the three levels a person picks. Presets nest: Basic ⊂ Enhanced ⊂ Maximum.
+public enum Preset: String, Codable, Sendable, CaseIterable, Identifiable {
+    case basic, enhanced, maximum
+
+    public var id: String { rawValue }
+}
+
+/// What the person will notice once a setting is applied. Basic only ever contains `none`.
+public enum Impact: String, Codable, Sendable {
+    case none, low, noticeable
+}
+
+/// Who can confirm a manual step was done.
+public enum Verification: String, Codable, Sendable {
+    /// The management server reads it from the phone.
+    case server
+    /// The Phone Shade app reads it on the phone.
+    case app
+    /// Only the person's own answer is the record (`"self"` in the JSON).
+    case person = "self"
+}
+
+/// An arbitrary JSON value, for the few catalog fields typed `unknown` in the schema.
+public enum JSONValue: Codable, Sendable, Equatable {
+    case bool(Bool)
+    case number(Double)
+    case string(String)
+    case array([JSONValue])
+    case object([String: JSONValue])
+    case null
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        if container.decodeNil() {
+            self = .null
+        } else if let value = try? container.decode(Bool.self) {
+            self = .bool(value)
+        } else if let value = try? container.decode(Double.self) {
+            self = .number(value)
+        } else if let value = try? container.decode(String.self) {
+            self = .string(value)
+        } else if let value = try? container.decode([JSONValue].self) {
+            self = .array(value)
+        } else {
+            self = .object(try container.decode([String: JSONValue].self))
+        }
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        switch self {
+        case .bool(let value): try container.encode(value)
+        case .number(let value): try container.encode(value)
+        case .string(let value): try container.encode(value)
+        case .array(let value): try container.encode(value)
+        case .object(let value): try container.encode(value)
+        case .null: try container.encodeNil()
+        }
+    }
+}
+
+/// A restriction value: Apple's restrictions are booleans except a few numeric keys.
+public enum RestrictionValue: Codable, Sendable, Equatable {
+    case bool(Bool)
+    case number(Double)
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        if let value = try? container.decode(Bool.self) {
+            self = .bool(value)
+        } else {
+            self = .number(try container.decode(Double.self))
+        }
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        switch self {
+        case .bool(let value): try container.encode(value)
+        case .number(let value): try container.encode(value)
+        }
+    }
+}
+
+/// A key in Apple's Restrictions payload, enforced by the Phone Shade settings profile.
+public struct ProfileEnforcement: Codable, Sendable, Equatable {
+    public enum ValueType: String, Codable, Sendable { case boolean, integer, real }
+
+    public let payloadType: String
+    public let key: String
+    public let value: RestrictionValue
+    public let valueType: ValueType
+    public let appleDefault: JSONValue?
+    public let introduced: String
+    public let deprecated: String?
+}
+
+/// A step only a person can do in Settings, walked through by the checklist.
+public struct ManualStep: Codable, Sendable, Equatable {
+    /// Screens or rows tapped under the Settings app, in the words iOS shows.
+    public let settingsPath: [String]
+    /// The state to set, in the words iOS shows.
+    public let set: String
+    public let verify: Verification
+    public let readsFrom: String?
+
+    /// "Settings › Privacy & Security › Analytics & Improvements".
+    public var settingsPathText: String {
+        (["Settings"] + settingsPath).joined(separator: " › ")
+    }
+}
+
+/// How an entry is put in place on the phone.
+public enum Enforcement: Codable, Sendable, Equatable {
+    case profile(ProfileEnforcement)
+    case filter(feature: String)
+    case manual(ManualStep)
+
+    private enum CodingKeys: String, CodingKey { case kind, feature }
+    private enum Kind: String, Codable { case profile, filter, manual }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        switch try container.decode(Kind.self, forKey: .kind) {
+        case .profile: self = .profile(try ProfileEnforcement(from: decoder))
+        case .filter: self = .filter(feature: try container.decode(String.self, forKey: .feature))
+        case .manual: self = .manual(try ManualStep(from: decoder))
+        }
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        switch self {
+        case .profile(let profile):
+            try container.encode(Kind.profile, forKey: .kind)
+            try profile.encode(to: encoder)
+        case .filter(let feature):
+            try container.encode(Kind.filter, forKey: .kind)
+            try container.encode(feature, forKey: .feature)
+        case .manual(let step):
+            try container.encode(Kind.manual, forKey: .kind)
+            try step.encode(to: encoder)
+        }
+    }
+}
+
+/// How an entry is undone.
+public enum Reversal: Codable, Sendable, Equatable {
+    case automatic(how: String)
+    case manual(settingsPath: [String], set: String)
+
+    private enum CodingKeys: String, CodingKey { case kind, how, settingsPath, set }
+    private enum Kind: String, Codable { case automatic, manual }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        switch try container.decode(Kind.self, forKey: .kind) {
+        case .automatic:
+            self = .automatic(how: try container.decode(String.self, forKey: .how))
+        case .manual:
+            self = .manual(
+                settingsPath: try container.decode([String].self, forKey: .settingsPath),
+                set: try container.decode(String.self, forKey: .set)
+            )
+        }
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        switch self {
+        case .automatic(let how):
+            try container.encode(Kind.automatic, forKey: .kind)
+            try container.encode(how, forKey: .how)
+        case .manual(let settingsPath, let set):
+            try container.encode(Kind.manual, forKey: .kind)
+            try container.encode(settingsPath, forKey: .settingsPath)
+            try container.encode(set, forKey: .set)
+        }
+    }
+}
+
+public struct CatalogEntry: Codable, Sendable, Equatable, Identifiable {
+    public let key: String
+    public let area: String
+    public let name: String
+    /// One plain sentence for the person.
+    public let explanation: String
+    public let presets: [Preset]
+    public let impact: Impact
+    public let customizable: Bool
+    public let appleProtection: Bool
+    /// Can't be fully undone; the app asks for confirmation first.
+    public let irreversible: Bool
+    public let quickControl: String?
+    public let needsSupervision: Bool
+    public let enforcement: Enforcement
+    public let reversal: Reversal
+
+    public var id: String { key }
+
+    /// The manual step, when this entry is a checklist item.
+    public var manualStep: ManualStep? {
+        if case .manual(let step) = enforcement { return step }
+        return nil
+    }
+}
+
+public struct CatalogArea: Codable, Sendable, Equatable, Identifiable {
+    public let id: String
+    public let title: String
+}
+
+public struct CatalogExclusion: Codable, Sendable, Equatable {
+    public let key: String
+    public let reason: String
+    public let forbidden: Bool
+}
+
+public struct AppleSchemaSource: Codable, Sendable, Equatable {
+    public let source: String
+    public let commit: String
+}

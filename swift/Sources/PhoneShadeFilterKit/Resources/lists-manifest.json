@@ -1,0 +1,113 @@
+{
+  "builtAt": "2026-12-08T03:55:45.358Z",
+  "sources": [
+    {
+      "id": "hagezi-light",
+      "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/light.txt",
+      "license": "GPL-3.0 (HaGeZi)",
+      "sha256": "be2d726747c3a7d1fbbd2308ce8f35cc1c13c9689d19fb1e35fd1b0ab2e6e1d5",
+      "entries": 65214
+    },
+    {
+      "id": "hagezi-pro",
+      "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/pro.txt",
+      "license": "GPL-3.0 (HaGeZi)",
+      "sha256": "2b256a081be056c0cdb245a1676e436b3fbb1b1e9ba238ae7e23af51f33b848c",
+      "entries": 219319
+    },
+    {
+      "id": "hagezi-tif-mini",
+      "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/tif.mini.txt",
+      "license": "GPL-3.0 (HaGeZi)",
+      "sha256": "5b8fe5a70c6fa268a4494ec7121813406dd32069448568f326fd4cd45e999c58",
+      "entries": 129551
+    },
+    {
+      "id": "hagezi-doh",
+      "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/doh.txt",
+      "license": "GPL-3.0 (HaGeZi)",
+      "sha256": "f8841be68d2340f25c8f5f9f812c46f04b40ac71d2b3058d849a13da0cae541e",
+      "entries": 3592
+    },
+    {
+      "id": "hagezi-fake",
+      "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/fake.txt",
+      "license": "GPL-3.0 (HaGeZi)",
+      "sha256": "5336ae1d9cbfb5a01dde5c2d0613d0d5448c9f020eb62ee20c37e5c65a9fbfac",
+      "entries": 10103
+    },
+    {
+      "id": "hagezi-native-apple",
+      "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/native.apple.txt",
+      "license": "GPL-3.0 (HaGeZi)",
+      "sha256": "1db9fc6c853fe35f92a92c1878b27c3061617af4263f528142e2e57c1cd1d717",
+      "entries": 99
+    },
+    {
+      "id": "hagezi-native-tiktok",
+      "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/native.tiktok.txt",
+      "license": "GPL-3.0 (HaGeZi)",
+      "sha256": "54bb955d4bb5e9ddae8ae1adc35e0d5260f8fc16fd763a54070bc064e5cc8145",
+      "entries": 547
+    },
+    {
+      "id": "hagezi-native-amazon",
+      "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/native.amazon.txt",
+      "license": "GPL-3.0 (HaGeZi)",
+      "sha256": "77456d8e243133cb046808a49804fa5fde2d4dc5943f977f525e5e6e2f41bbde",
+      "entries": 381
+    },
+    {
+      "id": "hagezi-native-winoffice",
+      "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/native.winoffice.txt",
+      "license": "GPL-3.0 (HaGeZi)",
+      "sha256": "dc00abb91da138ee3b297eeff0c8f02bd1a7e18a98810fc972972ec0a7f1efa6",
+      "entries": 406
+    },
+    {
+      "id": "nocoin",
+      "url": "https://raw.githubusercontent.com/hoshsadiq/adblock-nocoin-list/master/hosts.txt",
+      "license": "MIT (NoCoin)",
+      "sha256": "41c0e875b48dc65282c9aee579ae315eb557f115be654d6a9e4fccac7db9a2d1",
+      "entries": 312
+    }
+  ],
+  "lists": {
+    "trackers": {
+      "entries": 65214,
+      "bytes": 1581509
+    },
+    "ads": {
+      "entries": 157996,
+      "bytes": 3644948
+    },
+    "telemetry": {
+      "entries": 1433,
+      "bytes": 46876
+    },
+    "resolver-bypass": {
+      "entries": 3588,
+      "bytes": 74749
+    },
+    "cryptomining": {
+      "entries": 296,
+      "bytes": 5889
+    },
+    "malicious": {
+      "entries": 129551,
+      "bytes": 2741157
+    },
+    "social-trackers": {
+      "entries": 22,
+      "bytes": 493
+    },
+    "scams": {
+      "entries": 10103,
+      "bytes": 208673
+    },
+    "allow": {
+      "entries": 12,
+      "bytes": 267
+    }
+  }
+}

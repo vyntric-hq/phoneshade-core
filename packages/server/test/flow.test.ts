@@ -1,0 +1,353 @@
+import forge from "node-forge";
+import { assertEnrollmentProfileSafe, isDict, parsePlistXml, type PlistData, type SafeCommand } from "@phoneshade/profile-engine";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import type { Sql } from "../src/db.js";
+import { startWorker } from "../src/worker.js";
+// Test assertions walk loosely typed JSON replies.
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { DEVICE_CA, freshDatabase, phoneSignature, makeApp, plistBody, signedWebhook, TEST_DB } from "./harness.js";
+
+const UDID = "00008140-000A1B2C3D4E001E";
+
+describe.skipIf(!TEST_DB)("a phone's life with Phone Shade, through the HTTP API", () => {
+  let sql: Sql;
+  let h: ReturnType<typeof makeApp>;
+
+  beforeEach(async () => {
+    sql = await freshDatabase();
+    h = makeApp(sql);
+  });
+  afterAll(async () => {
+    await sql?.end({ timeout: 1 });
+  });
+
+  const call = async (method: string, path: string, token?: string, body?: unknown) => {
+    const res = await h.app.request(path, {
+      method,
+      headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) },
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    });
+    return { status: res.status, json: (await res.json().catch(() => null)) as Record<string, any> };
+  };
+
+  const event = (topic: string, payload: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
+    h.app.request("/internal/mdm-events", signedWebhook({ topic, created_at: new Date().toISOString(), ...extra, ...payload }));
+
+  const checkin = (topic: string, ps: string, raw: Record<string, unknown> = {}) =>
+    event(`mdm.${topic}`, { checkin_event: { udid: UDID, raw_payload: plistBody({ MessageType: topic, UDID: UDID, ...raw }), url_params: { ps } } });
+
+  const reply = (cmd: SafeCommand, status = "Acknowledged", body: Record<string, unknown> = {}) =>
+    event("mdm.Connect", { acknowledge_event: { udid: UDID, status, raw_payload: plistBody({ CommandUUID: cmd.uuid, Status: status, UDID, ...body }) } });
+
+  /** Sets up a phone and acknowledges everything it was sent. Returns the app's token. */
+  async function enrolledPhone(preset = "enhanced") {
+    const created = await call("POST", "/v1/devices", undefined, { preset });
+    expect(created.status).toBe(201);
+    const token = created.json["deviceToken"] as string;
+    const enrollUrl = created.json["state"].enrollment.enrollUrl as string;
+    const profile = await h.app.request(new URL(enrollUrl).pathname);
+    expect(profile.headers.get("content-type")).toBe("application/x-apple-aspen-config");
+    const xml = await profile.text();
+    const mdm = (parsePlistXml(xml)["PayloadContent"] as Record<string, unknown>[]).find((p) => p["PayloadType"] === "com.apple.mdm")!;
+    const ps = new URL(mdm["ServerURL"] as string).searchParams.get("ps")!;
+    await checkin("Authenticate", ps, { OSVersion: "26.2", ProductName: "iPhone17,1" });
+    await checkin("TokenUpdate", ps);
+    return { token, ps, xml };
+  }
+
+  async function ackAll(extra: (c: SafeCommand) => Record<string, unknown> = () => ({})) {
+    for (const c of h.mdm.take()) await reply(c, "Acknowledged", extra(c));
+  }
+
+  it("serves a safe enrollment profile with a working identity, once per setup", async () => {
+    const created = await call("POST", "/v1/devices", undefined, { preset: "basic" });
+    expect(created.json["state"].protection).toBe("waiting");
+    const path = new URL(created.json["state"].enrollment.enrollUrl).pathname;
+    const xml = await (await h.app.request(path)).text();
+    expect(() => assertEnrollmentProfileSafe(xml)).not.toThrow();
+
+    const p = parsePlistXml(xml);
+    const identity = (p["PayloadContent"] as Record<string, unknown>[]).find((x) => x["PayloadType"] === "com.apple.security.pkcs12")!;
+    const der = Buffer.from((identity["PayloadContent"] as PlistData).bytes).toString("binary");
+    const p12 = forge.pkcs12.pkcs12FromAsn1(forge.asn1.fromDer(der), identity["Password"] as string);
+    const cert = p12.getBags({ bagType: forge.pki.oids["certBag"]! })[forge.pki.oids["certBag"]!]![0]!.cert!;
+    expect(DEVICE_CA.cert.verify(cert)).toBe(true);
+    const mdm = (p["PayloadContent"] as Record<string, unknown>[]).find((x) => x["PayloadType"] === "com.apple.mdm")!;
+    expect(new URL(mdm["ServerURL"] as string).searchParams.get("ps")).toBe(cert.subject.getField("CN").value);
+
+    expect((await h.app.request("/enroll/not-a-real-link-not-a-real-link00")).status).toBe(404);
+  });
+
+  it("enrolls, installs the preset, and reports it applied once the phone confirms", async () => {
+    const { token } = await enrolledPhone("enhanced");
+    const sent = h.mdm.sent.map((s) => s.command);
+    expect(sent.map((c) => c.requestType).sort()).toEqual(["DeviceInformation", "InstallProfile", "InstallProfile", "ProfileList", "SecurityInfo"]);
+    expect(sent.filter((c) => c.requestType === "InstallProfile").map((c) => c.identifier).sort()).toEqual(["app.phoneshade.controls", "app.phoneshade.filter"]);
+    expect((await call("GET", "/v1/device", token)).json["protection"]).toBe("applying");
+
+    await ackAll((c) =>
+      c.requestType === "DeviceInformation"
+        ? { QueryResponses: { OSVersion: "26.2", ProductName: "iPhone17,1", IsSupervised: false, IsActivationLockEnabled: true } }
+        : c.requestType === "SecurityInfo"
+          ? { SecurityInfo: { PasscodePresent: true } }
+          : {},
+    );
+    const state = (await call("GET", "/v1/device", token)).json;
+    expect(state["protection"]).toBe("applied");
+    expect(state["enrollment"]).toMatchObject({ status: "active", supervised: false, osVersion: "26.2", enrollUrl: null });
+    const passcode = state["checklist"].find((c: any) => c.key === "manual.protection.passcodeSet");
+    expect(passcode).toEqual({ key: "manual.protection.passcodeSet", state: "done", check: "confirmed" });
+    expect(state["items"].skipped.some((s: any) => s.reason === "needs_supervision")).toBe(true);
+    expect(state["activity"].map((a: any) => a.action)).toContain("setup.finished");
+  });
+
+  it("switching presets resends only the settings profile; resending the same preset sends nothing", async () => {
+    const { token } = await enrolledPhone("basic");
+    await ackAll();
+    await call("PUT", "/v1/device/preset", token, { preset: "basic" });
+    expect(h.mdm.take()).toEqual([]);
+    await call("PUT", "/v1/device/preset", token, { preset: "maximum" });
+    const sent = h.mdm.take();
+    expect(sent.map((c) => c.identifier).sort()).toEqual(["app.phoneshade.controls", "app.phoneshade.filter"]);
+    expect((await call("GET", "/v1/device", token)).json["preset"]).toBe("maximum");
+  });
+
+  it("turns the camera off and on with one profile change each time", async () => {
+    const { token } = await enrolledPhone();
+    await ackAll();
+    const off = await call("PUT", "/v1/device/quick-controls/camera", token, { off: true });
+    expect(off.json["quickControls"].camera.off).toBe(true);
+    const [cmd] = h.mdm.take();
+    expect(cmd!.identifier).toBe("app.phoneshade.controls");
+    const inner = Buffer.from(((parsePlistXml(cmd!.xml)["Command"] as any)["Payload"] as PlistData).bytes).toString();
+    expect(inner).toContain("<key>allowCamera</key>\n\t\t\t<false/>");
+    await reply(cmd!);
+    await call("PUT", "/v1/device/quick-controls/camera", token, { off: false });
+    const [back] = h.mdm.take();
+    expect(Buffer.from(((parsePlistXml(back!.xml)["Command"] as any)["Payload"] as PlistData).bytes).toString()).not.toContain("allowCamera");
+  });
+
+  it("Shades Up removes everything, and the timer puts it all back when time is up", async () => {
+    const { token } = await enrolledPhone();
+    await ackAll();
+    const up = await call("POST", "/v1/device/shades-up", token, { duration: "15m" });
+    expect(up.json["shadesUp"].until).toBe("2026-12-08T15:15:00.000Z");
+    const removals = h.mdm.take();
+    expect(removals.map((c) => c.requestType)).toEqual(["RemoveProfile", "RemoveProfile"]);
+    for (const c of removals) await reply(c);
+    expect((await call("GET", "/v1/device", token)).json["protection"]).toBe("paused");
+
+    // Two workers, as on two replicas: the timer runs exactly once.
+    h.clock.advance(16 * 60_000);
+    const log = () => {};
+    const stops = [startWorker({ sql, service: h.service, now: h.clock.now, log }), startWorker({ sql, service: h.service, now: h.clock.now, log })];
+    await new Promise((r) => setTimeout(r, 400));
+    await Promise.all(stops.map((s) => s()));
+    const reinstalls = h.mdm.take();
+    expect(reinstalls.map((c) => c.identifier).sort()).toEqual(["app.phoneshade.controls", "app.phoneshade.filter"]);
+    const state = (await call("GET", "/v1/device", token)).json;
+    expect(state["shadesUp"]).toBeNull();
+    expect(state["activity"][0]).toMatchObject({ actor: "phone-shade", action: "shadesUp.ended" });
+  });
+
+  it("'until I turn it back on' has no timer and ends only when asked", async () => {
+    const { token } = await enrolledPhone();
+    await ackAll();
+    await call("POST", "/v1/device/shades-up", token, { duration: "untilResumed" });
+    h.mdm.take();
+    const [timer] = await sql`SELECT * FROM shade.timers WHERE kind = 'shades-down'`;
+    expect(timer).toBeUndefined();
+    const down = await call("DELETE", "/v1/device/shades-up", token);
+    expect(down.json["shadesUp"]).toBeNull();
+    expect(h.mdm.take().map((c) => c.requestType)).toEqual(["InstallProfile", "InstallProfile"]);
+  });
+
+  it("lists items as applied only once the phone confirms them", async () => {
+    const { token } = await enrolledPhone();
+    expect((await call("GET", "/v1/device", token)).json["items"].applied).toEqual([]);
+    await ackAll((c) => (c.requestType === "ProfileList" ? { ProfileList: [] } : {}));
+    const applied = (await call("GET", "/v1/device", token)).json["items"].applied as string[];
+    expect(applied).toContain("filter.trackers");
+  });
+
+  it("a refused Bluetooth switch puts the control back as the phone left it", async () => {
+    const { token } = await enrolledPhone();
+    await ackAll((c) =>
+      c.requestType === "DeviceInformation" ? { QueryResponses: { OSVersion: "26.2", IsSupervised: true } } : c.requestType === "ProfileList" ? { ProfileList: [] } : {},
+    );
+    h.mdm.take();
+    expect((await call("PUT", "/v1/device/quick-controls/bluetooth", token, { off: true })).json["quickControls"].bluetooth.off).toBe(true);
+    const [cmd] = h.mdm.take().filter((c) => c.requestType === "Settings");
+    await reply(cmd!, "Error", { ErrorChain: [{ ErrorCode: 1, USEnglishDescription: "No." }] });
+    expect((await call("GET", "/v1/device", token)).json["quickControls"].bluetooth.off).toBe(false);
+  });
+
+  it("a profile list asked for before an install doesn't undo that install's confirmation", async () => {
+    const { token } = await enrolledPhone();
+    await ackAll((c) => (c.requestType === "ProfileList" ? { ProfileList: [] } : {}));
+    await call("POST", "/v1/device/refresh", token);
+    const list = h.mdm.take().find((c) => c.requestType === "ProfileList")!;
+    await sql`UPDATE shade.commands SET created_at = now() - interval '1 minute' WHERE uuid = ${list.uuid}`;
+    // The list (sent earlier) arrives late and doesn't show profiles confirmed since.
+    await reply(list, "Acknowledged", { ProfileList: [] });
+    expect(h.mdm.take().filter((c) => c.requestType === "InstallProfile")).toEqual([]);
+    expect((await call("GET", "/v1/device", token)).json["protection"]).toBe("applied");
+  });
+
+  it("explains instead of sending when Bluetooth can't be switched on this phone", async () => {
+    const { token } = await enrolledPhone();
+    const res = await call("PUT", "/v1/device/quick-controls/bluetooth", token, { off: true });
+    expect(res.status).toBe(409);
+    expect(res.json["error"]).toBe("needs_supervision");
+  });
+
+  it("a refused profile is reported, not resent in a loop, and retried by the next drift check", async () => {
+    const { token } = await enrolledPhone();
+    for (const c of h.mdm.take()) {
+      await reply(c, c.identifier === "app.phoneshade.filter" ? "Error" : "Acknowledged", c.identifier === "app.phoneshade.filter" ? { ErrorChain: [{ ErrorCode: 4001, USEnglishDescription: "The app isn't installed." }] } : {});
+    }
+    expect((await call("GET", "/v1/device", token)).json["protection"]).toBe("attention");
+    await call("PUT", "/v1/device/preset", token, { preset: "enhanced" });
+    expect(h.mdm.take()).toEqual([]);
+    await call("POST", "/v1/device/refresh", token);
+    const asked = h.mdm.take();
+    const list = asked.find((c) => c.requestType === "ProfileList")!;
+    await reply(list, "Acknowledged", { ProfileList: [] });
+    expect(h.mdm.take().map((c) => c.identifier).sort()).toEqual(["app.phoneshade.controls", "app.phoneshade.filter"]);
+  });
+
+  it("removal from Settings is recorded, and NanoMDM's copy of the phone is deleted", async () => {
+    const { token, ps } = await enrolledPhone();
+    await ackAll();
+    await sql`INSERT INTO public.devices (id, authenticate, authenticate_at, serial_number) VALUES (${UDID}, 'x', now(), 'SERIAL123')`;
+    const [stored] = await sql`SELECT serial_number, authenticate FROM public.devices WHERE id = ${UDID}`;
+    expect(stored).toEqual({ serialNumber: null, authenticate: "redacted" });
+    await checkin("CheckOut", ps);
+    const state = (await call("GET", "/v1/device", token)).json;
+    expect(state["protection"]).toBe("removed");
+    expect(await sql`SELECT id FROM public.devices`).toHaveLength(0);
+  });
+
+  it("a second phone using the same setup link is refused", async () => {
+    const { ps } = await enrolledPhone();
+    const other = "00008140-FFFFFFFFFFFFFFFF";
+    await h.app.request(
+      "/internal/mdm-events",
+      signedWebhook({ topic: "mdm.Authenticate", checkin_event: { udid: other, raw_payload: plistBody({ MessageType: "Authenticate" }), url_params: { ps } } }),
+    );
+    const [row] = await sql`SELECT udid FROM shade.enrollments WHERE id = ${ps}`;
+    expect(row!["udid"]).toBe(UDID);
+  });
+
+  it("refuses unsigned webhooks, unknown tokens, and bad input", async () => {
+    const bad = await h.app.request("/internal/mdm-events", signedWebhook({ topic: "mdm.CheckOut" }, "wrong".repeat(10)));
+    expect(bad.status).toBe(403);
+    expect((await call("GET", "/v1/device", "A".repeat(43))).status).toBe(401);
+    const { token } = await enrolledPhone();
+    expect((await call("PUT", "/v1/device/preset", token, { preset: "everything" })).status).toBe(400);
+    expect((await call("PUT", "/v1/device/checklist/manual.not.real", token, { state: "done" })).status).toBe(409);
+  });
+
+  it("refuses MDM requests whose signature doesn't match the enrollment they claim", async () => {
+    const res = await h.app.request("/mdm?ps=e_someoneelse000000", { method: "PUT", body: "x", headers: { "mdm-signature": "AAAA" } });
+    expect(res.status).toBe(403);
+  });
+
+  it("refuses a correctly signed MDM request that names another phone's UDID", async () => {
+    await enrolledPhone();
+    const created = await call("POST", "/v1/devices", undefined, { preset: "basic" });
+    const xml = await (await h.app.request(new URL(created.json["state"].enrollment.enrollUrl).pathname)).text();
+    const mdm = (parsePlistXml(xml)["PayloadContent"] as Record<string, unknown>[]).find((p) => p["PayloadType"] === "com.apple.mdm")!;
+    const ps = new URL(mdm["ServerURL"] as string).searchParams.get("ps")!;
+    const body = `<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0"><dict><key>MessageType</key><string>Authenticate</string><key>UDID</key><string>${UDID}</string></dict></plist>`;
+    const res = await h.app.request(`/mdm?ps=${ps}`, { method: "PUT", body, headers: { "mdm-signature": await phoneSignature(ps, body) } });
+    expect(res.status).toBe(403);
+  });
+
+  it("rate limits setup by address", async () => {
+    const make = () => h.app.request("/v1/devices", { method: "POST", body: JSON.stringify({ preset: "basic" }), headers: { "x-forwarded-for": "198.51.100.7" } });
+    for (let i = 0; i < 10; i++) expect((await make()).status).toBe(201);
+    expect((await make()).status).toBe(429);
+  });
+
+  it("when NanoMDM is unreachable the choice is saved and the command is delivered later, once", async () => {
+    const { token } = await enrolledPhone();
+    await ackAll();
+    h.mdm.failing = true;
+    const res = await call("PUT", "/v1/device/quick-controls/camera", token, { off: true });
+    expect(res.status).toBe(200);
+    expect(res.json["quickControls"].camera.off).toBe(true);
+    expect(h.mdm.take()).toEqual([]);
+    h.mdm.failing = false;
+    await h.service.dispatchPending();
+    await h.service.dispatchPending();
+    expect(h.mdm.take().map((c) => c.identifier)).toEqual(["app.phoneshade.controls"]);
+  });
+
+  it("a setup link works for one download only", async () => {
+    const created = await call("POST", "/v1/devices", undefined, { preset: "basic" });
+    const path = new URL(created.json["state"].enrollment.enrollUrl).pathname;
+    expect((await h.app.request(path)).status).toBe(200);
+    expect((await h.app.request(path)).status).toBe(404);
+    const again = await call("POST", "/v1/device/enroll-link", created.json["deviceToken"]);
+    expect((await h.app.request(new URL(again.json["enrollment"].enrollUrl).pathname)).status).toBe(200);
+  });
+
+  it("a phone that already belongs to a live setup can't be claimed by another one", async () => {
+    const victim = await enrolledPhone();
+    await ackAll();
+    const created = await call("POST", "/v1/devices", undefined, { preset: "basic" });
+    const xml = await (await h.app.request(new URL(created.json["state"].enrollment.enrollUrl).pathname)).text();
+    const mdm = (parsePlistXml(xml)["PayloadContent"] as Record<string, unknown>[]).find((p) => p["PayloadType"] === "com.apple.mdm")!;
+    const attackerPs = new URL(mdm["ServerURL"] as string).searchParams.get("ps")!;
+    expect(await h.service.mayCheckIn(attackerPs, UDID)).toBe(false);
+    expect(await h.service.mayCheckIn(victim.ps, UDID)).toBe(true);
+    await checkin("Authenticate", attackerPs);
+    await checkin("TokenUpdate", attackerPs);
+    const [row] = await sql`SELECT status, udid FROM shade.enrollments WHERE id = ${victim.ps}`;
+    expect(row).toEqual({ status: "active", udid: UDID });
+    const [attacker] = await sql`SELECT status, udid FROM shade.enrollments WHERE id = ${attackerPs}`;
+    expect(attacker).toEqual({ status: "waiting", udid: null });
+  });
+
+  it("a lost reply doesn't leave a profile 'applying' forever: the next profile list settles it", async () => {
+    const { token } = await enrolledPhone();
+    const sent = h.mdm.take();
+    // The phone installed both profiles, but those two replies were lost.
+    for (const c of sent.filter((c) => c.requestType !== "InstallProfile")) await reply(c, "Acknowledged", c.requestType === "ProfileList" ? { ProfileList: [] } : {});
+    h.mdm.take();
+    await call("POST", "/v1/device/refresh", token);
+    const list = h.mdm.take().find((c) => c.requestType === "ProfileList")!;
+    const installs = sent.filter((c) => c.requestType === "InstallProfile");
+    const reported = installs.map((c) => {
+      const inner = parsePlistXml(Buffer.from(((parsePlistXml(c.xml)["Command"] as any)["Payload"] as PlistData).bytes).toString());
+      return { PayloadIdentifier: inner["PayloadIdentifier"], PayloadUUID: inner["PayloadUUID"] };
+    });
+    await reply(list, "Acknowledged", { ProfileList: reported });
+    expect((await call("GET", "/v1/device", token)).json["protection"]).toBe("applied");
+  });
+
+  it("re-issuing a link keeps an old setup alive through housekeeping", async () => {
+    const created = await call("POST", "/v1/devices", undefined, { preset: "basic" });
+    h.clock.advance(20 * 24 * 60 * 60_000);
+    await sql`UPDATE shade.enrollments SET link_issued_at = now() - interval '20 days', created_at = now() - interval '20 days'`;
+    await call("POST", "/v1/device/enroll-link", created.json["deviceToken"]);
+    await sql`UPDATE shade.timers SET due_at = now() - interval '1 minute' WHERE kind = 'housekeeping'`;
+    const stop = startWorker({ sql, service: h.service, now: () => new Date(), log: () => {} });
+    await new Promise((r) => setTimeout(r, 200));
+    await stop();
+    expect((await call("GET", "/v1/device", created.json["deviceToken"])).status).toBe(200);
+  });
+
+  it("removing from the app sends the enrollment removal, and a setup that never finished is deleted", async () => {
+    const { token } = await enrolledPhone();
+    h.mdm.take();
+    expect((await call("DELETE", "/v1/device", token)).json).toEqual({ outcome: "removing" });
+    const [cmd] = h.mdm.take();
+    const inner = parsePlistXml(cmd!.xml)["Command"];
+    expect(isDict(inner) && inner["Identifier"]).toBe("app.phoneshade.enrollment");
+
+    const created = await call("POST", "/v1/devices", undefined, { preset: "basic" });
+    expect((await call("DELETE", "/v1/device", created.json["deviceToken"])).json).toEqual({ outcome: "deleted" });
+  });
+});

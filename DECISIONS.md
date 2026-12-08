@@ -84,3 +84,74 @@ When a Pro user's own NextDNS or Control D service is installed, Phone Shade's f
 ## 17. Settings paths are checked on the test iPhone during testing
 
 Every checklist item shows its Settings path in the app. The first phone test includes walking a sample of them; anything that doesn't match is fixed before the next test.
+
+## 18. One public door: the Phone Shade API in front of NanoMDM (Phase 2)
+
+NanoMDM runs only on Railway's private network. The Phone Shade API (`packages/server`) is the only public service. It serves the app's API and the enrollment profile download. It proxies `/mdm` to NanoMDM, and it is the only caller of NanoMDM's command API. Every command is built by `buildCommand` in `@phoneshade/profile-engine` and then re-read from its own XML by `assertCommandSafe`, once when built and again just before it is queued. That second read closes SECURITY-REVIEW #13: the rules are checked against the bytes that leave the server, including the profile inside `InstallProfile`.
+
+The allowed requests are InstallProfile, RemoveProfile (Phone Shade's own profiles and the enrollment only), ProfileList (managed only), DeviceInformation (OS version, model, supervision and Activation Lock; never serial number, phone number or device name), SecurityInfo, and Settings (Bluetooth on or off only). Everything else is refused, including erase, lock, clearing the passcode, installing apps, OS updates and Lost Mode.
+
+## 19. The phone enforces it too: AccessRights
+
+The enrollment profile asks iOS for only five rights: inspect profiles, install and remove profiles, device information, security information, and settings. It never asks for erase, lock or passcode removal, app management, the installed-apps list, network information or provisioning profiles. iOS itself then refuses those commands, whatever a server sends. `assertEnrollmentProfileSafe` pins the exact value.
+
+## 20. Device identities
+
+Each setup gets its own key and certificate from Phone Shade's private device CA. The common name is the enrollment ID, and the bundle is a PKCS#12 with 3DES, the encryption iOS reliably imports. The phone signs every request with it (`SignMessage`). NanoMDM verifies the signature against the CA. The API checks that the signing certificate's name matches the `?ps=` enrollment the request claims, so one phone can't report as another. The CA is never installed on a phone; a phone only receives its own identity. The CA key lives in the server's environment and in the private keys folder, never in a repository. Identities last 10 years; renewal is a Phase 7 item.
+
+## 21. What the server keeps about a phone
+
+NanoMDM stores raw check-in messages by design, and they include the serial number, the device name and, on supervised phones, an unlock token. A database trigger (`0002_nanomdm_privacy`) blanks all of those before they are written. What remains is what MDM needs to work: the UDID, the phone's identity certificate and its push token. When Phone Shade is removed, NanoMDM's record of the phone is deleted. Phone replies older than 7 days and Phone Shade's command records older than 30 days are deleted hourly, and setups never finished within a week are forgotten.
+
+## 22. Desired state, reconciled
+
+The API never sends commands directly from a button press. A button changes what the user chose. `reconcileActions` then compares what should be on the phone with what the phone last confirmed, and queues only the difference. Repeating a request sends nothing new. A profile the phone refused is shown as "attention" and is not resent in a loop. The drift check (every 6 hours, or on demand) asks the phone for its profile list, corrects the record, and retries.
+
+Timers (Shades Up ending, drift checks, housekeeping) are rows in `shade.timers`, claimed with `FOR UPDATE SKIP LOCKED`, so each runs once on one of the two replicas. If a replica dies mid-run, the lock is released and the other replica picks the timer up.
+
+## 23. Shades Up
+
+Shades Up removes the settings and filtering profiles, so the camera block lifts too, as the brief says. The server timer reinstalls them at the end. The local fallback works without a connection: the app tells the filtering extension to pass everything through until the same end time, and schedules a notification. "Until I turn it back on" has no timer.
+
+## 24. Location and Bluetooth quick controls
+
+iOS gives no app and no MDM server a way to switch Location Services off. On unsupervised phones it gives no way to switch Bluetooth off either. Decision:
+- **Camera:** a real one-tap switch through the server, on every phone (§10).
+- **Bluetooth:** a real one-tap switch on supervised phones, through the MDM Settings command. On other phones the tile shows Bluetooth's real state and walks the user to Settings › Bluetooth. Control Center's button only disconnects until tomorrow, so the app doesn't point there.
+- **Location:** always shows the real state and walks the user to Settings › Privacy & Security › Location Services.
+
+The tiles never claim to have switched something they didn't. The Mac supervision helper (Phase 6) upgrades Bluetooth to one tap.
+
+## 25. Block lists
+
+Lists are built by `packages/filter-lists` into compact sorted files that the extension memory-maps; the extension's memory limit rules out loading them into sets. Sources and licenses are recorded in `lists-manifest.json` with checksums:
+- **Trackers:** HaGeZi Light (GPL-3.0).
+- **Ads:** HaGeZi Pro minus Light.
+- **App makers' usage reports:** HaGeZi native Apple, TikTok, Amazon and Microsoft lists.
+- **Lookup bypass:** HaGeZi DoH.
+- **Scams:** HaGeZi Fake.
+- **Harmful sites:** HaGeZi TIF mini, plus Quad9's own blocking.
+- **Crypto mining:** NoCoin (MIT).
+- **Social trackers:** Phone Shade's own list (CC0).
+
+An allow list always wins: Phone Shade, Quad9, and Apple's captive-portal and update hosts.
+
+Maximum's "Brand-new websites are blocked" became "Fake shops and scam sites are blocked". A month of newly registered domains is about 14 million names and changes daily, so it can't be carried on a phone. Pro users who want it can use NextDNS, which offers it.
+
+Lists ship with the app for now. In Phase 4 the extension also downloads signed list updates daily, verified with the same minisign key as the warrant canary.
+
+## 26. Staging hosting
+
+Staging runs at `phoneshade-api-staging.up.railway.app`. Production uses `api.phoneshade.app`, whose DNS is on Cloudflare, and is set up in Phase 7. Staging enrollment profiles are unsigned, so iOS shows them as "Not Verified". Production profiles are signed with a publicly trusted certificate.
+
+## 27. Phase 2 has no accounts yet
+
+Each phone gets a random bearer token at setup; the server stores only its hash. Phase 3 attaches phones to accounts (passkey, magic link), trials and billing, and moves the token behind sign-in.
+
+## 28. Building the app against core
+
+Development builds reference this repo as a local Swift package (`../../phoneshade-core`). Both repos are cloned side by side, so the app always builds against the core being tested. TestFlight and App Store builds (Phase 4) pin a core commit, matched by the catalog content hash.
+
+## 29. Checks the server can confirm
+
+Passcode set (SecurityInfo) and Find My (Activation Lock) are confirmed from the phone. "Latest iOS" needs Apple's release feed, which is served under Apple's own root certificate. It moves to confirmed in Phase 4 with that root pinned; until then it is self-reported.

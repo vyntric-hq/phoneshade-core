@@ -1,0 +1,89 @@
+import { CONTROLS_IDENTIFIER, FILTER_IDENTIFIER, type Plan } from "@phoneshade/profile-engine";
+import type { ChecklistState, DeviceProfile, Enrollment } from "../store/enrollments.js";
+import type { AuditEntry } from "../store/audit.js";
+
+/** The JSON the app reads. Documented in docs/api.md; change both together. */
+export interface DeviceState {
+  enrollment: {
+    status: "waiting" | "active" | "removed";
+    /** Where the phone downloads its enrollment profile; only while waiting. */
+    enrollUrl: string | null;
+    supervised: boolean | null;
+    osVersion: string | null;
+    model: string | null;
+    lastSeenAt: string | null;
+  };
+  preset: Plan["preset"];
+  protection: "waiting" | "applying" | "applied" | "paused" | "attention" | "removed";
+  quickControls: {
+    camera: { off: boolean };
+    /** Only switchable from the app on supervised phones; otherwise the app guides the user. */
+    bluetooth: { off: boolean; switchable: boolean };
+  };
+  shadesUp: null | { since: string; until: string | null };
+  items: { applied: string[]; skipped: { key: string; reason: string }[] };
+  checklist: { key: string; state: ChecklistState; check: "confirmed" | "notYet" | "selfReported" }[];
+  activity: { at: string; actor: string; action: string; detail: Record<string, unknown> }[];
+  catalogHash: string;
+}
+
+/** Checklist items the server can read from the phone, and the fact each one depends on. */
+const SERVER_CHECKS: Record<string, (e: Enrollment) => boolean | null> = {
+  "manual.protection.passcodeSet": (e) => e.passcodePresent,
+  "manual.protection.findMy": (e) => e.activationLock,
+};
+
+export function buildView(args: {
+  enrollment: Enrollment;
+  plan: Plan;
+  profiles: DeviceProfile[];
+  checklist: { key: string; state: ChecklistState }[];
+  activity: AuditEntry[];
+  enrollUrl: string | null;
+}): DeviceState {
+  const { enrollment: e, plan, profiles } = args;
+  const states = new Map(args.checklist.map((c) => [c.key, c.state]));
+  // An item is reported as applied only once the phone has confirmed the profile carrying it.
+  const confirmed = (identifier: string) => !e.pausedAt && profiles.some((p) => p.identifier === identifier && p.state === "installed");
+  const applied = [
+    ...(confirmed(CONTROLS_IDENTIFIER) ? plan.profile : []),
+    ...(confirmed(FILTER_IDENTIFIER) ? plan.filter : []),
+  ]
+    .filter((i) => !i.quickControl)
+    .map((i) => i.key);
+  return {
+    enrollment: {
+      status: e.status,
+      enrollUrl: e.status === "waiting" ? args.enrollUrl : null,
+      supervised: e.supervised,
+      osVersion: e.osVersion,
+      model: e.model,
+      lastSeenAt: e.lastSeenAt?.toISOString() ?? null,
+    },
+    preset: e.preset,
+    protection: protectionOf(e, profiles),
+    quickControls: {
+      camera: { off: e.cameraOff },
+      bluetooth: { off: e.bluetoothOff, switchable: e.supervised === true },
+    },
+    shadesUp: e.pausedAt ? { since: e.pausedAt.toISOString(), until: e.pauseUntil?.toISOString() ?? null } : null,
+    items: { applied, skipped: plan.skipped },
+    checklist: plan.checklist.map((item) => {
+      const fact = SERVER_CHECKS[item.key]?.(e) ?? null;
+      const check = fact === true ? "confirmed" : fact === false ? "notYet" : "selfReported";
+      const state = fact === true ? "done" : (states.get(item.key) ?? "todo");
+      return { key: item.key, state, check };
+    }),
+    activity: args.activity.map((a) => ({ at: a.at.toISOString(), actor: a.actor, action: a.action, detail: a.detail })),
+    catalogHash: plan.catalogHash,
+  };
+}
+
+function protectionOf(e: Enrollment, profiles: DeviceProfile[]): DeviceState["protection"] {
+  if (e.status === "waiting") return "waiting";
+  if (e.status === "removed") return "removed";
+  if (e.pausedAt) return profiles.some((p) => p.state === "removing") ? "applying" : "paused";
+  if (profiles.some((p) => p.state === "failed")) return "attention";
+  if (profiles.length === 0 || profiles.some((p) => p.state !== "installed")) return "applying";
+  return "applied";
+}

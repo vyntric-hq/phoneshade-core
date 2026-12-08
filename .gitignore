@@ -20,3 +20,8 @@ coverage/
 minisign.key
 AuthKey_*
 samples/
+
+# Swift
+.build/
+.swiftpm/
+Package.resolved

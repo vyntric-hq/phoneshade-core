@@ -1,0 +1,26 @@
+# Phone Shade's own list: the tracking endpoints of social media companies' SDKs and pixels,
+# not the social networks themselves. Blocking these can break "Sign in with Facebook" and
+# similar buttons, which the catalog entry says. Public domain (CC0).
+connect.facebook.net
+graph.facebook.com
+an.facebook.com
+pixel.facebook.com
+analytics.tiktok.com
+business-api.tiktok.com
+ads.tiktok.com
+analytics-sg.tiktok.com
+log.byteoversea.com
+analytics.twitter.com
+ads-api.twitter.com
+static.ads-twitter.com
+ads-twitter.com
+px.ads.linkedin.com
+snap.licdn.com
+ct.pinterest.com
+trk.pinterest.com
+tr.snapchat.com
+sc-static.net
+app-measurement.com
+graph.instagram.com
+alb.reddit.com
+events.redditmedia.com

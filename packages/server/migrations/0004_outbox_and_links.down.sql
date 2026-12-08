@@ -1,0 +1,3 @@
+ALTER TABLE shade.enrollments DROP COLUMN IF EXISTS link_issued_at;
+DROP INDEX IF EXISTS shade.commands_unsent;
+ALTER TABLE shade.commands DROP COLUMN IF EXISTS sent_at, DROP COLUMN IF EXISTS xml, DROP COLUMN IF EXISTS udid, DROP COLUMN IF EXISTS seq;

@@ -19,7 +19,12 @@ export class PlistReal {
   }
 }
 
-export type PlistValue = string | boolean | PlistInteger | PlistReal | readonly PlistValue[] | PlistDict;
+/** Raw bytes, written as base64 <data>. Used only for command payloads and enrollment identities. */
+export class PlistData {
+  constructor(readonly bytes: Uint8Array) {}
+}
+
+export type PlistValue = string | boolean | PlistInteger | PlistReal | PlistData | readonly PlistValue[] | PlistDict;
 export interface PlistDict {
   readonly [key: string]: PlistValue;
 }
@@ -40,6 +45,7 @@ function write(value: PlistValue, depth: number, out: string[]): void {
   else if (typeof value === "boolean") out.push(`${pad}<${value ? "true" : "false"}/>`);
   else if (value instanceof PlistInteger) out.push(`${pad}<integer>${value.value}</integer>`);
   else if (value instanceof PlistReal) out.push(`${pad}<real>${value.value}</real>`);
+  else if (value instanceof PlistData) out.push(`${pad}<data>${Buffer.from(value.bytes).toString("base64")}</data>`);
   else if (Array.isArray(value)) {
     out.push(`${pad}<array>`);
     for (const item of value as readonly PlistValue[]) write(item, depth + 1, out);

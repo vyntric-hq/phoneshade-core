@@ -76,3 +76,13 @@ describe("the published catalog", () => {
     expect(loadCatalog(DATA_DIR, apple).contentHash).toBe(catalog.contentHash);
   });
 });
+
+describe("restriction allow list", () => {
+  it("lists exactly the keys the catalog uses, and none of them is forbidden", async () => {
+    const { ALLOWED_RESTRICTION_KEYS, FORBIDDEN_RESTRICTION_KEYS } = await import("../src/rules.js");
+    const used = new Set(loadCatalog(DATA_DIR, readAppleRestrictions()).entries.flatMap((e) => (e.enforcement.kind === "profile" ? [e.enforcement.key] : [])));
+    expect([...ALLOWED_RESTRICTION_KEYS].sort()).toEqual([...used].sort());
+    expect([...ALLOWED_RESTRICTION_KEYS].filter((k) => FORBIDDEN_RESTRICTION_KEYS.has(k))).toEqual([]);
+  });
+});
+

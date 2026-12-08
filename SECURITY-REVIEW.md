@@ -31,3 +31,31 @@ Open items carried into Phase 2: #13 (XML-level allow-list check in the server),
 | --- | --- | --- | --- |
 | 15 | Info | The Camera control now works on unsupervised phones and on Starter. `allowCamera` is a plain restriction and removing Phone Shade lifts it; `allowedCameraRestrictionBundleIDs` stays forbidden, so no app is exempt. | Accepted. |
 | 16 | Medium | Adding `com.apple.dnsProxy.managed` widens the allow list. A loose check would let any app's extension see every lookup. | **Mitigated.** Only Phone Shade's exact bundle IDs, Quad9 as resolver, and known feature names are accepted; any other key is refused. Tests cover a foreign app, a foreign resolver, and an extra key. |
+
+## Phase 2 — management server (2026-12-07)
+
+Reviewer: an independent agent read `packages/server`, the migrations, the profile-engine command, enrollment and plist code, `deploy/`, and DECISIONS §18–29. It ran nothing. NanoMDM behaviours it could not confirm are noted.
+
+Carried over: **#13 is closed.** Every command is re-parsed from its XML by a strict plist reader before it reaches NanoMDM. An InstallProfile payload is decoded and checked again, so a command can't carry anything the object-level check would refuse.
+
+| # | Severity | Finding | Status |
+| --- | --- | --- | --- |
+| 17 | High | A valid identity from one setup could sign check-ins naming another phone's UDID. NanoMDM would associate it, and our webhook would mark the real owner's setup removed and hand the phone to the newcomer. | **Fixed.** The `/mdm` proxy reads the UDID from the signed body and forwards only if it is the UDID bound to that setup, or bound to no one yet. The webhook never removes another setup; it refuses and records `setup.phoneAlreadyManaged`. Tests cover both layers. |
+| 18 | High | Housekeeping deleted unfinished setups by creation date, so "Set up again" on an old record was deleted within the hour, orphaning the phone in NanoMDM. | **Fixed.** Purge keys on `link_issued_at`, which every new link resets, and forgets NanoMDM's record of any half-enrolled phone. Test added. |
+| 19 | Medium | A lost webhook left a profile "applying" forever. | **Fixed.** A ProfileList reply settles every record still waiting from before it was asked for. Test added. |
+| 20 | Medium | Commands went to NanoMDM inside the database transaction, so a later failure left commands on the phone with no record, and HTTP calls held row locks. | **Fixed.** Outbox: commands are recorded in the transaction and sent after commit, in order, one replica per phone (advisory lock). The worker retries unsent rows. Command bytes are deleted once sent. Test added. |
+| 21 | Medium | The setup link could be downloaded any number of times in its 24 hours, and a removed setup could be revived by an old identity. | **Fixed.** One download per link; only setups that are active, or waiting with a link issued in the last 7 days, are accepted. Key generation moved off the event loop. Test added. |
+| 22 | Medium | Rate-limit addresses: IPv6 clients could rotate within their /64. | **Fixed.** IPv6 bucketed per /64; anything unparseable shares one "unknown" bucket. The API is served from Railway's edge directly (no Cloudflare proxy), so the last forwarded-for hop is the client. Revisit if a proxy is ever put in front. |
+| 23 | Medium | Random bearer tokens each created a rate-limit row. | **Fixed.** Device routes are limited per address before the token is looked at. |
+| 24 | Medium | Body limits were checked after buffering, and `/mdm` had no rate limit. | **Fixed.** Streaming body limits on every route; `/mdm` limited per address. |
+| 25 | Medium | The restriction check was a deny list, and `Payload*` keys inside a payload (e.g. `PayloadRemovalDisallowed`) were not refused. | **Fixed.** New hand-written `ALLOWED_RESTRICTION_KEYS`; the catalog build, profile engine and server refuse any key not on it. Envelope-looking keys inside a payload are refused. Tests added. |
+| 26 | Medium | Retention: deleting a half-set-up phone left NanoMDM's record; removed setups and activity were kept forever. | **Fixed.** NanoMDM's record is always forgotten with ours. Removed setups are deleted after 30 days, activity after a year. |
+| 27 | Low | TokenUpdate bound a UDID without the duplicate check. | **Fixed.** One bind path for both check-in types. |
+| 28 | Low | Bluetooth stayed off after removal; repeated requests re-sent the command. | **Fixed.** Bluetooth is switched back on before removal; unchanged requests send nothing. |
+| 29 | Low | Character references outside XML's allowed set (`&#0;`, `&#x110000;`) threw a non-parse error or reached Postgres. | **Fixed.** Refused as parse errors. Tests added. |
+
+| 30 | Low | Review gate: a refused RemoveProfile is shown as removed until the next drift check (at most 6 hours) puts it back. | Accepted; the drift check corrects it. |
+| 31 | Low | Review gate: an unanswered status request held back new ones for a day. | **Fixed.** One hour. |
+| 32 | Low | Review gate: two installs of the same profile in flight at once can leave the record on the older one until the next profile list. | Accepted for now; the profile-list repair (#19) settles it. Revisit with per-profile sequencing in Phase 3. |
+
+Open items for Phase 3: confirm on the 16 Pro that NanoMDM never redelivers a webhook (the ProfileList repair covers it either way), and verify every checklist Settings path on the device.

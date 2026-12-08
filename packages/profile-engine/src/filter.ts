@@ -24,7 +24,7 @@ export const FILTER_FEATURES: ReadonlySet<string> = new Set([
   "telemetry",
   "resolver-bypass",
   "social-trackers",
-  "newly-registered",
+  "scams",
 ]);
 
 export function compileFilterProfile(plan: Plan, opts: { enrollmentId: string }): CompiledProfile | null {

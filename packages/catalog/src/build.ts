@@ -12,7 +12,7 @@ import {
   type EntrySource,
   type ExclusionSource,
 } from "./schema.js";
-import { ALLOWED_NUMERIC_RESTRICTIONS, BANNED_USER_WORDS, FORBIDDEN_RESTRICTION_KEYS, REQUIRED_APPLE_PROTECTIONS } from "./rules.js";
+import { ALLOWED_NUMERIC_RESTRICTIONS, ALLOWED_RESTRICTION_KEYS, BANNED_USER_WORDS, FORBIDDEN_RESTRICTION_KEYS, REQUIRED_APPLE_PROTECTIONS } from "./rules.js";
 
 export interface AppleKey {
   key: string;
@@ -213,6 +213,7 @@ export function validateCatalog(catalog: Catalog, apple: AppleSnapshot): string[
         if (a.supervised !== e.needsSupervision) problems.push(`${where}: supervision flag disagrees with Apple`);
       }
       if (FORBIDDEN_RESTRICTION_KEYS.has(key)) problems.push(`${where}: "${key}" is forbidden`);
+      if (!ALLOWED_RESTRICTION_KEYS.has(key)) problems.push(`${where}: "${key}" is not in ALLOWED_RESTRICTION_KEYS`);
       if (typeof value === "number" && !ALLOWED_NUMERIC_RESTRICTIONS.get(key)?.includes(value)) {
         problems.push(`${where}: numeric value ${value} for "${key}" is not in ALLOWED_NUMERIC_RESTRICTIONS`);
       }

@@ -1,4 +1,4 @@
-import { ALLOWED_NUMERIC_RESTRICTIONS, FORBIDDEN_RESTRICTION_KEYS } from "@phoneshade/catalog";
+import { ALLOWED_NUMERIC_RESTRICTIONS, ALLOWED_RESTRICTION_KEYS, FORBIDDEN_RESTRICTION_KEYS } from "@phoneshade/catalog";
 import { FILTER_FEATURES, FILTER_RESOLVER, PHONESHADE_APP_BUNDLE_ID, PHONESHADE_FILTER_BUNDLE_ID } from "./filter.js";
 import { PlistInteger, PlistReal } from "./plist.js";
 
@@ -23,6 +23,17 @@ const ENVELOPE_KEYS = new Set([
   "PayloadDescription",
   "PayloadOrganization",
 ]);
+const PROFILE_KEYS = new Set([
+  "PayloadContent",
+  "PayloadDisplayName",
+  "PayloadDescription",
+  "PayloadIdentifier",
+  "PayloadOrganization",
+  "PayloadRemovalDisallowed",
+  "PayloadType",
+  "PayloadUUID",
+  "PayloadVersion",
+]);
 const DNS_KEYS = new Set(["DNSSettings"]);
 const REQUIRED_KEYS: ReadonlyMap<string, readonly string[]> = new Map([
   ["com.apple.dnsSettings.managed", ["DNSSettings"]],
@@ -43,6 +54,10 @@ export class UnsafeProfileError extends Error {
 export function assertProfileSafe(profile: Record<string, unknown>): void {
   if (profile["PayloadType"] !== "Configuration") throw new UnsafeProfileError("top level must be a Configuration profile");
   if (profile["PayloadRemovalDisallowed"] !== false) throw new UnsafeProfileError("profile must stay removable");
+  for (const key of Object.keys(profile)) {
+    // Closes off timed removal, consent text and anything else outside the envelope.
+    if (!PROFILE_KEYS.has(key)) throw new UnsafeProfileError(`profile key ${key} is not allowed`);
+  }
   const content = profile["PayloadContent"];
   if (!Array.isArray(content) || content.length === 0) throw new UnsafeProfileError("profile has no payloads");
   for (const payload of content as Record<string, unknown>[]) {
@@ -53,6 +68,8 @@ export function assertProfileSafe(profile: Record<string, unknown>): void {
     }
     for (const key of Object.keys(payload)) {
       if (ENVELOPE_KEYS.has(key)) continue;
+      // Nothing else inside a payload may look like an envelope key (e.g. PayloadRemovalDisallowed).
+      if (key.startsWith("Payload")) throw new UnsafeProfileError(`payload key ${key} is not allowed`);
       if (type === "com.apple.applicationaccess") checkRestriction(key, payload[key]);
       if (type === "com.apple.dnsSettings.managed" && !DNS_KEYS.has(key)) {
         // Notably ProhibitDisablement and OnDemandRules: the user can always switch DNS off.
@@ -66,6 +83,7 @@ export function assertProfileSafe(profile: Record<string, unknown>): void {
 
 function checkRestriction(key: string, value: unknown): void {
   if (FORBIDDEN_RESTRICTION_KEYS.has(key)) throw new UnsafeProfileError(`restriction ${key} is forbidden`);
+  if (!ALLOWED_RESTRICTION_KEYS.has(key)) throw new UnsafeProfileError(`restriction ${key} is not on Phone Shade's allow list`);
   if (typeof value === "boolean") return;
   const allowed = ALLOWED_NUMERIC_RESTRICTIONS.get(key);
   if ((value instanceof PlistInteger || value instanceof PlistReal) && allowed?.includes(value.value)) return;

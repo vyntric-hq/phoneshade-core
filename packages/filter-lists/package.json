@@ -1,0 +1,13 @@
+{
+  "name": "@phoneshade/filter-lists",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Builds the block lists bundled into Phone Shade's filtering extension.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "build-lists": "tsx scripts/update.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

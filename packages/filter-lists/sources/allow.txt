@@ -1,0 +1,14 @@
+# Never blocked, whatever a list says. Phone Shade's own services, the encrypted resolver,
+# and what iOS needs to detect Wi-Fi sign-in pages and keep working. Public domain (CC0).
+phoneshade.app
+phoneshade-api-staging.up.railway.app
+dns.quad9.net
+dns9.quad9.net
+dns10.quad9.net
+dns11.quad9.net
+captive.apple.com
+mesu.apple.com
+gdmf.apple.com
+iosapps.itunes.apple.com
+push.apple.com
+albert.apple.com
