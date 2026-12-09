@@ -100,6 +100,8 @@ export interface DeviceServiceDeps {
   isLatestIos: (model: string | null, osVersion: string | null) => boolean | null;
   /** The public address of the signed switch shortcut, or null when there isn't one. */
   switchShortcutUrl: string | null;
+  /** Which version of the shortcut that address holds. */
+  switchShortcutVersion: number;
 }
 
 export const sha256 = (s: string): Buffer => createHash("sha256").update(s).digest();
@@ -716,7 +718,7 @@ export class DeviceService {
       enrollments.listChecklist(tx, e.id),
       recentAudit(tx, e.id, 30),
     ]);
-    return buildView({ enrollment: e, plan: desiredState(this.d.catalog, e).plan, profiles, checklist, activity, enrollUrl, setupLinkLive: this.linkCanDownload(e), setupWaitEndsAt: this.waitEndsAt(e), facts: { onLatestIos: this.d.isLatestIos(e.model, e.osVersion), switchShortcutUrl: this.d.switchShortcutUrl } });
+    return buildView({ enrollment: e, plan: desiredState(this.d.catalog, e).plan, profiles, checklist, activity, enrollUrl, setupLinkLive: this.linkCanDownload(e), setupWaitEndsAt: this.waitEndsAt(e), facts: { onLatestIos: this.d.isLatestIos(e.model, e.osVersion), switchShortcutUrl: this.d.switchShortcutUrl, switchShortcutVersion: this.d.switchShortcutVersion } });
   }
 
   /**

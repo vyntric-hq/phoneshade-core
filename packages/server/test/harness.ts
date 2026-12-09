@@ -65,6 +65,7 @@ export function makeApp(sql: Sql) {
     deviceCa: DEVICE_CA,
     isLatestIos: (model, osVersion) => releases.isLatest(model, osVersion),
     switchShortcutUrl: "https://api.test/shortcuts/phone-shade-switch.shortcut",
+    switchShortcutVersion: 3,
   });
   const app = createApp({
     service,

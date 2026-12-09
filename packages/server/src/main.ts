@@ -45,6 +45,7 @@ const service = new DeviceService({
   deviceCa: loadDeviceCa(config.MDM_DEVICE_CA_CERT_PEM, config.MDM_DEVICE_CA_KEY_PEM),
   isLatestIos: (model, osVersion) => iosReleases.isLatest(model, osVersion),
   switchShortcutUrl: config.SWITCH_SHORTCUT_ICLOUD_URL ?? (switchShortcut ? new URL(SWITCH_SHORTCUT_PATH, config.PUBLIC_BASE_URL).toString() : null),
+  switchShortcutVersion: config.SWITCH_SHORTCUT_VERSION,
 });
 
 const healthy = async (): Promise<boolean> => {

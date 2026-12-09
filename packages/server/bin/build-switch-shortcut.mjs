@@ -7,10 +7,14 @@
 //
 // Apple signs shared shortcuts with the signed-in iCloud account, so this can't run in CI.
 // The shortcut takes one piece of text as input and does exactly one thing for it: one of
-// four switch words flips that switch; anything else is taken as the name of a Settings page
-// ("WIFI") and opened as "prefs:root=WIFI". It always writes that prefix itself, so it can
-// open a page of Settings and nothing else. Version 2 (the app re-offers the shortcut to
-// phones holding version 1): reads the input as text first, and adds the Settings branch.
+// six switch words sets or flips that switch; anything else is taken as the name of a
+// Settings page ("WIFI") and opened as "prefs:root=WIFI". It always writes that prefix
+// itself, so it can open a page of Settings and nothing else. It ends on "Nothing", so it
+// hands no output back to whoever ran it.
+// Versions (the app re-offers the shortcut to phones holding an older one):
+//   2 reads the input as text first, and adds the Settings branch.
+//   3 adds "wifi-toggle" and "bluetooth-toggle" (the app can't read either switch well
+//     enough to choose a direction), and the empty ending.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
@@ -19,6 +23,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const SWITCHES = [
+  { input: "wifi-toggle", action: "is.workflow.actions.wifi.set" },
+  { input: "bluetooth-toggle", action: "is.workflow.actions.bluetooth.set" },
   { input: "wifi-on", action: "is.workflow.actions.wifi.set", on: true },
   { input: "wifi-off", action: "is.workflow.actions.wifi.set", on: false },
   { input: "bluetooth-on", action: "is.workflow.actions.bluetooth.set", on: true },
@@ -70,7 +76,7 @@ const marker = (word, mode, condition = "") => `
       </dict>
     </dict>`;
 
-/** "If the text is <word>: flip the switch. Otherwise: <rest>. End if." */
+/** "If the text is <word>: set the switch on or off, or to its other position. Otherwise: <rest>. End if." */
 const branch = ({ input, action, on }, rest) =>
   marker(input, 0, `
         <key>WFCondition</key><integer>4</integer>
@@ -82,7 +88,7 @@ const branch = ({ input, action, on }, rest) =>
         </dict>`) + `
     <dict>
       <key>WFWorkflowActionIdentifier</key><string>${action}</string>
-      <key>WFWorkflowActionParameters</key><dict><key>OnValue</key><${on}/></dict>
+      <key>WFWorkflowActionParameters</key><dict>${on === undefined ? "<key>operation</key><string>toggle</string>" : `<key>OnValue</key><${on}/>`}</dict>
     </dict>` + marker(input, 1) + rest + marker(input, 2);
 
 /** What every Settings address starts with; the shortcut writes it, the caller never does. */
@@ -114,8 +120,15 @@ const openSettings = `
       </dict>
     </dict>`;
 
-/** The four switches, each tried in turn; what is none of them is a Settings page. */
-const actions = () => readInput + SWITCHES.reduceRight((rest, sw) => branch(sw, rest), openSettings);
+/** "Nothing": the shortcut's result is empty, whatever ran before. */
+const nothing = `
+    <dict>
+      <key>WFWorkflowActionIdentifier</key><string>is.workflow.actions.nothing</string>
+      <key>WFWorkflowActionParameters</key><dict/>
+    </dict>`;
+
+/** The switches, each tried in turn; what is none of them is a Settings page. */
+const actions = () => readInput + SWITCHES.reduceRight((rest, sw) => branch(sw, rest), openSettings) + nothing;
 
 export const shortcutXml = () => `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

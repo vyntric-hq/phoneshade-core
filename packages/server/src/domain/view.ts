@@ -41,6 +41,8 @@ export interface DeviceState {
      * on any phone through the Shortcuts app. Null when the server has no signed copy.
      */
     switchShortcut: string | null;
+    /** The version of that shortcut, so an app that needs a newer one doesn't offer it. Null with no shortcut. */
+    switchShortcutVersion: number | null;
   };
   shadesUp: null | { since: string; until: string | null };
   items: { applied: string[]; skipped: { key: string; reason: string }[] };
@@ -54,6 +56,7 @@ export interface ViewFacts {
   /** Whether the phone is on the newest iOS for its model; null when Apple's feed can't say. */
   onLatestIos: boolean | null;
   switchShortcutUrl: string | null;
+  switchShortcutVersion: number;
 }
 
 /** Checklist items the server can confirm itself, so the person is never asked to check them. */
@@ -105,6 +108,7 @@ export function buildView(args: {
       camera: { off: e.cameraOff },
       bluetooth: { off: e.bluetoothOff, switchable: e.supervised === true && hasPro(e) },
       switchShortcut: args.facts.switchShortcutUrl,
+      switchShortcutVersion: args.facts.switchShortcutUrl ? args.facts.switchShortcutVersion : null,
     },
     shadesUp: e.pausedAt ? { since: e.pausedAt.toISOString(), until: e.pauseUntil?.toISOString() ?? null } : null,
     items: { applied, skipped: plan.skipped },

@@ -343,7 +343,9 @@ describe.skipIf(!TEST_DB)("a phone's life with Phone Shade, through the HTTP API
 
   it("serves the switch shortcut and tells the app where it is", async () => {
     const { token } = await enrolledPhone();
-    const url = (await call("GET", "/v1/device", token)).json["quickControls"].switchShortcut as string;
+    const controls = (await call("GET", "/v1/device", token)).json["quickControls"];
+    expect(controls.switchShortcutVersion).toBe(3);
+    const url = controls.switchShortcut as string;
     const res = await h.app.request(new URL(url).pathname);
     expect(res.status).toBe(200);
     expect(res.headers.get("content-disposition")).toContain("Phone Shade Switch.shortcut");
@@ -420,8 +422,10 @@ describe.skipIf(!TEST_DB)("a phone's life with Phone Shade, through the HTTP API
   it("the plans migration puts phones that were already set up into the one-trial record", async () => {
     const { ps } = await enrolledPhone();
     await sql`DELETE FROM shade.trials`;
+    // The migration's own statement, but stamped with the test clock: the database's now()
+    // drifts away from it as real days pass.
     await sql.unsafe(`INSERT INTO shade.trials (phone_hash, started_at)
-      SELECT encode(sha256(convert_to('phoneshade:phone:' || udid, 'UTF8')), 'hex'), now() FROM shade.enrollments WHERE udid IS NOT NULL`);
+      SELECT encode(sha256(convert_to('phoneshade:phone:' || udid, 'UTF8')), 'hex'), $1 FROM shade.enrollments WHERE udid IS NOT NULL`, [h.clock.now()]);
     h.clock.advance(8 * 24 * 60 * 60_000);
     await checkin("CheckOut", ps);
     const again = await enrolledPhone();

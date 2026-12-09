@@ -30,6 +30,12 @@ const schema = z.object({
     .string()
     .regex(/^https:\/\/www\.icloud\.com\/shortcuts\/[0-9a-f]{32}$/, "must be an https://www.icloud.com/shortcuts/<id> link")
     .optional(),
+  /**
+   * The version of the switch shortcut this server hands out: the iCloud link's when that is
+   * set, otherwise the committed file's. The app is told, and won't offer a shortcut older
+   * than it needs. Change it together with the link or the file.
+   */
+  SWITCH_SHORTCUT_VERSION: z.coerce.number().int().positive().default(2),
   MDM_PUSH_TOPIC: z.string().startsWith("com.apple.mgmt."),
   MDM_PUSH_CERT_PEM: pem,
   MDM_PUSH_KEY_PEM: pem,
