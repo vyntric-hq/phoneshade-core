@@ -188,3 +188,7 @@ The Mac helper lives in `helper/`: a Go command that owns the flow (`helper/core
 - **The result is read after the restart.** A restore takes effect, and could undo the setup, only when the phone restarts, so the helper waits to see the phone go away and come back before it reads the result.
 - **Known cost to the customer:** Apple turns Activation Lock off on phones set up this way. Find My still locates the phone but no longer stops someone else erasing and reusing it. The helper says so before starting. Whether the server should turn it back on is undecided.
 - **Not done:** signing, notarising, an icon, bundling `idevicebackup2`, CI. Nothing has run against a real iPhone yet; `helper/README.md` lists exactly what is and is not verified.
+
+## 35. The switch shortcut is handed out by iCloud link
+
+The signed shortcut file this server hosts could not be added on a real iPhone: Shortcuts answered `shortcuts://import-shortcut` with "the shortcut URL provided was invalid" (iOS 27.2, 2026-12-08). Other projects report the same for files on ordinary HTTPS hosts and settled on an iCloud share link. So the link the app is given is `SWITCH_SHORTCUT_ICLOUD_URL` when set, and the hosted file otherwise. The tradeoff: the link lives in one person's iCloud account (the owner's company account), and if that shortcut's link is ever stopped, nobody new can add it until the variable is changed; phones that already added it keep working. The hosted signed file stays as the source the link is made from.

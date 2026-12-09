@@ -95,6 +95,12 @@ then runs it with one word (`wifi-on`, `wifi-off`, `bluetooth-on`, `bluetooth-of
 switches on any phone. Null until a signed copy is committed (`pnpm --filter @phoneshade/server shortcut`,
 on a Mac signed in to iCloud).
 
+When `SWITCH_SHORTCUT_ICLOUD_URL` is set (an `https://www.icloud.com/shortcuts/<id>` link, made in the
+Shortcuts app with Share, Copy iCloud Link), `switchShortcut` is that link instead, and the app opens
+it as it is. On a real iPhone (iOS 27.2) the Shortcuts app refused the hosted file through
+`shortcuts://import-shortcut` ("the shortcut URL provided was invalid"); an iCloud link is the
+distribution path it accepts.
+
 `plan`: `{ "tier": "trial" | "starter" | "pro" | "ended", "until": iso | null }`. A new phone starts on
 a seven-day `trial` before any account exists (one per phone, ever: setting the same phone up again
 continues the first trial or starts as `ended`). When `until` passes, the server moves the phone to

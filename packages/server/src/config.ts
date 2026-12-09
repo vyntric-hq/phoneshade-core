@@ -21,6 +21,15 @@ const schema = z.object({
   NANOMDM_WEBHOOK_HMAC_KEY: z.string().min(32),
   /** Shared with the website backend for /service/v1. Unset leaves that door closed. */
   CORE_SERVICE_KEY: z.string().min(32).optional(),
+  /**
+   * The switch shortcut's iCloud share link (Shortcuts app, Share, Copy iCloud Link). When set,
+   * the app is sent here instead of to the file this server hosts: an iCloud link is the one
+   * way of handing out a shortcut that the Shortcuts app reliably accepts on the phone.
+   */
+  SWITCH_SHORTCUT_ICLOUD_URL: z
+    .string()
+    .regex(/^https:\/\/www\.icloud\.com\/shortcuts\/[0-9a-f]{32}$/, "must be an https://www.icloud.com/shortcuts/<id> link")
+    .optional(),
   MDM_PUSH_TOPIC: z.string().startsWith("com.apple.mgmt."),
   MDM_PUSH_CERT_PEM: pem,
   MDM_PUSH_KEY_PEM: pem,
