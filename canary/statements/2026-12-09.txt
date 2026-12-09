@@ -1,0 +1,18 @@
+Phone Shade warrant canary
+
+Date: 2026-12-09
+Next statement due by: 2027-01-08
+
+As of this date, Walnut Forge Ltd. Co. d/b/a Phone Shade has received:
+
+- no national security letters
+- no gag orders
+- no sealed or secret court orders
+- no demands for user data that it was barred from disclosing
+- no demands to add a backdoor, weaken the product, or send commands to users' phones
+
+Proof that this was written no earlier than its date: the newest Bitcoin block when it was signed.
+Bitcoin block height: 979361
+Bitcoin block hash: 00000000000000000001cb597f0483334c32743a36a50471e2815b21f2a15a09
+
+If no new statement appears within 45 days of the date above, assume this one can no longer be made.
