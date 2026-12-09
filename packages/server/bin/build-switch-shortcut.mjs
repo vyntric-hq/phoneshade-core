@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 // Builds and signs "Phone Shade Switch", the shortcut the app runs to flip Wi-Fi and
-// Bluetooth (no app may switch them itself; Shortcuts can). Run once on a Mac signed in
-// to iCloud, then commit assets/phone-shade-switch.shortcut:
+// Bluetooth and to open a page of Settings (no app may do either itself; Shortcuts can).
+// Run once on a Mac signed in to iCloud, then commit assets/phone-shade-switch.shortcut:
 //
 //   pnpm --filter @phoneshade/server shortcut
 //
 // Apple signs shared shortcuts with the signed-in iCloud account, so this can't run in CI.
-// The shortcut takes one word as input and does exactly one thing for it; nothing else.
+// The shortcut takes one piece of text as input and does exactly one thing for it: one of
+// four switch words flips that switch; anything else is taken as the name of a Settings page
+// ("WIFI") and opened as "prefs:root=WIFI". It always writes that prefix itself, so it can
+// open a page of Settings and nothing else. Version 2 (the app re-offers the shortcut to
+// phones holding version 1): reads the input as text first, and adds the Settings branch.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
@@ -27,39 +31,91 @@ const groupId = (input) => {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
 };
 
-/** "If the input is <word>: set the switch. End if." */
-const branch = ({ input, action, on }) => `
+/** The text the shortcut was run with, as the output of its first action. */
+const TEXT_ID = groupId("input-text");
+const inputText = `
+          <dict>
+            <key>Value</key>
+            <dict>
+              <key>Type</key><string>ActionOutput</string>
+              <key>OutputName</key><string>Text</string>
+              <key>OutputUUID</key><string>${TEXT_ID}</string>
+            </dict>
+            <key>WFSerializationType</key><string>WFTextTokenAttachment</string>
+          </dict>`;
+
+/** "Get text from the shortcut's input." */
+const readInput = `
+    <dict>
+      <key>WFWorkflowActionIdentifier</key><string>is.workflow.actions.detect.text</string>
+      <key>WFWorkflowActionParameters</key>
+      <dict>
+        <key>UUID</key><string>${TEXT_ID}</string>
+        <key>WFInput</key>
+        <dict>
+          <key>Value</key><dict><key>Type</key><string>ExtensionInput</string></dict>
+          <key>WFSerializationType</key><string>WFTextTokenAttachment</string>
+        </dict>
+      </dict>
+    </dict>`;
+
+/** One marker of an If block: 0 opens it (with its condition), 1 is Otherwise, 2 ends it. */
+const marker = (word, mode, condition = "") => `
     <dict>
       <key>WFWorkflowActionIdentifier</key><string>is.workflow.actions.conditional</string>
       <key>WFWorkflowActionParameters</key>
       <dict>
-        <key>GroupingIdentifier</key><string>${groupId(input)}</string>
-        <key>WFControlFlowMode</key><integer>0</integer>
+        <key>GroupingIdentifier</key><string>${groupId(word)}</string>
+        <key>WFControlFlowMode</key><integer>${mode}</integer>${condition}
+      </dict>
+    </dict>`;
+
+/** "If the text is <word>: flip the switch. Otherwise: <rest>. End if." */
+const branch = ({ input, action, on }, rest) =>
+  marker(input, 0, `
         <key>WFCondition</key><integer>4</integer>
         <key>WFConditionalActionString</key><string>${esc(input)}</string>
         <key>WFInput</key>
         <dict>
           <key>Type</key><string>Variable</string>
-          <key>Variable</key>
-          <dict>
-            <key>Value</key><dict><key>Type</key><string>ExtensionInput</string></dict>
-            <key>WFSerializationType</key><string>WFTextTokenAttachment</string>
-          </dict>
-        </dict>
-      </dict>
-    </dict>
+          <key>Variable</key>${inputText}
+        </dict>`) + `
     <dict>
       <key>WFWorkflowActionIdentifier</key><string>${action}</string>
       <key>WFWorkflowActionParameters</key><dict><key>OnValue</key><${on}/></dict>
-    </dict>
+    </dict>` + marker(input, 1) + rest + marker(input, 2);
+
+/** What every Settings address starts with; the shortcut writes it, the caller never does. */
+export const SETTINGS_PREFIX = "prefs:root=";
+
+/** "Open prefs:root=<the text>." The text sits at the one placeholder after the prefix. */
+const openSettings = `
     <dict>
-      <key>WFWorkflowActionIdentifier</key><string>is.workflow.actions.conditional</string>
+      <key>WFWorkflowActionIdentifier</key><string>is.workflow.actions.openurl</string>
       <key>WFWorkflowActionParameters</key>
       <dict>
-        <key>GroupingIdentifier</key><string>${groupId(input)}</string>
-        <key>WFControlFlowMode</key><integer>2</integer>
+        <key>WFInput</key>
+        <dict>
+          <key>Value</key>
+          <dict>
+            <key>string</key><string>${SETTINGS_PREFIX}\uFFFC</string>
+            <key>attachmentsByRange</key>
+            <dict>
+              <key>{${SETTINGS_PREFIX.length}, 1}</key>
+              <dict>
+                <key>Type</key><string>ActionOutput</string>
+                <key>OutputName</key><string>Text</string>
+                <key>OutputUUID</key><string>${TEXT_ID}</string>
+              </dict>
+            </dict>
+          </dict>
+          <key>WFSerializationType</key><string>WFTextTokenString</string>
+        </dict>
       </dict>
     </dict>`;
+
+/** The four switches, each tried in turn; what is none of them is a Settings page. */
+const actions = () => readInput + SWITCHES.reduceRight((rest, sw) => branch(sw, rest), openSettings);
 
 export const shortcutXml = () => `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -81,7 +137,7 @@ export const shortcutXml = () => `<?xml version="1.0" encoding="UTF-8"?>
   <key>WFWorkflowOutputContentItemClasses</key><array/>
   <key>WFWorkflowHasOutputFallback</key><false/>
   <key>WFWorkflowActions</key>
-  <array>${SWITCHES.map(branch).join("")}
+  <array>${actions()}
   </array>
 </dict>
 </plist>

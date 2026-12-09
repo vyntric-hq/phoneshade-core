@@ -192,3 +192,8 @@ The Mac helper lives in `helper/`: a Go command that owns the flow (`helper/core
 ## 35. The switch shortcut is handed out by iCloud link
 
 The signed shortcut file this server hosts could not be added on a real iPhone: Shortcuts answered `shortcuts://import-shortcut` with "the shortcut URL provided was invalid" (iOS 27.2, 2026-12-08). Other projects report the same for files on ordinary HTTPS hosts and settled on an iCloud share link. So the link the app is given is `SWITCH_SHORTCUT_ICLOUD_URL` when set, and the hosted file otherwise. The tradeoff: the link lives in one person's iCloud account (the owner's company account), and if that shortcut's link is ever stopped, nobody new can add it until the variable is changed; phones that already added it keep working. The hosted signed file stays as the source the link is made from.
+
+## 36. The switch shortcut also opens Settings pages (version 2)
+
+On iOS 27 an app cannot open a page of Settings, but the Shortcuts app can (checked on a phone, 2026-12-09). The shortcut now reads its input as text first, flips a switch when the text is one of the four words, and otherwise opens `prefs:root=` followed by the text. It writes that prefix itself, so whatever it is handed it can only open a page of Settings. Any app can run a named shortcut, so a stranger could make it open a Settings page; that is harmless. The shortcut's contents cannot be run in CI or on a Mac without iCloud, so each version is proven by hand on a phone before its link goes on the server.
+

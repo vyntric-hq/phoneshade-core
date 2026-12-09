@@ -92,7 +92,8 @@ Authenticated endpoints allow 120 requests a minute per phone.
 `quickControls.switchShortcut`: `string | null`, the public address of the signed "Phone Shade Switch"
 shortcut (`GET /shortcuts/phone-shade-switch.shortcut`). The app adds it to the Shortcuts app once and
 then runs it with one word (`wifi-on`, `wifi-off`, `bluetooth-on`, `bluetooth-off`) to flip those
-switches on any phone. Null until a signed copy is committed (`pnpm --filter @phoneshade/server shortcut`,
+switches on any phone, or with the name of a Settings page (`WIFI`, which it opens as `prefs:root=WIFI`)
+(shortcut version 2). Null until a signed copy is committed (`pnpm --filter @phoneshade/server shortcut`,
 on a Mac signed in to iCloud).
 
 When `SWITCH_SHORTCUT_ICLOUD_URL` is set (an `https://www.icloud.com/shortcuts/<id>` link, made in the
