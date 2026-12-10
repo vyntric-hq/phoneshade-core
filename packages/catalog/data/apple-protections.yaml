@@ -281,3 +281,14 @@ entries:
     presets: []
     impact: noticeable
     profile: { key: allowESIMOutgoingTransfers, value: false }
+
+  - key: manual.protection.securityDelayAlways
+    name: The security delay applies everywhere
+    explanation: Stolen Device Protection waits before big changes wherever you are, not only away from home.
+    presets: [maximum]
+    impact: noticeable
+    manual:
+      path: [Face ID & Passcode, Stolen Device Protection, Require Security Delay]
+      set: Always
+      undo: Away from Familiar Locations
+      verify: self

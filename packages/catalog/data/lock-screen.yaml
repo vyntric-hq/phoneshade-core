@@ -80,3 +80,37 @@ entries:
       set: "Off"
       undo: "On"
       verify: self
+
+  - key: manual.lockScreen.wiredAccessories
+    name: New accessories ask before they connect
+    explanation: Your phone asks before a cable or accessory it has not seen before can connect.
+    presets: [enhanced, maximum]
+    impact: low
+    manual:
+      path: [Privacy & Security, Wired Accessories]
+      set: Ask for New Accessories
+      undo: Automatically Allow When Unlocked
+      verify: self
+      touch: 4
+
+  - key: manual.lockScreen.screenSharingNotifications
+    name: Alerts stay hidden while you share your screen
+    explanation: Notifications stop appearing while other people can see your screen.
+    presets: [enhanced, maximum]
+    impact: low
+    manual:
+      path: [Notifications, Screen Sharing]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.lockScreen.standBy
+    name: StandBy is off
+    explanation: Your phone stops showing a clock, photos and widgets while it charges on its side.
+    presets: []
+    impact: noticeable
+    manual:
+      path: [StandBy]
+      set: "Off"
+      undo: "On"
+      verify: self

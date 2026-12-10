@@ -73,3 +73,14 @@ entries:
       set: Forget networks you no longer use
       undo: Join the network again
       verify: self
+
+  - key: manual.network.backgroundAppRefresh
+    name: Apps don't refresh in the background
+    explanation: Apps stop fetching new content while you are not using them.
+    presets: []
+    impact: noticeable
+    manual:
+      path: [General, Background App Refresh]
+      set: "Off"
+      undo: Wi-Fi & Cellular Data
+      verify: self

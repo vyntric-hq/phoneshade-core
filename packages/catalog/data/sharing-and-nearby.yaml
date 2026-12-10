@@ -140,3 +140,36 @@ entries:
       set: At least 12 characters
       undo: Your previous password
       verify: self
+
+  - key: manual.sharing.airDropCellular
+    name: AirDrop stays off cellular
+    explanation: AirDrop stops carrying on over cellular once you walk out of range.
+    presets: [enhanced, maximum]
+    impact: low
+    manual:
+      path: [General, AirDrop, Use Cellular Data]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.sharing.shortcutsICloudSync
+    name: Shortcuts don't sync to iCloud
+    explanation: Your shortcuts stay on this phone and are not copied to iCloud.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Apps, Shortcuts, iCloud Sync]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.sharing.shortcutsPrivateSharing
+    name: Shortcuts only come from people you know
+    explanation: Your phone stops accepting shortcuts sent privately by other people.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Apps, Shortcuts, Private Sharing]
+      set: "Off"
+      undo: "On"
+      verify: self

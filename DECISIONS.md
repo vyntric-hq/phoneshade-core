@@ -208,3 +208,11 @@ The signed file can only be made on a Mac signed in to iCloud (Apple signs with 
 ## Two weeks after a plan ends, Phone Shade takes itself off the phone
 
 An ended plan already lifted every setting, but the phone stayed enrolled indefinitely: managed by a service its owner no longer uses or pays for. Now a phone whose plan or trial ends gets an `ended-removal` timer for 14 days on (`ENDED_REMOVAL_MS`); when it fires and the plan is still ended, the server sends the same enrollment removal as the app's Remove button. A plan that comes back first cancels it. Two weeks is long enough to resubscribe without repeating setup (and iPhone's security delay), short enough that nobody who has stopped is left managed. Phones already ended when this shipped get two weeks from the migration. Detecting a deleted app is the website backend's job (it holds the notification tokens); this timer is the layer that also covers phones with no account. Asking the phone which apps are installed was considered and not done: it needs the installed-apps access right, which the enrollment deliberately never requests.
+
+## Settings from two outside guides; Significant Locations leaves the levels
+
+Compared the catalog with the IntelTechniques iOS 26 settings guide and the iOS Hardening Guide. Added nineteen manual steps they recommend that we lacked: Enhanced gets wired accessories asking first (a finishing touch), alerts hidden while sharing the screen, and AirDrop off cellular; Basic gets Apple's marketing emails off; Maximum gets the always-on security delay and the Search, Safari, Maps, Photos and Shortcuts switches. StandBy, Background App Refresh and QR scanning are optional only, because people would miss them. Paths come from an iOS 26 guide and need a pass on an iOS 27 phone.
+
+Significant Locations is now in no level. Stolen Device Protection (Enhanced and up) uses it to know familiar places, so turning it off made the phone demand the security delay everywhere or weakened that protection without saying so. It stays as an optional step.
+
+Where we knowingly differ from the guides: automatic updates stay on, Safari's fraud warning stays on, App Privacy Report stays on, and we do not ask for the list of installed apps.

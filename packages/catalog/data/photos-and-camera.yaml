@@ -29,3 +29,36 @@ entries:
     presets: [maximum]
     impact: noticeable
     profile: { key: allowSharedStream, value: false }
+
+  - key: manual.photos.featuredContent
+    name: Photos doesn't pick featured memories
+    explanation: Photos stops choosing pictures of yours to feature across your phone.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Apps, Photos, Show Featured Content]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.photos.recentlyViewedShared
+    name: Photos doesn't list what you just viewed
+    explanation: Photos stops keeping a list of pictures you recently viewed or shared.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Apps, Photos, Show Recently Viewed & Shared]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.camera.scanQRCodes
+    name: The camera doesn't read QR codes
+    explanation: The camera stops opening links from QR codes it sees.
+    presets: []
+    impact: noticeable
+    manual:
+      path: [Camera, Scan QR Codes]
+      set: "Off"
+      undo: "On"
+      verify: self

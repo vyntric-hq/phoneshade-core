@@ -73,3 +73,14 @@ entries:
     presets: []
     impact: noticeable
     profile: { key: allowCloudDocumentSync, value: false }
+
+  - key: manual.account.communicationPreferences
+    name: Apple's marketing emails are off
+    explanation: Apple stops sending you announcements, offers and recommendations by email.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Your name, Personal Information, Communication Preferences]
+      set: All switches off
+      undo: On for the emails you want
+      verify: self

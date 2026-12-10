@@ -176,3 +176,25 @@ entries:
     presets: []
     impact: low
     profile: { key: allowPersonalizedHandwritingResults, value: false }
+
+  - key: manual.search.recentSearches
+    name: Search doesn't keep your recent searches
+    explanation: Search stops listing what you looked for recently.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Search, Show Recent Searches]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.search.relatedContent
+    name: Search shows only what you asked for
+    explanation: Search stops adding related content from Apple to your results.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Search, Show Related Content]
+      set: "Off"
+      undo: "On"
+      verify: self

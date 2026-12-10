@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentHash": "2053b867b7a60a7b85b90b509b831562ce5d8c96ce8fa81fb376ad4a8e0a61bd",
+  "contentHash": "98951e4fd597a488f378148476f2341f14c7dac1bbbeeb92c5feb3db4630fc42",
   "appleSchema": {
     "source": "https://github.com/apple/device-management",
     "commit": "9e7fdbe23990b2551c4b29b39bc8b0de956805eb"
@@ -1503,6 +1503,44 @@
       }
     },
     {
+      "key": "manual.account.communicationPreferences",
+      "area": "apple-account-and-icloud",
+      "name": "Apple's marketing emails are off",
+      "explanation": "Apple stops sending you announcements, offers and recommendations by email.",
+      "presets": [
+        "basic",
+        "enhanced",
+        "maximum"
+      ],
+      "impact": "none",
+      "customizable": true,
+      "appleProtection": false,
+      "irreversible": false,
+      "quickControl": null,
+      "needsSupervision": false,
+      "enforcement": {
+        "kind": "manual",
+        "settingsPath": [
+          "Your name",
+          "Personal Information",
+          "Communication Preferences"
+        ],
+        "set": "All switches off",
+        "verify": "self",
+        "readsFrom": null,
+        "touch": null
+      },
+      "reversal": {
+        "kind": "manual",
+        "settingsPath": [
+          "Your name",
+          "Personal Information",
+          "Communication Preferences"
+        ],
+        "set": "On for the emails you want"
+      }
+    },
+    {
       "key": "manual.protection.lockdownMode",
       "area": "apple-protections",
       "name": "Lockdown Mode",
@@ -2373,6 +2411,42 @@
       }
     },
     {
+      "key": "manual.protection.securityDelayAlways",
+      "area": "apple-protections",
+      "name": "The security delay applies everywhere",
+      "explanation": "Stolen Device Protection waits before big changes wherever you are, not only away from home.",
+      "presets": [
+        "maximum"
+      ],
+      "impact": "noticeable",
+      "customizable": true,
+      "appleProtection": false,
+      "irreversible": false,
+      "quickControl": null,
+      "needsSupervision": false,
+      "enforcement": {
+        "kind": "manual",
+        "settingsPath": [
+          "Face ID & Passcode",
+          "Stolen Device Protection",
+          "Require Security Delay"
+        ],
+        "set": "Always",
+        "verify": "self",
+        "readsFrom": null,
+        "touch": null
+      },
+      "reversal": {
+        "kind": "manual",
+        "settingsPath": [
+          "Face ID & Passcode",
+          "Stolen Device Protection",
+          "Require Security Delay"
+        ],
+        "set": "Away from Familiar Locations"
+      }
+    },
+    {
       "key": "restrictions.allowEnterpriseAppTrust",
       "area": "apps-and-installs",
       "name": "No apps from unknown companies",
@@ -3104,11 +3178,8 @@
       "area": "location",
       "name": "Your phone forgets places you visit",
       "explanation": "Your phone stops keeping a list of the places you go most often.",
-      "presets": [
-        "enhanced",
-        "maximum"
-      ],
-      "impact": "low",
+      "presets": [],
+      "impact": "noticeable",
       "customizable": true,
       "appleProtection": false,
       "irreversible": false,
@@ -3125,7 +3196,7 @@
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
-        "touch": 4
+        "touch": null
       },
       "reversal": {
         "kind": "manual",
@@ -3627,6 +3698,114 @@
       }
     },
     {
+      "key": "manual.maps.shareETA",
+      "area": "location",
+      "name": "Maps doesn't share your arrival time",
+      "explanation": "Maps stops offering to send your arrival time and route to other people.",
+      "presets": [
+        "maximum"
+      ],
+      "impact": "low",
+      "customizable": true,
+      "appleProtection": false,
+      "irreversible": false,
+      "quickControl": null,
+      "needsSupervision": false,
+      "enforcement": {
+        "kind": "manual",
+        "settingsPath": [
+          "Apps",
+          "Maps",
+          "Share ETA"
+        ],
+        "set": "Off",
+        "verify": "self",
+        "readsFrom": null,
+        "touch": null
+      },
+      "reversal": {
+        "kind": "manual",
+        "settingsPath": [
+          "Apps",
+          "Maps",
+          "Share ETA"
+        ],
+        "set": "On"
+      }
+    },
+    {
+      "key": "manual.maps.ratingsAndPhotos",
+      "area": "location",
+      "name": "Maps doesn't ask for ratings and photos",
+      "explanation": "Maps stops asking you to rate places and add photos of them.",
+      "presets": [
+        "maximum"
+      ],
+      "impact": "none",
+      "customizable": true,
+      "appleProtection": false,
+      "irreversible": false,
+      "quickControl": null,
+      "needsSupervision": false,
+      "enforcement": {
+        "kind": "manual",
+        "settingsPath": [
+          "Apps",
+          "Maps",
+          "Ratings and Photos"
+        ],
+        "set": "Off",
+        "verify": "self",
+        "readsFrom": null,
+        "touch": null
+      },
+      "reversal": {
+        "kind": "manual",
+        "settingsPath": [
+          "Apps",
+          "Maps",
+          "Ratings and Photos"
+        ],
+        "set": "On"
+      }
+    },
+    {
+      "key": "manual.maps.followUpByEmail",
+      "area": "location",
+      "name": "Maps doesn't email you about reports",
+      "explanation": "Apple stops emailing you about problems you report in Maps.",
+      "presets": [
+        "maximum"
+      ],
+      "impact": "none",
+      "customizable": true,
+      "appleProtection": false,
+      "irreversible": false,
+      "quickControl": null,
+      "needsSupervision": false,
+      "enforcement": {
+        "kind": "manual",
+        "settingsPath": [
+          "Apps",
+          "Maps",
+          "Follow Up by Email"
+        ],
+        "set": "Off",
+        "verify": "self",
+        "readsFrom": null,
+        "touch": null
+      },
+      "reversal": {
+        "kind": "manual",
+        "settingsPath": [
+          "Apps",
+          "Maps",
+          "Follow Up by Email"
+        ],
+        "set": "On"
+      }
+    },
+    {
       "key": "restrictions.allowLockScreenTodayView",
       "area": "lock-screen",
       "name": "Widgets stay hidden until you unlock",
@@ -3907,6 +4086,106 @@
         "settingsPath": [
           "Face ID & Passcode",
           "Accessories"
+        ],
+        "set": "On"
+      }
+    },
+    {
+      "key": "manual.lockScreen.wiredAccessories",
+      "area": "lock-screen",
+      "name": "New accessories ask before they connect",
+      "explanation": "Your phone asks before a cable or accessory it has not seen before can connect.",
+      "presets": [
+        "enhanced",
+        "maximum"
+      ],
+      "impact": "low",
+      "customizable": true,
+      "appleProtection": false,
+      "irreversible": false,
+      "quickControl": null,
+      "needsSupervision": false,
+      "enforcement": {
+        "kind": "manual",
+        "settingsPath": [
+          "Privacy & Security",
+          "Wired Accessories"
+        ],
+        "set": "Ask for New Accessories",
+        "verify": "self",
+        "readsFrom": null,
+        "touch": 4
+      },
+      "reversal": {
+        "kind": "manual",
+        "settingsPath": [
+          "Privacy & Security",
+          "Wired Accessories"
+        ],
+        "set": "Automatically Allow When Unlocked"
+      }
+    },
+    {
+      "key": "manual.lockScreen.screenSharingNotifications",
+      "area": "lock-screen",
+      "name": "Alerts stay hidden while you share your screen",
+      "explanation": "Notifications stop appearing while other people can see your screen.",
+      "presets": [
+        "enhanced",
+        "maximum"
+      ],
+      "impact": "low",
+      "customizable": true,
+      "appleProtection": false,
+      "irreversible": false,
+      "quickControl": null,
+      "needsSupervision": false,
+      "enforcement": {
+        "kind": "manual",
+        "settingsPath": [
+          "Notifications",
+          "Screen Sharing"
+        ],
+        "set": "Off",
+        "verify": "self",
+        "readsFrom": null,
+        "touch": null
+      },
+      "reversal": {
+        "kind": "manual",
+        "settingsPath": [
+          "Notifications",
+          "Screen Sharing"
+        ],
+        "set": "On"
+      }
+    },
+    {
+      "key": "manual.lockScreen.standBy",
+      "area": "lock-screen",
+      "name": "StandBy is off",
+      "explanation": "Your phone stops showing a clock, photos and widgets while it charges on its side.",
+      "presets": [],
+      "impact": "noticeable",
+      "customizable": true,
+      "appleProtection": false,
+      "irreversible": false,
+      "quickControl": null,
+      "needsSupervision": false,
+      "enforcement": {
+        "kind": "manual",
+        "settingsPath": [
+          "StandBy"
+        ],
+        "set": "Off",
+        "verify": "self",
+        "readsFrom": null,
+        "touch": null
+      },
+      "reversal": {
+        "kind": "manual",
+        "settingsPath": [
+          "StandBy"
         ],
         "set": "On"
       }
@@ -4518,6 +4797,38 @@
       }
     },
     {
+      "key": "manual.network.backgroundAppRefresh",
+      "area": "network",
+      "name": "Apps don't refresh in the background",
+      "explanation": "Apps stop fetching new content while you are not using them.",
+      "presets": [],
+      "impact": "noticeable",
+      "customizable": true,
+      "appleProtection": false,
+      "irreversible": false,
+      "quickControl": null,
+      "needsSupervision": false,
+      "enforcement": {
+        "kind": "manual",
+        "settingsPath": [
+          "General",
+          "Background App Refresh"
+        ],
+        "set": "Off",
+        "verify": "self",
+        "readsFrom": null,
+        "touch": null
+      },
+      "reversal": {
+        "kind": "manual",
+        "settingsPath": [
+          "General",
+          "Background App Refresh"
+        ],
+        "set": "Wi-Fi & Cellular Data"
+      }
+    },
+    {
       "key": "restrictions.forceAuthenticationBeforeAutoFill",
       "area": "passwords",
       "name": "Face ID before filling passwords",
@@ -4744,6 +5055,110 @@
       "reversal": {
         "kind": "automatic",
         "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+      }
+    },
+    {
+      "key": "manual.photos.featuredContent",
+      "area": "photos-and-camera",
+      "name": "Photos doesn't pick featured memories",
+      "explanation": "Photos stops choosing pictures of yours to feature across your phone.",
+      "presets": [
+        "maximum"
+      ],
+      "impact": "low",
+      "customizable": true,
+      "appleProtection": false,
+      "irreversible": false,
+      "quickControl": null,
+      "needsSupervision": false,
+      "enforcement": {
+        "kind": "manual",
+        "settingsPath": [
+          "Apps",
+          "Photos",
+          "Show Featured Content"
+        ],
+        "set": "Off",
+        "verify": "self",
+        "readsFrom": null,
+        "touch": null
+      },
+      "reversal": {
+        "kind": "manual",
+        "settingsPath": [
+          "Apps",
+          "Photos",
+          "Show Featured Content"
+        ],
+        "set": "On"
+      }
+    },
+    {
+      "key": "manual.photos.recentlyViewedShared",
+      "area": "photos-and-camera",
+      "name": "Photos doesn't list what you just viewed",
+      "explanation": "Photos stops keeping a list of pictures you recently viewed or shared.",
+      "presets": [
+        "maximum"
+      ],
+      "impact": "low",
+      "customizable": true,
+      "appleProtection": false,
+      "irreversible": false,
+      "quickControl": null,
+      "needsSupervision": false,
+      "enforcement": {
+        "kind": "manual",
+        "settingsPath": [
+          "Apps",
+          "Photos",
+          "Show Recently Viewed & Shared"
+        ],
+        "set": "Off",
+        "verify": "self",
+        "readsFrom": null,
+        "touch": null
+      },
+      "reversal": {
+        "kind": "manual",
+        "settingsPath": [
+          "Apps",
+          "Photos",
+          "Show Recently Viewed & Shared"
+        ],
+        "set": "On"
+      }
+    },
+    {
+      "key": "manual.camera.scanQRCodes",
+      "area": "photos-and-camera",
+      "name": "The camera doesn't read QR codes",
+      "explanation": "The camera stops opening links from QR codes it sees.",
+      "presets": [],
+      "impact": "noticeable",
+      "customizable": true,
+      "appleProtection": false,
+      "irreversible": false,
+      "quickControl": null,
+      "needsSupervision": false,
+      "enforcement": {
+        "kind": "manual",
+        "settingsPath": [
+          "Camera",
+          "Scan QR Codes"
+        ],
+        "set": "Off",
+        "verify": "self",
+        "readsFrom": null,
+        "touch": null
+      },
+      "reversal": {
+        "kind": "manual",
+        "settingsPath": [
+          "Camera",
+          "Scan QR Codes"
+        ],
+        "set": "On"
       }
     },
     {
@@ -5479,6 +5894,78 @@
       }
     },
     {
+      "key": "manual.safari.quickWebsiteSearch",
+      "area": "safari",
+      "name": "Safari doesn't search inside sites for you",
+      "explanation": "Safari stops sending what you type to a website before you choose to search it.",
+      "presets": [
+        "maximum"
+      ],
+      "impact": "low",
+      "customizable": true,
+      "appleProtection": false,
+      "irreversible": false,
+      "quickControl": null,
+      "needsSupervision": false,
+      "enforcement": {
+        "kind": "manual",
+        "settingsPath": [
+          "Apps",
+          "Safari",
+          "Quick Website Search"
+        ],
+        "set": "Off",
+        "verify": "self",
+        "readsFrom": null,
+        "touch": null
+      },
+      "reversal": {
+        "kind": "manual",
+        "settingsPath": [
+          "Apps",
+          "Safari",
+          "Quick Website Search"
+        ],
+        "set": "On"
+      }
+    },
+    {
+      "key": "manual.safari.highlights",
+      "area": "safari",
+      "name": "Safari Highlights are off",
+      "explanation": "Safari stops reading pages to pull out summaries, places and people for you.",
+      "presets": [
+        "maximum"
+      ],
+      "impact": "low",
+      "customizable": true,
+      "appleProtection": false,
+      "irreversible": false,
+      "quickControl": null,
+      "needsSupervision": false,
+      "enforcement": {
+        "kind": "manual",
+        "settingsPath": [
+          "Apps",
+          "Safari",
+          "Highlights"
+        ],
+        "set": "Off",
+        "verify": "self",
+        "readsFrom": null,
+        "touch": null
+      },
+      "reversal": {
+        "kind": "manual",
+        "settingsPath": [
+          "Apps",
+          "Safari",
+          "Highlights"
+        ],
+        "set": "On"
+      }
+    },
+    {
       "key": "restrictions.allowAirDrop",
       "area": "sharing-and-nearby",
       "name": "AirDrop is off",
@@ -5991,6 +6478,115 @@
           "Wi-Fi Password"
         ],
         "set": "Your previous password"
+      }
+    },
+    {
+      "key": "manual.sharing.airDropCellular",
+      "area": "sharing-and-nearby",
+      "name": "AirDrop stays off cellular",
+      "explanation": "AirDrop stops carrying on over cellular once you walk out of range.",
+      "presets": [
+        "enhanced",
+        "maximum"
+      ],
+      "impact": "low",
+      "customizable": true,
+      "appleProtection": false,
+      "irreversible": false,
+      "quickControl": null,
+      "needsSupervision": false,
+      "enforcement": {
+        "kind": "manual",
+        "settingsPath": [
+          "General",
+          "AirDrop",
+          "Use Cellular Data"
+        ],
+        "set": "Off",
+        "verify": "self",
+        "readsFrom": null,
+        "touch": null
+      },
+      "reversal": {
+        "kind": "manual",
+        "settingsPath": [
+          "General",
+          "AirDrop",
+          "Use Cellular Data"
+        ],
+        "set": "On"
+      }
+    },
+    {
+      "key": "manual.sharing.shortcutsICloudSync",
+      "area": "sharing-and-nearby",
+      "name": "Shortcuts don't sync to iCloud",
+      "explanation": "Your shortcuts stay on this phone and are not copied to iCloud.",
+      "presets": [
+        "maximum"
+      ],
+      "impact": "low",
+      "customizable": true,
+      "appleProtection": false,
+      "irreversible": false,
+      "quickControl": null,
+      "needsSupervision": false,
+      "enforcement": {
+        "kind": "manual",
+        "settingsPath": [
+          "Apps",
+          "Shortcuts",
+          "iCloud Sync"
+        ],
+        "set": "Off",
+        "verify": "self",
+        "readsFrom": null,
+        "touch": null
+      },
+      "reversal": {
+        "kind": "manual",
+        "settingsPath": [
+          "Apps",
+          "Shortcuts",
+          "iCloud Sync"
+        ],
+        "set": "On"
+      }
+    },
+    {
+      "key": "manual.sharing.shortcutsPrivateSharing",
+      "area": "sharing-and-nearby",
+      "name": "Shortcuts only come from people you know",
+      "explanation": "Your phone stops accepting shortcuts sent privately by other people.",
+      "presets": [
+        "maximum"
+      ],
+      "impact": "low",
+      "customizable": true,
+      "appleProtection": false,
+      "irreversible": false,
+      "quickControl": null,
+      "needsSupervision": false,
+      "enforcement": {
+        "kind": "manual",
+        "settingsPath": [
+          "Apps",
+          "Shortcuts",
+          "Private Sharing"
+        ],
+        "set": "Off",
+        "verify": "self",
+        "readsFrom": null,
+        "touch": null
+      },
+      "reversal": {
+        "kind": "manual",
+        "settingsPath": [
+          "Apps",
+          "Shortcuts",
+          "Private Sharing"
+        ],
+        "set": "On"
       }
     },
     {
@@ -6640,6 +7236,74 @@
       "reversal": {
         "kind": "automatic",
         "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+      }
+    },
+    {
+      "key": "manual.search.recentSearches",
+      "area": "siri-and-intelligence",
+      "name": "Search doesn't keep your recent searches",
+      "explanation": "Search stops listing what you looked for recently.",
+      "presets": [
+        "maximum"
+      ],
+      "impact": "low",
+      "customizable": true,
+      "appleProtection": false,
+      "irreversible": false,
+      "quickControl": null,
+      "needsSupervision": false,
+      "enforcement": {
+        "kind": "manual",
+        "settingsPath": [
+          "Search",
+          "Show Recent Searches"
+        ],
+        "set": "Off",
+        "verify": "self",
+        "readsFrom": null,
+        "touch": null
+      },
+      "reversal": {
+        "kind": "manual",
+        "settingsPath": [
+          "Search",
+          "Show Recent Searches"
+        ],
+        "set": "On"
+      }
+    },
+    {
+      "key": "manual.search.relatedContent",
+      "area": "siri-and-intelligence",
+      "name": "Search shows only what you asked for",
+      "explanation": "Search stops adding related content from Apple to your results.",
+      "presets": [
+        "maximum"
+      ],
+      "impact": "low",
+      "customizable": true,
+      "appleProtection": false,
+      "irreversible": false,
+      "quickControl": null,
+      "needsSupervision": false,
+      "enforcement": {
+        "kind": "manual",
+        "settingsPath": [
+          "Search",
+          "Show Related Content"
+        ],
+        "set": "Off",
+        "verify": "self",
+        "readsFrom": null,
+        "touch": null
+      },
+      "reversal": {
+        "kind": "manual",
+        "settingsPath": [
+          "Search",
+          "Show Related Content"
+        ],
+        "set": "On"
       }
     },
     {

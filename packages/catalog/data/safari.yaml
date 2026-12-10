@@ -203,3 +203,25 @@ entries:
       set: "On"
       undo: "Off"
       verify: self
+
+  - key: manual.safari.quickWebsiteSearch
+    name: Safari doesn't search inside sites for you
+    explanation: Safari stops sending what you type to a website before you choose to search it.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Apps, Safari, Quick Website Search]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.safari.highlights
+    name: Safari Highlights are off
+    explanation: Safari stops reading pages to pull out summaries, places and people for you.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Apps, Safari, Highlights]
+      set: "Off"
+      undo: "On"
+      verify: self

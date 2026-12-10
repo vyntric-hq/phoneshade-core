@@ -38,14 +38,14 @@ entries:
   - key: manual.location.significantLocations
     name: Your phone forgets places you visit
     explanation: Your phone stops keeping a list of the places you go most often.
-    presets: [enhanced, maximum]
-    impact: low
+    # In no level: Stolen Device Protection (Enhanced and up) needs this on to know familiar places.
+    presets: []
+    impact: noticeable
     manual:
       path: [Privacy & Security, Location Services, System Services, Significant Locations]
       set: "Off"
       undo: "On"
       verify: self
-      touch: 4
 
   - key: manual.location.appleAds
     name: Apple's ads don't use your location
@@ -185,3 +185,36 @@ entries:
     presets: []
     impact: noticeable
     profile: { key: allowFindMyFriends, value: false }
+
+  - key: manual.maps.shareETA
+    name: Maps doesn't share your arrival time
+    explanation: Maps stops offering to send your arrival time and route to other people.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Apps, Maps, Share ETA]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.maps.ratingsAndPhotos
+    name: Maps doesn't ask for ratings and photos
+    explanation: Maps stops asking you to rate places and add photos of them.
+    presets: [maximum]
+    impact: none
+    manual:
+      path: [Apps, Maps, Ratings and Photos]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.maps.followUpByEmail
+    name: Maps doesn't email you about reports
+    explanation: Apple stops emailing you about problems you report in Maps.
+    presets: [maximum]
+    impact: none
+    manual:
+      path: [Apps, Maps, Follow Up by Email]
+      set: "Off"
+      undo: "On"
+      verify: self
