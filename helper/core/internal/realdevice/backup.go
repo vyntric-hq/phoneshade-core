@@ -55,9 +55,10 @@ func (d *Device) tool(ctx context.Context, env []string, progress func(float64),
 	// holding the output open would keep this waiting long after the tool itself was gone.
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	// Ask it to stop cleanly so it can close the backup, then insist.
+	var insist *time.Timer
 	cmd.Cancel = func() error {
 		group := -cmd.Process.Pid
-		time.AfterFunc(stopGrace, func() { _ = syscall.Kill(group, syscall.SIGKILL) })
+		insist = time.AfterFunc(stopGrace, func() { _ = syscall.Kill(group, syscall.SIGKILL) })
 		return syscall.Kill(group, syscall.SIGINT)
 	}
 	cmd.WaitDelay = stopGrace
@@ -71,6 +72,11 @@ func (d *Device) tool(ctx context.Context, env []string, progress func(float64),
 	}
 	tail := scanTool(out, progress)
 	err = cmd.Wait()
+	// Wait returns only after Cancel has: once the tool is gone its number may be given to
+	// another process, which must never be the one killed.
+	if insist != nil {
+		insist.Stop()
+	}
 	if ctx.Err() != nil {
 		return ctx.Err()
 	}
