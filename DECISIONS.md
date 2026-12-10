@@ -216,3 +216,24 @@ Compared the catalog with the IntelTechniques iOS 26 settings guide and the iOS 
 Significant Locations is now in no level. Stolen Device Protection (Enhanced and up) uses it to know familiar places, so turning it off made the phone demand the security delay everywhere or weakened that protection without saying so. It stays as an optional step.
 
 Where we knowingly differ from the guides: automatic updates stay on, Safari's fraud warning stays on, App Privacy Report stays on, and we do not ask for the list of installed apps.
+
+## A level's new settings wait for a yes; saved setups
+
+The brief asks that preset updates are shown for approval by default, with a switch to apply them automatically. Each phone records the level's own settings as its person last agreed to them (`agreed_keys`). When the catalog adds a setting to a level, `resolvePlan` holds it back for phones that haven't agreed and reports it as skipped with `waiting_for_you`; the app lists what is waiting and one tap agrees. Choosing a level or a saved setup counts as agreeing to it as it stands. Phones set to update automatically take additions at their next check and "What happened" says so.
+
+- Only additions are asked about. A setting that leaves a level comes off straight away, and a changed value of an existing setting applies without asking: both are rare, and holding either back would mean keeping old catalog versions on the server.
+- Steps done by hand are never held back; they were only ever suggestions.
+- A setting the phone can't take (it needs the full setup, or a newer iOS) isn't asked about until it could apply.
+- Phones from before this existed start from their level as it stood at the first check after the deploy.
+
+Saved setups (Pro, "saved custom profiles" in the brief) are a level plus the person's own switches under a name, at most eight per phone, kept on the management server beside the switches themselves. Going back to one drops any switch the catalog no longer has.
+
+## Block lists refresh daily, signed by CI and relayed by the server
+
+The brief asks for lists "bundled with the app and refreshed from a Phone Shade endpoint"; the roadmap says signed and daily. A scheduled workflow in this repository builds the lists and signs a manifest; the management server stores both in Postgres (so any replica serves them) and hands them out without a token. The signing key is a workflow secret and a file on the owner's Mac, and is deliberately not on the server: someone who took over the server could withhold updates but not make phones block or allow what they choose.
+
+- The app, not the extension, downloads: the extension runs under a tight memory limit. The app installs a whole set into the shared folder and posts a system notification; the extension maps the new files and carries on.
+- Wi-Fi only (unmetered connections). The lists are about 8 MB and most change every day.
+- An update can add to the lists but can't remove a list the app shipped with or shrink one below half its shipped size: that is what an upstream accident looks like.
+- Each file falls back to the app's own copy if the updated one can't be read.
+- Production gets its own publish step (and the same key) in the launch phase.

@@ -7,6 +7,7 @@
   "type": "module",
   "scripts": {
     "build-lists": "tsx scripts/update.ts",
+    "publish-lists": "tsx scripts/publish.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   }

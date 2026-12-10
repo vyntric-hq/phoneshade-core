@@ -1,0 +1,36 @@
+name: Block lists
+# Once a day: build the block lists from their open sources, sign the manifest, and hand
+# both to the management server, which serves them to phones. The signing key is a secret of
+# this repository and exists on no server: a phone only installs lists this workflow signed.
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: block-lists
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build the lists
+        run: pnpm --filter @phoneshade/filter-lists build-lists
+      - name: Sign and publish to staging
+        run: pnpm --filter @phoneshade/filter-lists publish-lists
+        env:
+          LISTS_SIGNING_KEY: ${{ secrets.LISTS_SIGNING_KEY }}
+          LISTS_PUBLISH_URL: ${{ vars.STAGING_API_URL }}
+          CORE_SERVICE_KEY: ${{ secrets.STAGING_CORE_SERVICE_KEY }}

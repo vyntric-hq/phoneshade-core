@@ -9,6 +9,7 @@ import {
   resolvePlan,
 } from "@phoneshade/profile-engine";
 import type { Enrollment } from "../store/enrollments.js";
+import { waitingKeys } from "./level-update.js";
 
 /** Until a phone reports its iOS version, plan for the oldest supported one. */
 export const OLDEST_SUPPORTED_IOS = "26.0";
@@ -37,7 +38,7 @@ export function desiredState(catalog: Catalog, e: Enrollment): Desired {
   const dns = pro && e.dnsProvider && e.dnsId ? { provider: e.dnsProvider, id: e.dnsId } : null;
   const plan = resolvePlan(
     catalog,
-    { preset: e.preset, cameraOff: e.cameraOff, turnedOn, turnedOff, ownDnsService: dns !== null },
+    { preset: e.preset, cameraOff: e.cameraOff, turnedOn, turnedOff, ownDnsService: dns !== null, heldBack: waitingKeys(catalog, e) },
     // The full setup's extra settings are part of Pro.
     { supervised: (e.supervised ?? false) && pro, osVersion: e.osVersion ?? OLDEST_SUPPORTED_IOS },
   );

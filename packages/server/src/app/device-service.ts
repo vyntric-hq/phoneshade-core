@@ -15,6 +15,7 @@ import {
 import type postgres from "postgres";
 import { inTx, type Sql } from "../db.js";
 import { desiredState, hasPro, OLDEST_SUPPORTED_IOS } from "../domain/desired.js";
+import { isCurrent, levelKeys } from "../domain/level-update.js";
 import { driftedProfiles, reconcileActions } from "../domain/reconcile.js";
 import { buildView, type DeviceState } from "../domain/view.js";
 import { type DeviceCa, issueIdentity } from "../mdm/identity.js";
@@ -35,6 +36,7 @@ import {
 import * as enrollments from "../store/enrollments.js";
 import type { ChecklistState, Enrollment, PlanTier } from "../store/enrollments.js";
 import * as plans from "../store/plans.js";
+import * as savedSetups from "../store/saved-setups.js";
 import * as timers from "../store/timers.js";
 
 export type ShadesUpDuration = "15m" | "1h" | "untilResumed";
@@ -137,6 +139,7 @@ export class DeviceService {
         linkIssuedAt: this.d.clock.now(),
         preset,
         planUntil,
+        agreedKeys: levelKeys(this.d.catalog, preset),
       });
       await timers.schedule(tx, "plan-end", id, planUntil);
       await audit(tx, id, "you", "setup.started", { preset });
@@ -221,8 +224,64 @@ export class DeviceService {
   async setPreset(phone: PhoneRef, preset: PresetId, actor: Actor = "you"): Promise<DeviceState | null> {
     return this.mutate(phone, async (tx, e) => {
       if (e.preset === preset) return;
-      await enrollments.updateEnrollment(tx, e.id, { preset });
+      // Choosing a level is agreeing to it as it stands today.
+      await enrollments.updateEnrollment(tx, e.id, { preset, agreedKeys: levelKeys(this.d.catalog, preset) });
       await audit(tx, e.id, actor, "preset.changed", { from: e.preset, to: preset });
+    });
+  }
+
+  /** The person says yes to the settings their level has gained. Safe to repeat. */
+  async agreeToLevelUpdate(deviceToken: string): Promise<DeviceState | null> {
+    return this.mutate(deviceToken, async (tx, e) => {
+      if (isCurrent(this.d.catalog, e)) return;
+      const keys = levelKeys(this.d.catalog, e.preset);
+      const before = new Set(e.agreedKeys ?? keys);
+      await enrollments.updateEnrollment(tx, e.id, { agreedKeys: keys });
+      await audit(tx, e.id, "you", "level.updated", { added: keys.filter((k) => !before.has(k)).length });
+    });
+  }
+
+  /** Whether new settings in the level apply without asking. Turning it on agrees to what is waiting now. */
+  async setAutoUpdate(deviceToken: string, on: boolean): Promise<DeviceState | null> {
+    return this.mutate(deviceToken, async (tx, e) => {
+      if (e.autoUpdate === on) return;
+      await enrollments.updateEnrollment(tx, e.id, { autoUpdate: on });
+      await audit(tx, e.id, "you", on ? "level.automatic.on" : "level.automatic.off");
+    });
+  }
+
+  /* ---------- Saved setups (Pro) ---------- */
+
+  /** Keeps the current level and own switches under a name. The same name again replaces it. */
+  async saveSetup(deviceToken: string, name: string): Promise<DeviceState | null> {
+    return this.mutate(deviceToken, async (tx, e) => {
+      if (!hasPro(e)) throw new ConflictError("needs_pro", "Saved setups are part of Pro.");
+      const existing = await savedSetups.list(tx, e.id);
+      if (existing.length >= savedSetups.MAX_SAVED_SETUPS && !existing.some((s) => s.name === name)) {
+        throw new ConflictError("too_many", `You can keep ${savedSetups.MAX_SAVED_SETUPS} setups. Remove one to save another.`);
+      }
+      await savedSetups.save(tx, e.id, { id: `s_${token(12)}`, name, preset: e.preset, turnedOn: e.turnedOn, turnedOff: e.turnedOff });
+      await audit(tx, e.id, "you", "setup.saved");
+    });
+  }
+
+  /** Goes back to a saved setup: its level, and those of its switches the catalog still has. */
+  async applySetup(deviceToken: string, id: string): Promise<DeviceState | null> {
+    return this.mutate(deviceToken, async (tx, e) => {
+      if (!hasPro(e)) throw new ConflictError("needs_pro", "Saved setups are part of Pro.");
+      const saved = await savedSetups.find(tx, e.id, id);
+      if (!saved) throw new ConflictError("unknown_setup", "That setup isn't saved any more.");
+      const customizable = new Set(this.d.catalog.entries.filter((x) => x.customizable).map((x) => x.key));
+      const turnedOn = saved.turnedOn.filter((k) => customizable.has(k));
+      const turnedOff = saved.turnedOff.filter((k) => customizable.has(k) && !turnedOn.includes(k));
+      await enrollments.updateEnrollment(tx, e.id, { preset: saved.preset, turnedOn, turnedOff, agreedKeys: levelKeys(this.d.catalog, saved.preset) });
+      await audit(tx, e.id, "you", "setup.applied", { preset: saved.preset });
+    });
+  }
+
+  async removeSetup(deviceToken: string, id: string): Promise<DeviceState | null> {
+    return this.mutate(deviceToken, async (tx, e) => {
+      if (await savedSetups.remove(tx, e.id, id)) await audit(tx, e.id, "you", "setup.removed");
     });
   }
 
@@ -697,7 +756,25 @@ export class DeviceService {
     await audit(tx, e.id, actor, action);
   }
 
-  private async reconcile(tx: TxSql, e: Enrollment, opts: { retryFailed?: boolean } = {}): Promise<void> {
+  /**
+   * Keeps the record of what the person agreed to in step where no question is needed: a
+   * phone from before agreement was recorded starts from its level as it stands, and a
+   * phone set to update by itself takes the level's new settings and says so.
+   */
+  private async settleLevel(tx: TxSql, e: Enrollment): Promise<Enrollment> {
+    if (e.agreedKeys !== null && (!e.autoUpdate || isCurrent(this.d.catalog, e))) return e;
+    const keys = levelKeys(this.d.catalog, e.preset);
+    await enrollments.updateEnrollment(tx, e.id, { agreedKeys: keys });
+    if (e.agreedKeys !== null) {
+      const before = new Set(e.agreedKeys);
+      const added = keys.filter((k) => !before.has(k)).length;
+      if (added > 0) await audit(tx, e.id, "phone-shade", "level.updated", { added, automatic: true });
+    }
+    return { ...e, agreedKeys: keys };
+  }
+
+  private async reconcile(tx: TxSql, stored: Enrollment, opts: { retryFailed?: boolean } = {}): Promise<void> {
+    const e = await this.settleLevel(tx, stored);
     if (e.status !== "active" || e.udid === null) return;
     const desired = desiredState(this.d.catalog, e);
     const current = await enrollments.listProfiles(tx, e.id);
@@ -733,12 +810,13 @@ export class DeviceService {
   }
 
   private async view(tx: TxSql, e: Enrollment, enrollUrl: string | null): Promise<DeviceState> {
-    const [profiles, checklist, activity] = await Promise.all([
+    const [profiles, checklist, activity, saved] = await Promise.all([
       enrollments.listProfiles(tx, e.id),
       enrollments.listChecklist(tx, e.id),
       recentAudit(tx, e.id, 30),
+      savedSetups.list(tx, e.id),
     ]);
-    return buildView({ enrollment: e, plan: desiredState(this.d.catalog, e).plan, profiles, checklist, activity, enrollUrl, setupLinkLive: this.linkCanDownload(e), setupWaitEndsAt: this.waitEndsAt(e), facts: { onLatestIos: this.d.isLatestIos(e.model, e.osVersion), switchShortcutUrl: this.d.switchShortcutUrl, switchShortcutVersion: this.d.switchShortcutVersion } });
+    return buildView({ enrollment: e, savedSetups: saved, plan: desiredState(this.d.catalog, e).plan, profiles, checklist, activity, enrollUrl, setupLinkLive: this.linkCanDownload(e), setupWaitEndsAt: this.waitEndsAt(e), facts: { onLatestIos: this.d.isLatestIos(e.model, e.osVersion), switchShortcutUrl: this.d.switchShortcutUrl, switchShortcutVersion: this.d.switchShortcutVersion } });
   }
 
   /**

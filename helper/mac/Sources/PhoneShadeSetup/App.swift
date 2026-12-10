@@ -4,11 +4,13 @@ import SwiftUI
 
 @main
 struct PhoneShadeSetupApp: App {
+    @NSApplicationDelegateAdaptor private var closeGuard: CloseGuard
     @State private var model = SetupModel(runner: ProcessRunner.locate())
 
     var body: some Scene {
         Window("Phone Shade Setup", id: "setup") {
             SetupView(model: model)
+                .background(WindowReader { closeGuard.watch($0, model: model) })
                 .onAppear {
                     // Launched from the command line during development, the
                     // process is not yet a regular app with a window in front.

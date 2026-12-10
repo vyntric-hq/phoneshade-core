@@ -5,6 +5,8 @@ import { bodyLimit } from "hono/body-limit";
 import { IntegrationInputError, parsePlistXml, SelectionError } from "@phoneshade/profile-engine";
 import { z } from "zod";
 import { ConflictError, type DeviceService, type MdmEvent, type SetupLinkState } from "../app/device-service.js";
+import type { FilterLists } from "../app/filter-lists.js";
+import { MAX_LIST_BYTES } from "../domain/list-manifest.js";
 import type { Sql } from "../db.js";
 import { enrollmentIdFromSignature } from "../mdm/signature.js";
 import { SETUP_SCRIPT_CSP, setupPage, setupPageExpired, setupPageDone } from "./setup-page.js";
@@ -12,6 +14,7 @@ import { hit } from "../store/rate-limits.js";
 
 export interface HttpDeps {
   service: DeviceService;
+  lists: FilterLists;
   sql: Sql;
   nanomdmUrl: string;
   webhookHmacKey: string;
@@ -29,6 +32,9 @@ export const SWITCH_SHORTCUT_PATH = "/shortcuts/phone-shade-switch.shortcut";
 
 const MAX_MDM_BODY = 4 * 1024 * 1024;
 const MAX_JSON_BODY = 16 * 1024;
+/** Where CI uploads one block-list file; the only service route that takes more than a little JSON. */
+const LIST_FILE_UPLOAD_PATH = "/service/v1/filter-lists/files";
+const listManifestBody = z.object({ manifest: z.string().min(2).max(MAX_JSON_BODY), signature: z.string().regex(/^[A-Za-z0-9+/]{86}==$/) }).strict();
 /** A setup link's secret: 24 random bytes, base64url. */
 const SETUP_SECRET = /^[A-Za-z0-9_-]{32}$/;
 
@@ -39,6 +45,12 @@ const checklistBody = z.object({ state: z.enum(["todo", "done", "skipped", "late
 const activityQuery = z.object({ before: z.string().regex(/^\d{1,18}$/).optional(), limit: z.coerce.number().int().min(1).max(100).default(50) });
 const itemKeys = z.array(z.string().regex(/^[a-z]+(\.[a-zA-Z0-9]+)+$/).max(100)).max(300);
 const customBody = z.object({ turnedOn: itemKeys, turnedOff: itemKeys }).strict();
+const onBody = z.object({ on: z.boolean() }).strict();
+/** A name the person typed: trimmed, one line, short enough for a row in the app. */
+const savedSetupBody = z
+  .object({ name: z.string().trim().min(1).max(40).regex(/^[^\p{Cc}]+$/u, "one line of text") })
+  .strict();
+const savedSetupId = (c: Context): string => z.string().regex(/^s_[A-Za-z0-9_-]{8,32}$/).parse(c.req.param("id"));
 const dnsBody = z.object({ provider: z.enum(["nextdns", "controld"]), input: z.string().min(1).max(200) }).strict();
 const enrollmentId = z.string().regex(/^[A-Za-z0-9_-]{8,128}$/);
 const actor = z.enum(["you", "support"]);
@@ -66,7 +78,8 @@ export function createApp(d: HttpDeps): Hono {
 
   app.use("*", async (c, next) => {
     await next();
-    c.header("cache-control", "no-store");
+    // Nothing is cached unless a route says so itself (the block-list files, which never change).
+    if (!c.res.headers.has("cache-control")) c.header("cache-control", "no-store");
     c.header("x-content-type-options", "nosniff");
     c.header("referrer-policy", "no-referrer");
   });
@@ -76,7 +89,9 @@ export function createApp(d: HttpDeps): Hono {
   app.use("/mdm", bodyLimit({ maxSize: MAX_MDM_BODY, onError: tooLarge }));
   app.use("/internal/*", bodyLimit({ maxSize: MAX_MDM_BODY, onError: tooLarge }));
   app.use("/v1/*", bodyLimit({ maxSize: MAX_JSON_BODY, onError: tooLarge }));
-  app.use("/service/*", bodyLimit({ maxSize: MAX_JSON_BODY, onError: tooLarge }));
+  const serviceJsonLimit = bodyLimit({ maxSize: MAX_JSON_BODY, onError: tooLarge });
+  app.use("/service/*", (c, next) => (c.req.path === LIST_FILE_UPLOAD_PATH ? next() : serviceJsonLimit(c, next)));
+  app.use(LIST_FILE_UPLOAD_PATH, bodyLimit({ maxSize: MAX_LIST_BYTES, onError: tooLarge }));
 
   app.onError((err, c) => {
     if (err instanceof ConflictError) return c.json({ error: err.code, message: err.message }, 409);
@@ -146,6 +161,11 @@ export function createApp(d: HttpDeps): Hono {
     const body = customBody.parse(await jsonBody(c));
     return d.service.setCustom(t, body.turnedOn, body.turnedOff);
   }));
+  app.post("/v1/device/level-update/agree", device((t) => d.service.agreeToLevelUpdate(t)));
+  app.put("/v1/device/level-update/automatic", device(async (t, c) => d.service.setAutoUpdate(t, onBody.parse(await jsonBody(c)).on)));
+  app.post("/v1/device/saved-setups", device(async (t, c) => d.service.saveSetup(t, savedSetupBody.parse(await jsonBody(c)).name)));
+  app.post("/v1/device/saved-setups/:id/apply", device((t, c) => d.service.applySetup(t, savedSetupId(c))));
+  app.delete("/v1/device/saved-setups/:id", device((t, c) => d.service.removeSetup(t, savedSetupId(c))));
   app.put("/v1/device/dns", device(async (t, c) => d.service.setDns(t, dnsBody.parse(await jsonBody(c)))));
   app.delete("/v1/device/dns", device((t) => d.service.setDns(t, null)));
   app.post("/v1/device/refresh", device((t) => d.service.refresh(t)));
@@ -250,11 +270,41 @@ export function createApp(d: HttpDeps): Hono {
     if (expected.length === 0 || given.length !== expected.length || !timingSafeEqual(given, expected)) return c.json({ error: "unauthorized" }, 401);
     const result = await handler(c);
     if (result === null) return c.json({ error: "not_found" }, 404);
-    return c.json(result as object);
+    // A handler that has its own answer for a refusal gives it whole.
+    return result instanceof Response ? result : c.json(result as object);
   };
   const idParam = (c: Context) => enrollmentId.parse(c.req.param("id"));
   /** After a change by ID, the full service view (the change itself returned the app's view). */
   const changed = async (id: string, state: unknown) => (state === null ? null : d.service.phone(id));
+
+  /* ---------- Block lists: CI publishes, phones fetch ---------- */
+
+  app.put(LIST_FILE_UPLOAD_PATH, service(async (c) => {
+    const stored = await d.lists.upload(await rawBody(c, MAX_LIST_BYTES));
+    return stored ?? c.json({ error: "bad_request" }, 400);
+  }));
+  app.put("/service/v1/filter-lists/manifest", service(async (c) => {
+    const body = listManifestBody.parse(await jsonBody(c));
+    const outcome = await d.lists.publish(body.manifest, body.signature);
+    if (outcome !== "published" && outcome !== "unchanged") throw new ConflictError(outcome, "That manifest wasn't accepted.");
+    return { outcome };
+  }));
+  // No token: every phone gets the same public lists, and nothing ties a fetch to a phone.
+  app.get("/v1/filter-lists", async (c) => {
+    const tooMany = await limited(c, "lists", 3600, 60);
+    if (tooMany) return tooMany;
+    const current = await d.lists.current();
+    return current ? c.json(current) : c.json({ error: "not_found" }, 404);
+  });
+  app.get("/v1/filter-lists/files/:sha256", async (c) => {
+    const tooMany = await limited(c, "lists", 3600, 60);
+    if (tooMany) return tooMany;
+    const sha256 = c.req.param("sha256");
+    const bytes = /^[0-9a-f]{64}$/.test(sha256) ? await d.lists.file(sha256) : null;
+    if (!bytes) return c.json({ error: "not_found" }, 404);
+    // Named by its own hash, so it can be cached for good.
+    return c.body(new Uint8Array(bytes), 200, { "content-type": "application/octet-stream", "cache-control": "public, max-age=31536000, immutable" });
+  });
 
   app.post("/service/v1/link-codes/redeem", service(async (c) => d.service.redeemLinkCode(linkCodeBody.parse(await jsonBody(c)).code)));
   app.get("/service/v1/enrollments/:id", service((c) => d.service.phone(idParam(c))));

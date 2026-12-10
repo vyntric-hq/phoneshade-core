@@ -42,9 +42,16 @@ sha256. A 401 means the token is unknown: the app starts setup again.
 | `PUT /v1/device/checklist/{key}` | `{ "state": "todo" \| "done" \| "skipped" \| "later" }` | `DeviceState` |
 | `POST /v1/device/link-code` | | `{ "code": string, "expiresAt": iso }`: a single-use code, good for five minutes, that the app hands to the website so the website learns which phone a signed-in person is holding. The app's token is never shared. |
 | `PUT /v1/device/custom` | `{ "turnedOn": [key], "turnedOff": [key] }` | `DeviceState`. The person's own switches on top of the level; replaces the whole set. 409 `needs_pro` unless the plan is `pro` or `trial`; 400 for unknown keys or items that can't be toggled. |
+| `POST /v1/device/level-update/agree` | | `DeviceState`. Says yes to the settings the level has gained; they go on the phone. Safe to repeat. |
+| `PUT /v1/device/level-update/automatic` | `{ "on": bool }` | `DeviceState`. Whether new settings in the level apply without asking. |
+| `POST /v1/device/saved-setups` | `{ "name": one line, 1 to 40 characters }` | `DeviceState`. Keeps the current level and own switches under a name; a name already used is replaced. 409 `needs_pro`; 409 `too_many` past 8. |
+| `POST /v1/device/saved-setups/{id}/apply` | | `DeviceState`, back on that setup's level and switches. 409 `unknown_setup`. |
+| `DELETE /v1/device/saved-setups/{id}` | | `DeviceState`. Safe to repeat. |
 | `PUT /v1/device/dns` | `{ "provider": "nextdns" \| "controld", "input": id or the provider's link }` | `DeviceState`. Their own encrypted lookup service; Phone Shade's filtering steps aside. 409 `needs_pro`; 400 `invalid_input` with a message that is safe to show. |
 | `DELETE /v1/device/dns` | | `DeviceState`, back on Phone Shade's filtering |
 | `POST /v1/device/refresh` | | `DeviceState`; asks the phone to report now |
+| `GET /v1/filter-lists` | | No token. `{ "manifest": string, "signature": base64 }`: the block lists in force, or 404 before the first publish. See "Block lists". |
+| `GET /v1/filter-lists/files/{sha256}` | | No token. One list file, named by its hash and cacheable for good. |
 | `DELETE /v1/device` | | `{ "outcome": "removing" \| "deleted" }` |
 | `GET /setup/{secret}` | | The setup page the app opens in Safari. It guides the person through download, Apple's safety wait and approving in Settings. It knows where setup stands: ready, download again after iPhone's wait, done ("You're all set"), or expired (404). Every state links back to the app (`phoneshade://setup`). |
 | `GET /enroll/{secret}` | | The enrollment profile (`application/x-apple-aspen-config`), from the setup page's Download button. Works up to 10 times within the link's 24 hours, until the phone finishes setup; each download carries a fresh identity, and the first phone to check in is bound. When it can't download, it redirects (303) to the setup page, which says why. |
@@ -111,6 +118,15 @@ continues the first trial or starts as `ended`). When `until` passes, the server
 it all comes back when a plan is set again. `custom` is `{ "turnedOn": [key], "turnedOff": [key] }`
 and `dns` is `null | { "provider" }`; both are kept but not applied below Pro.
 
+`levelUpdate`: `{ "waiting": [key], "automatic": bool }`. When the catalog adds a setting to a level,
+phones already on that level don't get it until their person agrees: the keys are listed in `waiting`
+(and in `items.skipped` with reason `waiting_for_you`). Only settings the phone could take are listed.
+Choosing a level, or going back to a saved setup, agrees to that level as it stands. With `automatic`
+on nothing waits, and each addition is recorded in `activity` as `level.updated` with
+`{ "added": n, "automatic": true }`. A setting that leaves a level comes off without asking.
+
+`savedSetups`: `[{ "id", "name", "preset", "own": count of own switches }]`, oldest first, at most 8.
+
 `check`: `confirmed` means the server read it from the phone (shown as done, can't be unticked);
 `notYet` means the phone reports it isn't done; `selfReported` means only the user's answer is
 the record ("You marked this done. We can't check it from here.").
@@ -155,3 +171,24 @@ finishes).
 | `DELETE /enrollments/{id}/shades-up?actor=` | | |
 | `GET /enrollments/{id}/activity?limit=&before=` | | `{ "entries", "next" }` |
 | `DELETE /enrollments/{id}` | | `{ "outcome": "removing" \| "deleted" }` |
+
+## Block lists
+
+The filter on the phone ships with block lists and refreshes them once a day. The daily workflow
+(`.github/workflows/lists.yml`) builds the lists from their open sources, signs a manifest with an
+Ed25519 key that exists only as that workflow's secret, and uploads both here:
+
+| | Body | Returns |
+| --- | --- | --- |
+| `PUT /service/v1/filter-lists/files` | one list file (`PSBL`, up to 16 MB) | `{ "sha256" }`. Stored under its hash; the same file twice is the same as once. |
+| `PUT /service/v1/filter-lists/manifest` | `{ "manifest": string, "signature": base64 }` | `{ "outcome": "published" \| "unchanged" }`, or 409 with `bad_signature`, `missing_files`, `older` or `not_configured` (no `LISTS_PUBLIC_KEY`). |
+
+The manifest is JSON text, signed as the exact bytes sent:
+`{ "version": 1, "issuedAt": iso, "lists": [{ "name", "sha256", "bytes", "entries" }] }`.
+
+This server checks the signature so it never serves something phones would refuse, but phones don't
+rely on that: the app checks the signature against the key compiled into it
+(`ListManifest.publicKey`), then each file's size, hash and format, refuses a set that drops a list
+the app shipped with or cuts one to under half its size, and never installs a manifest older than
+the one in use. Anything refused leaves the lists in use as they are. Fetches carry no token, and
+the app makes them only on unmetered connections.

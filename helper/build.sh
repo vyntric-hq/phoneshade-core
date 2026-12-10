@@ -1,6 +1,7 @@
 #!/bin/sh
 # Builds the full setup helper for this Mac and assembles "Phone Shade Setup.app"
-# in helper/build/. Unsigned: signing and notarising are release steps.
+# in helper/build/. Unsigned, and it uses Homebrew's idevicebackup2: bundling
+# that tool, signing and notarising are release steps (./release.sh).
 #
 #   ./build.sh          build and assemble
 #   ./build.sh test     run every test first (Go, Swift, and the Mac shell
@@ -26,11 +27,13 @@ echo "== app (Swift)"
 bin="$(cd mac && swift build -c release --show-bin-path)"
 
 rm -rf "$app"
-mkdir -p "$app/Contents/MacOS"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin/PhoneShadeSetup" "$app/Contents/MacOS/PhoneShadeSetup"
 cp "$out/phoneshade-setup" "$app/Contents/MacOS/phoneshade-setup"
 cp mac/Info.plist "$app/Contents/Info.plist"
-# The backup tool is looked for beside the command first. A release build
-# places a relocatable idevicebackup2 here; a development build falls back
-# to the one Homebrew installs.
+# Drawn from the brand's icon by mac/make-icon.sh and committed.
+cp mac/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
+# The backup tool is looked for beside the command first. release.sh places
+# a relocatable idevicebackup2 there; a development build falls back to the
+# one Homebrew installs.
 echo "built: $app"

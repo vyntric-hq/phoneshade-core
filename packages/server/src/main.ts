@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { readBuiltCatalog } from "@phoneshade/catalog";
 import { serve } from "@hono/node-server";
 import { DeviceService } from "./app/device-service.js";
+import { FilterLists } from "./app/filter-lists.js";
 import { fetchAppleReleases, IosReleases } from "./apple/ios-releases.js";
 import { loadConfig } from "./config.js";
 import { createSql } from "./db.js";
@@ -57,7 +58,8 @@ const healthy = async (): Promise<boolean> => {
   }
 };
 
-const app = createApp({ service, sql, nanomdmUrl: config.NANOMDM_URL, webhookHmacKey: config.NANOMDM_WEBHOOK_HMAC_KEY, serviceKey: config.CORE_SERVICE_KEY ?? null, switchShortcut, healthy, now, log });
+const lists = new FilterLists({ sql, publicKey: config.LISTS_PUBLIC_KEY ?? null, now });
+const app = createApp({ service, lists, sql, nanomdmUrl: config.NANOMDM_URL, webhookHmacKey: config.NANOMDM_WEBHOOK_HMAC_KEY, serviceKey: config.CORE_SERVICE_KEY ?? null, switchShortcut, healthy, now, log });
 const server = serve({ fetch: app.fetch, port: config.PORT, hostname: "::" }, (info) => log("listening", { port: info.port, catalog: catalog.contentHash.slice(0, 12) }));
 
 /** NanoMDM needs the push certificate to wake phones. Uploading is idempotent, so every replica does it at boot. */

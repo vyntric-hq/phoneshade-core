@@ -109,9 +109,11 @@ private let everyScreen: [Screen] = [
     .stopped(.commandMissing), .stopped(.alreadyRunning), .stopped(.failed("x")),
 ]
 
+// Brand brief, voice rules 2, 3 and 5.
+private let bannedWords = ["mdm", "profile", "supervis", "dns", "hacker", "attacker", "exposed", "at risk", "warning", "danger", "great job", "all set", "!"]
+
 @Test func everyScreenSpeaksInTheBrandVoice() {
-    // Brand brief, voice rules 3 and 5, and sentence case.
-    let banned = ["mdm", "profile", "supervis", "hacker", "attacker", "exposed", "at risk", "warning", "danger", "great job", "all set", "!"]
+    // The banned words, and sentence case.
     for screen in everyScreen {
         let content = Content(for: screen)
         let words = [content.title] + content.paragraphs + content.steps
@@ -119,7 +121,7 @@ private let everyScreen: [Screen] = [
         #expect(!content.title.isEmpty)
         for text in words {
             let lower = text.lowercased()
-            for word in banned { #expect(!lower.contains(word), "\(screen): “\(text)” contains “\(word)”") }
+            for word in bannedWords { #expect(!lower.contains(word), "\(screen): “\(text)” contains “\(word)”") }
             let startsWithProductName = text.hasPrefix("iCloud") || text.hasPrefix("iPhone")
             #expect(text.first?.isUppercase == true || startsWithProductName, "\(screen): “\(text)” should start with a capital")
             #expect(text != text.uppercased(), "\(screen): “\(text)” is all capitals")
@@ -127,6 +129,47 @@ private let everyScreen: [Screen] = [
         // A screen is never a dead end: it is waiting, or it offers a way on.
         #expect(content.primary != nil || content.progress != .none, "\(screen) offers nothing")
     }
+}
+
+@Test func closingAsksOnlyWhileThePhoneIsPartWayThrough() {
+    let asks: [Screen] = [.working(.erasing, fraction: nil), .working(.settingUp, fraction: nil), .working(.puttingBack, fraction: 0.9)]
+    for screen in everyScreen {
+        #expect((CloseQuestion(for: screen) != nil) == asks.contains(screen), "\(screen)")
+    }
+}
+
+@Test func theCloseQuestionSpeaksInTheBrandVoiceAndSaysNothingIsLost() throws {
+    let question = try #require(CloseQuestion(for: .working(.erasing, fraction: nil)))
+    for text in [question.title, question.detail, question.stay, question.close] {
+        let lower = text.lowercased()
+        for word in bannedWords { #expect(!lower.contains(word), "“\(text)” contains “\(word)”") }
+        #expect(text.first?.isUppercase == true && text != text.uppercased())
+    }
+    #expect(question.detail.contains("copy is safe"))
+    #expect(question.detail.contains("carries on"))
+    #expect(question.stay != question.close)
+}
+
+@MainActor
+@Test func theModelAsksBeforeClosingWhileTheEraseRunsAndNotAtAPause() async {
+    /// Reports that the erase has started and then, like the command, says nothing more for a while.
+    struct Erasing: SetupRunning {
+        func run(_ invocation: Invocation) -> AsyncThrowingStream<SetupEvent, Error> {
+            AsyncThrowingStream { $0.yield(SetupEvent(type: "step_started", step: "erase")) }
+        }
+    }
+    let erasing = SetupModel(runner: Erasing(), pause: { _ in })
+    #expect(erasing.closeQuestion == nil)
+    erasing.begin()
+    await settle(erasing) { erasing.screen == .working(.erasing, fraction: nil) }
+    #expect(erasing.closeQuestion != nil)
+    erasing.stop()
+
+    let paused = SetupModel(runner: ScriptedRunner([paused("step_failed", step: "restore")]), pause: { _ in })
+    paused.begin()
+    await settle(paused) { paused.screen == .problem(.copyIsSafe(.thisMac)) }
+    #expect(paused.screen == .problem(.copyIsSafe(.thisMac)))
+    #expect(paused.closeQuestion == nil, "at a pause the command is not running")
 }
 
 @Test func theEraseScreenNeedsATickAndSaysTheCopyWasChecked() {

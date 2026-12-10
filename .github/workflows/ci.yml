@@ -44,3 +44,18 @@ jobs:
         run: swift --version
       - run: swift build
       - run: swift test
+
+  # The full setup helper: Go and Swift tests, with the Mac shell driving the
+  # real command against its pretend phone. No phone and no idevicebackup2.
+  helper:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: helper/core/go.mod
+          cache-dependency-path: helper/core/go.sum
+      - name: Toolchain
+        run: swift --version && go version
+      - run: helper/build.sh test

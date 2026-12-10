@@ -36,6 +36,14 @@ const schema = z.object({
    * than it needs. Change it together with the link or the file.
    */
   SWITCH_SHORTCUT_VERSION: z.coerce.number().int().positive().default(2),
+  /**
+   * The public half of the key CI signs block lists with (base64 of the raw Ed25519 key).
+   * Unset: no lists can be published, and phones keep the lists their app shipped with.
+   */
+  LISTS_PUBLIC_KEY: z
+    .string()
+    .regex(/^[A-Za-z0-9+/]{43}=$/, "must be 32 bytes, base64")
+    .optional(),
   MDM_PUSH_TOPIC: z.string().startsWith("com.apple.mgmt."),
   MDM_PUSH_CERT_PEM: pem,
   MDM_PUSH_KEY_PEM: pem,

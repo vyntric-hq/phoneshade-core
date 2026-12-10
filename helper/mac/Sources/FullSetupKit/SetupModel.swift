@@ -9,6 +9,8 @@ import Observation
 public final class SetupModel {
     public private(set) var screen: Screen = .starting
     public var content: Content { Content(for: screen) }
+    /// What to ask before the window closes, or nil to let it close.
+    public var closeQuestion: CloseQuestion? { CloseQuestion(for: screen) }
     /// True once the person has asked to leave; the app closes its window.
     public private(set) var wantsToQuit = false
 

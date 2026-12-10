@@ -2,6 +2,7 @@ import { CONTROLS_IDENTIFIER, FILTER_IDENTIFIER, type Plan } from "@phoneshade/p
 import type { ChecklistState, DeviceProfile, Enrollment, PlanTier } from "../store/enrollments.js";
 import { hasPro } from "./desired.js";
 import type { AuditEntry } from "../store/audit.js";
+import type { SavedSetup } from "../store/saved-setups.js";
 
 /** The JSON the app reads. Documented in docs/api.md; change both together. */
 export interface DeviceState {
@@ -32,6 +33,13 @@ export interface DeviceState {
   custom: { turnedOn: string[]; turnedOff: string[] };
   /** Their own encrypted lookup service, if one is set (Pro). */
   dns: null | { provider: "nextdns" | "controld" };
+  /**
+   * New settings in the level. `waiting` are the ones held back until the person agrees
+   * (catalog keys); always empty when `automatic` is on.
+   */
+  levelUpdate: { waiting: string[]; automatic: boolean };
+  /** Named setups the person saved (Pro), oldest first. `own` counts their own switches in it. */
+  savedSetups: { id: string; name: string; preset: Plan["preset"]; own: number }[];
   quickControls: {
     camera: { off: boolean };
     /** Only switchable from the app on supervised phones; otherwise the app guides the user. */
@@ -72,6 +80,7 @@ export function buildView(args: {
   profiles: DeviceProfile[];
   checklist: { key: string; state: ChecklistState }[];
   activity: AuditEntry[];
+  savedSetups: SavedSetup[];
   enrollUrl: string | null;
   setupLinkLive: boolean;
   setupWaitEndsAt: Date | null;
@@ -104,6 +113,8 @@ export function buildView(args: {
     plan: { tier: e.planTier, until: e.planUntil?.toISOString() ?? null },
     custom: { turnedOn: e.turnedOn, turnedOff: e.turnedOff },
     dns: e.dnsProvider ? { provider: e.dnsProvider } : null,
+    levelUpdate: { waiting: plan.skipped.filter((s) => s.reason === "waiting_for_you").map((s) => s.key), automatic: e.autoUpdate },
+    savedSetups: args.savedSetups.map((s) => ({ id: s.id, name: s.name, preset: s.preset, own: s.turnedOn.length + s.turnedOff.length })),
     quickControls: {
       camera: { off: e.cameraOff },
       bluetooth: { off: e.bluetoothOff, switchable: e.supervised === true && hasPro(e) },

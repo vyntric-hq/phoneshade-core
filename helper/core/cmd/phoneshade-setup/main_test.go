@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -192,5 +194,27 @@ func TestRemoveCopiesIsRefusedWhileTheCopyIsTheWayBack(t *testing.T) {
 	}
 	if code, _ := c.run("", "remove-copies"); code != exitFinished {
 		t.Fatal("remove-copies after start-over failed")
+	}
+}
+
+// A packaged app keeps idevicebackup2 beside the command (release.sh puts it
+// there), and that one is used whatever else is installed on the computer.
+func TestTheBackupToolBesideTheCommandIsTheOneUsed(t *testing.T) {
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	beside := filepath.Join(filepath.Dir(exe), "idevicebackup2")
+	if err := os.WriteFile(beside, []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.Remove(beside) })
+
+	got, err := findBackupTool("")
+	if err != nil || got != beside {
+		t.Fatalf("found %q (%v), want the one beside the command, %q", got, err, beside)
+	}
+	if got, _ := findBackupTool("/somewhere/else"); got != "/somewhere/else" {
+		t.Fatalf("--backup-tool was not honoured: %q", got)
 	}
 }

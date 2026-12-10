@@ -17,7 +17,7 @@ The seam between them is the command's output: one JSON event per line. A Window
 
 ## Build and run
 
-Needs Go 1.26+, Xcode's Swift 6 toolchain, and `brew install libimobiledevice` (for `idevicebackup2`).
+Needs Go 1.26+ and Xcode's Swift 6 toolchain. Using a development build on a real phone, and making a release, also need `brew install libimobiledevice` (for `idevicebackup2`); the tests do not.
 
 ```sh
 cd helper
@@ -25,6 +25,8 @@ cd helper
 ./build.sh         # build only
 open "build/Phone Shade Setup.app"
 ```
+
+The icon, `mac/AppIcon.icns`, is drawn from the brand's `app-icon-dark.svg` by `mac/make-icon.sh` (needs `rsvg-convert`) and committed; run that again only when the brand icon changes.
 
 Try the window without a phone:
 
@@ -46,6 +48,35 @@ build/phoneshade-setup remove-copies             # refused while a copy is the w
 ```
 
 Exit status: 0 finished, 2 paused (run it again), 1 error. Progress is saved in `~/Library/Application Support/Phone Shade/Full Setup` after every step, so a crash, a pulled cable or a closed window loses nothing: the next run looks at the phone and carries on. Backup passwords come in on standard input (`--password-stdin`) and are never saved or put on a command line.
+
+## Releasing
+
+```sh
+cd helper
+PHONESHADE_SIGN_IDENTITY="Developer ID Application: <name> (<team id>)" \
+PHONESHADE_NOTARY_PROFILE="<notarytool profile>" \
+  ./release.sh
+```
+
+`release.sh` runs every test, then:
+
+1. Copies `idevicebackup2` and every library it loads that is not part of macOS into the app (`Contents/MacOS/idevicebackup2`, `Contents/Frameworks/*.dylib`), points each at the others with `@executable_path/../Frameworks/…`, and stops if anything still loads from outside the app. The command looks beside itself first, so it uses this one.
+2. Puts the licence texts in `Contents/Resources/Licenses`: libimobiledevice and its libraries (LGPL-2.1) with a written offer of their source, OpenSSL, go-ios and every other Go module in the command, and this repository's own.
+3. Sets the app's minimum macOS to the newest any bundled part needs.
+4. Signs every library and program, then the app, and checks the signature and that the bundled `idevicebackup2 --version` runs.
+5. Zips with `ditto`, and with a notary profile sends the zip to Apple, staples the ticket to the app and zips again.
+
+It leaves `build/PhoneShadeSetup-<version>.zip` and `build/PhoneShadeSetup-<version>.zip.sha256`. The version is `CFBundleShortVersionString` in `mac/Info.plist`.
+
+| Variable | What it is |
+| --- | --- |
+| `PHONESHADE_SIGN_IDENTITY` | A "Developer ID Application: …" identity in this Mac's keychain (`security find-identity -v -p codesigning` lists them). With it everything is signed with the hardened runtime and a timestamp. No entitlements are needed. |
+| `PHONESHADE_NOTARY_PROFILE` | A keychain profile made once with `xcrun notarytool store-credentials <name> --apple-id … --team-id … --password <app-specific password>`. Needs the identity too. |
+| `PHONESHADE_BACKUP_TOOL` | Optional: the `idevicebackup2` to bundle. Default: the one on `PATH`. |
+
+With neither of the first two set the app is signed ad hoc and the script says so: that build opens on the Mac that made it and is for testing only. With an identity but no profile it is signed but not notarised, and other Macs refuse to open it.
+
+Two limits come from bundling Homebrew's build of the tool: the release runs only on the kind of Mac that built it (Apple silicon, from an Apple silicon Mac), and only on the macOS version Homebrew built its libraries for or later (macOS 26 today), which is what step 3 writes into the app. Reaching the macOS 14 that the Swift shell supports needs libimobiledevice, libplist, libusbmuxd, libimobiledevice-glue and OpenSSL built from source for that version, then `PHONESHADE_BACKUP_TOOL` pointed at the result, with each package's licence text two folders above its files as in Homebrew.
 
 ## The flow
 
@@ -81,6 +112,8 @@ Every call to the phone has a time limit (`setup.Limits`) and a defined result w
 - Apple's guide: an unprotected backup never includes saved passwords, call history, Health data, website history or Wi-Fi settings.
 - The password check's key unwrap against the RFC 3394 test vector.
 - The command against this Mac's real device service with no phone attached (`phone_not_connected`).
+- The release build, ad hoc signed, on the Mac that made it: `codesign --verify --deep --strict` passes, nothing in the app loads from Homebrew, and the bundled `idevicebackup2 --version` runs from the app and from the unpacked zip.
+- The close question: asking the window to close, or the app to quit, while a stand-in command reports the erase as running shows the question; "Keep going" leaves the window open and "Close" closes it.
 
 **Not verified: needs a spare iPhone on iOS 27**
 
@@ -96,14 +129,22 @@ Every call to the phone has a time limit (`setup.Limits`) and a defined result w
 - That the erase keeps an eSIM (go-ios sends `PreserveDataPlan`).
 - Stolen Device Protection cannot be read from a computer. If it is on, the phone itself tells the person to wait an hour before Find My can be turned off; the window explains that.
 
+**Not verified: needs a Developer ID certificate, or another Mac**
+
+- Signing with a Developer ID and the hardened runtime, notarising and stapling. This Mac has no Developer ID certificate, so only the ad hoc path of `release.sh` has run.
+- That the bundled `idevicebackup2` loads its libraries under the hardened runtime. With one Developer ID on every file it should; `release.sh` runs `idevicebackup2 --version` after signing and stops if it does not.
+- The release on a Mac without Homebrew, and on any Mac other than the one that built it.
+- The bundled `idevicebackup2` backing up or restoring anything. Only `--version` has run.
+
 **Known gaps**
 
-- The app is unsigned, has no icon, and does not bundle `idevicebackup2`; a development build uses Homebrew's. A release needs a relocatable build beside `phoneshade-setup` (it is LGPL-2.1, so ship its licence and source offer), signing and notarising.
-- Closing the window during the erase or restore stops the command. Nothing is lost and it resumes, but the window does not ask "are you sure?".
+- No notarised release has been made yet; see the list above.
+- A release runs on Apple silicon and macOS 26 or later only, because it bundles Homebrew's build of the backup tool (see [Releasing](#releasing)).
+- The wording of the source offer in `release.sh`, and the address it gives, have not been read by a lawyer.
+- Closing the window while the phone is being erased, set up or restored asks first. Closing it while the copy is being made does not: nothing on the phone has changed yet.
 - A go-ios call that outlives its time limit is abandoned, not cancelled (go-ios takes no context). The command exits right after a pause, which ends it.
 - English only. The words live in `mac/Sources/FullSetupKit/Content.swift`.
-- CI does not run these tests yet.
 
 ## Licences
 
-go-ios is MIT. libimobiledevice is LGPL-2.1 and is run as a separate program, not linked. This folder is AGPL-3.0-only like the rest of the repository.
+go-ios is MIT. libimobiledevice is LGPL-2.1 and is run as a separate program, not linked. A release carries both licences, those of everything else inside it, and a written offer of the LGPL source in `Contents/Resources/Licenses`. This folder is AGPL-3.0-only like the rest of the repository.

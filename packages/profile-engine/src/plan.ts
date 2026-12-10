@@ -15,6 +15,11 @@ export interface Selection {
   ownDnsService?: boolean;
   /** The Camera quick control. Works on every phone and every plan. */
   cameraOff?: boolean;
+  /**
+   * Items the level gained that the person hasn't agreed to yet. They stay off the phone
+   * and are reported as skipped; switching one on by hand counts as agreeing to it.
+   */
+  heldBack?: readonly string[];
 }
 
 export interface DeviceFacts {
@@ -22,7 +27,7 @@ export interface DeviceFacts {
   osVersion: string;
 }
 
-export type SkipReason = "needs_supervision" | "needs_newer_ios" | "own_dns_service";
+export type SkipReason = "needs_supervision" | "needs_newer_ios" | "own_dns_service" | "waiting_for_you";
 
 export type ProfileItem = CatalogEntry & { enforcement: Extract<CatalogEntry["enforcement"], { kind: "profile" }> };
 export type FilterItem = CatalogEntry & { enforcement: Extract<CatalogEntry["enforcement"], { kind: "filter" }> };
@@ -63,6 +68,7 @@ export function resolvePlan(catalog: Catalog, selection: Selection, device: Devi
   const on = toggled(selection.turnedOn, "turnedOn");
   const off = toggled(selection.turnedOff, "turnedOff");
   for (const key of on) if (off.has(key)) throw new SelectionError(`${key} is both on and off`);
+  const heldBack = new Set(selection.heldBack ?? []);
 
   const chosen = catalog.entries.filter(
     (e) =>
@@ -91,6 +97,11 @@ export function resolvePlan(catalog: Catalog, selection: Selection, device: Devi
     }
     if (e.kind === "profile" && compareVersions(device.osVersion, e.introduced) < 0) {
       plan.skipped.push({ key: entry.key, reason: "needs_newer_ios" });
+      continue;
+    }
+    // Asked about only when the phone could take it: nobody is asked to agree to something that can't apply.
+    if (e.kind !== "manual" && heldBack.has(entry.key) && !on.has(entry.key) && !entry.quickControl) {
+      plan.skipped.push({ key: entry.key, reason: "waiting_for_you" });
       continue;
     }
     if (e.kind === "profile") plan.profile.push(entry as ProfileItem);

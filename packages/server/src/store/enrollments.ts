@@ -31,6 +31,10 @@ export interface Enrollment {
   turnedOff: string[];
   dnsProvider: "nextdns" | "controld" | null;
   dnsId: string | null;
+  /** The level's own settings as the person last agreed to them; null until first recorded. */
+  agreedKeys: string[] | null;
+  /** New settings in the level apply without asking. */
+  autoUpdate: boolean;
   createdAt: Date;
 }
 
@@ -52,15 +56,15 @@ export type ChecklistState = "todo" | "done" | "skipped" | "later";
 
 const COLUMNS = `id, status, udid, preset, camera_off, bluetooth_off, paused_at, pause_until, supervised, os_version,
   model, passcode_present, activation_lock, last_seen_at, enroll_secret_expires_at, link_issued_at, profile_downloads, setup_wait_started_at,
-  plan_tier, plan_until, turned_on, turned_off, dns_provider, dns_id, created_at`;
+  plan_tier, plan_until, turned_on, turned_off, dns_provider, dns_id, agreed_keys, auto_update, created_at`;
 
 export async function insertEnrollment(
   tx: Tx,
-  e: { id: string; tokenHash: Buffer; enrollSecretHash: Buffer; enrollSecretExpiresAt: Date; linkIssuedAt: Date; preset: PresetId; planUntil: Date },
+  e: { id: string; tokenHash: Buffer; enrollSecretHash: Buffer; enrollSecretExpiresAt: Date; linkIssuedAt: Date; preset: PresetId; planUntil: Date; agreedKeys: string[] },
 ): Promise<void> {
   await tx`
-    INSERT INTO shade.enrollments (id, token_hash, enroll_secret_hash, enroll_secret_expires_at, link_issued_at, status, preset, plan_tier, plan_until)
-    VALUES (${e.id}, ${e.tokenHash}, ${e.enrollSecretHash}, ${e.enrollSecretExpiresAt}, ${e.linkIssuedAt}, 'waiting', ${e.preset}, 'trial', ${e.planUntil})`;
+    INSERT INTO shade.enrollments (id, token_hash, enroll_secret_hash, enroll_secret_expires_at, link_issued_at, status, preset, plan_tier, plan_until, agreed_keys)
+    VALUES (${e.id}, ${e.tokenHash}, ${e.enrollSecretHash}, ${e.enrollSecretExpiresAt}, ${e.linkIssuedAt}, 'waiting', ${e.preset}, 'trial', ${e.planUntil}, ${e.agreedKeys})`;
 }
 
 /** Looks up by bearer token hash. Locks the row when called inside a transaction with lock: true. */
@@ -128,6 +132,8 @@ type Patch = Partial<{
   turnedOff: string[];
   dnsProvider: "nextdns" | "controld" | null;
   dnsId: string | null;
+  agreedKeys: string[];
+  autoUpdate: boolean;
 }>;
 
 const PATCH_COLUMNS: Record<keyof Patch, string> = {
@@ -155,6 +161,8 @@ const PATCH_COLUMNS: Record<keyof Patch, string> = {
   turnedOff: "turned_off",
   dnsProvider: "dns_provider",
   dnsId: "dns_id",
+  agreedKeys: "agreed_keys",
+  autoUpdate: "auto_update",
 };
 
 export async function updateEnrollment(tx: Tx, id: string, patch: Patch): Promise<void> {

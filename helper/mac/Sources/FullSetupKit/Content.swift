@@ -263,3 +263,25 @@ public struct Content: Equatable, Sendable {
         }
     }
 }
+
+/// What the window asks before it closes while the phone is part-way through.
+/// Closing stops the command, which records its place; the next launch looks
+/// at the phone and carries on. So the question is calm and either answer is
+/// safe.
+public struct CloseQuestion: Equatable, Sendable {
+    public var title = "Close Phone Shade Setup now?"
+    public var detail = "Your iPhone is part-way through, and its copy is safe. Open Phone Shade Setup again and it carries on from where it stopped."
+    /// The default answer.
+    public var stay = "Keep going"
+    public var close = "Close"
+
+    /// Nil when closing needs no question: before the erase nothing on the
+    /// phone has changed, and at a pause the command is not running.
+    public init?(for screen: Screen) {
+        guard case .working(let work, _) = screen else { return nil }
+        switch work {
+        case .checking, .copying: return nil
+        case .erasing, .settingUp, .puttingBack: break
+        }
+    }
+}

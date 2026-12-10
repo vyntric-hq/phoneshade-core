@@ -56,6 +56,18 @@ describe("resolvePlan", () => {
     expect(plan.skipped).toContainEqual({ key: "filter.trackers", reason: "own_dns_service" });
   });
 
+  it("holds back what the person hasn't agreed to, says so, and only asks about what the phone could take", () => {
+    const held = ["restrictions.forceLimitAdTracking", "filter.trackers", "restrictions.allowAirDrop", "manual.protection.findMy"];
+    const plan = resolvePlan(fixture, { preset: "maximum", heldBack: held }, UNSUPERVISED_26);
+    expect(keys(plan.profile)).not.toContain("restrictions.forceLimitAdTracking");
+    expect(keys(plan.filter)).not.toContain("filter.trackers");
+    expect(plan.skipped).toContainEqual({ key: "restrictions.forceLimitAdTracking", reason: "waiting_for_you" });
+    expect(plan.skipped).toContainEqual({ key: "filter.trackers", reason: "waiting_for_you" });
+    // It can't apply here at all, so that is the reason given, and steps done by hand are never held.
+    expect(plan.skipped).toContainEqual({ key: "restrictions.allowAirDrop", reason: "needs_supervision" });
+    expect(keys(plan.checklist)).toContain("manual.protection.findMy");
+  });
+
   it("rejects a malformed iOS version", () => {
     expect(() => resolvePlan(fixture, { preset: "basic" }, { supervised: true, osVersion: "27; rm" })).toThrow(RangeError);
   });

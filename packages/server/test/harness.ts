@@ -1,10 +1,11 @@
 import forge from "node-forge";
 import { IosReleases, type IosRelease } from "../src/apple/ios-releases.js";
 import { issueIdentity } from "../src/mdm/identity.js";
-import { createHmac } from "node:crypto";
-import { readBuiltCatalog } from "@phoneshade/catalog";
+import { createHmac, generateKeyPairSync } from "node:crypto";
+import { type Catalog, readBuiltCatalog } from "@phoneshade/catalog";
 import { type SafeCommand, toPlistXmlForTests } from "./plist.js";
 import { DeviceService } from "../src/app/device-service.js";
+import { FilterLists } from "../src/app/filter-lists.js";
 import { createSql, type Sql } from "../src/db.js";
 import { createApp } from "../src/http/app.js";
 import { createDeviceCa, loadDeviceCa } from "../src/mdm/identity.js";
@@ -48,10 +49,17 @@ export async function freshDatabase(): Promise<Sql> {
   return sql;
 }
 
-export function makeApp(sql: Sql) {
+/** A throwaway key pair standing in for the one CI signs block lists with. */
+const listsKeyPair = generateKeyPairSync("ed25519");
+export const LISTS_KEY = {
+  privateKey: listsKeyPair.privateKey,
+  publicKey: listsKeyPair.publicKey.export({ format: "der", type: "spki" }).subarray(-32).toString("base64"),
+};
+
+export function makeApp(sql: Sql, opts: { catalog?: Catalog } = {}) {
   const mdm = new FakeMdm();
   const clock = new TestClock();
-  const catalog = readBuiltCatalog();
+  const catalog = opts.catalog ?? readBuiltCatalog();
   /** What Apple's release feed says; empty (unknown) until a test fills it and refreshes. */
   const feed: { list: IosRelease[] } = { list: [] };
   const releases = new IosReleases(async () => feed.list);
@@ -67,8 +75,10 @@ export function makeApp(sql: Sql) {
     switchShortcutUrl: "https://api.test/shortcuts/phone-shade-switch.shortcut",
     switchShortcutVersion: 3,
   });
+  const lists = new FilterLists({ sql, publicKey: LISTS_KEY.publicKey, now: clock.now });
   const app = createApp({
     service,
+    lists,
     sql,
     nanomdmUrl: "http://nanomdm.invalid:9000",
     webhookHmacKey: HMAC_KEY,
