@@ -119,7 +119,7 @@ Activity actions: `setup.started`, `setup.profileDownloaded`, `setup.finished`,
 `setup.secondPhoneRefused`, `preset.changed` (`from`, `to`), `camera.off`, `camera.on`,
 `bluetooth.off`, `bluetooth.on`, `bluetooth.refused`, `shadesUp.started` (`until`),
 `shadesUp.ended`, `profile.refused` (`identifier`, `error`), `drift.corrected`,
-`removal.requested`, `removal.finished`.
+`removal.requested`, `removal.planEnded` (two weeks after a plan ended, by `phone-shade`), `removal.finished`.
 
 ## Setup flow
 

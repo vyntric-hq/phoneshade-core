@@ -315,6 +315,46 @@ describe.skipIf(!TEST_DB)("a phone's life with Phone Shade, through the HTTP API
     expect(ended["activity"].map((a: any) => a.action)).toContain("plan.ended");
   });
 
+  it("two weeks after a plan ends Phone Shade takes itself off the phone, unless a plan came back first", async () => {
+    const gone = await enrolledPhone();
+    await ackAll();
+    h.clock.advance(7 * 24 * 60 * 60_000 + 1000);
+    await runWorker();
+    for (const c of h.mdm.take()) await reply(c);
+    expect((await call("GET", "/v1/device", gone.token)).json["protection"]).toBe("ended");
+
+    // Thirteen days on: still set up, nothing asked of the phone but its routine report.
+    h.clock.advance(13 * 24 * 60 * 60_000);
+    await runWorker();
+    expect(h.mdm.take().filter((c) => c.requestType === "RemoveProfile")).toEqual([]);
+
+    h.clock.advance(2 * 24 * 60 * 60_000);
+    await runWorker();
+    const removal = h.mdm.take().filter((c) => c.requestType === "RemoveProfile");
+    expect(removal).toHaveLength(1);
+    expect(removal[0]!.identifier).toBe("app.phoneshade.enrollment");
+    await reply(removal[0]!);
+    const state = (await call("GET", "/v1/device", gone.token)).json;
+    expect(state["enrollment"].status).toBe("removed");
+    expect(state["activity"].map((a: any) => a.action)).toEqual(expect.arrayContaining(["removal.planEnded", "removal.finished"]));
+  });
+
+  it("a plan that comes back within the two weeks keeps the phone set up", async () => {
+    const { token } = await enrolledPhone();
+    await ackAll();
+    const code = (await call("POST", "/v1/device/link-code", token)).json["code"] as string;
+    const id = (await service("POST", "/link-codes/redeem", { code })).json["enrollmentId"];
+    await service("PUT", `/enrollments/${id}/plan`, { tier: "ended", until: null });
+    for (const c of h.mdm.take()) await reply(c);
+    h.clock.advance(5 * 24 * 60 * 60_000);
+    await service("PUT", `/enrollments/${id}/plan`, { tier: "pro", until: null });
+    for (const c of h.mdm.take()) await reply(c);
+    h.clock.advance(30 * 24 * 60 * 60_000);
+    await runWorker();
+    expect(h.mdm.take().filter((c) => c.identifier === "app.phoneshade.enrollment")).toEqual([]);
+    expect((await call("GET", "/v1/device", token)).json["enrollment"].status).toBe("active");
+  });
+
   it("the website backend links a phone with a one-use code, sets its plan, and an ended plan comes back on payment", async () => {
     const { token } = await enrolledPhone();
     await ackAll();

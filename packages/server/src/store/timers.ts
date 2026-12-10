@@ -1,6 +1,6 @@
 import type { Tx } from "../db.js";
 
-export type TimerKind = "shades-down" | "drift-check" | "housekeeping" | "plan-end";
+export type TimerKind = "shades-down" | "drift-check" | "housekeeping" | "plan-end" | "ended-removal";
 
 export interface Timer {
   key: string;

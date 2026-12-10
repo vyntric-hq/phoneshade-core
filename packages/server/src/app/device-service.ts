@@ -57,6 +57,12 @@ const DRIFT_CHECK_EVERY_MS = 6 * 60 * 60_000;
 /** Every phone's first week, before any account or payment exists. One per phone, ever. */
 export const TRIAL_MS = 7 * 24 * 60 * 60_000;
 const LINK_CODE_TTL_MS = 5 * 60_000;
+/**
+ * How long a phone stays set up after its plan or trial ends, with nothing of Phone Shade's in
+ * force, before Phone Shade takes itself off entirely. Long enough to come back without setting
+ * up again; short enough that nobody who has stopped is left managed.
+ */
+export const ENDED_REMOVAL_MS = 14 * 24 * 60 * 60_000;
 
 /** Which phone a request is about: the app's bearer token, or (for the website backend) the enrollment ID. */
 export type PhoneRef = string | { enrollmentId: string };
@@ -300,6 +306,9 @@ export class DeviceService {
     await enrollments.updateEnrollment(tx, e.id, { planTier: tier, planUntil: until });
     if (until) await timers.schedule(tx, "plan-end", e.id, until);
     else await timers.cancel(tx, "plan-end", e.id);
+    // An ended phone is taken off entirely two weeks on, unless a plan comes back first.
+    if (tier !== "ended") await timers.cancel(tx, "ended-removal", e.id);
+    else if (e.planTier !== "ended") await timers.schedule(tx, "ended-removal", e.id, new Date(this.d.clock.now().getTime() + ENDED_REMOVAL_MS));
     if (tier !== e.planTier) await audit(tx, e.id, "phone-shade", tier === "ended" ? "plan.ended" : "plan.changed", { from: e.planTier, to: tier });    // Bluetooth stays however the last command left it, and only Pro can switch it: a plan
     // that loses the switch gets Bluetooth back on first, so it is never stuck off.
     const losesSwitch = tier !== "pro" && tier !== "trial";
@@ -385,10 +394,7 @@ export class DeviceService {
         await enrollments.deleteEnrollment(tx, e.id);
         return { outcome: "deleted" as const, id: e.id };
       }
-      // Bluetooth stays however the last command left it, so switch it back on first.
-      if (e.supervised && e.bluetoothOff) await this.send(tx, e, { type: "SetBluetooth", enabled: true });
-      await this.send(tx, e, { type: "RemoveEnrollment" });
-      await audit(tx, e.id, "you", "removal.requested");
+      await this.unenroll(tx, e, "you", "removal.requested");
       return { outcome: "removing" as const, id: e.id };
     });
     if (result?.outcome === "removing") await this.dispatch(result.id);
@@ -603,6 +609,11 @@ export class DeviceService {
       }
       return;
     }
+    if (t.kind === "ended-removal") {
+      await timers.finish(tx, t.key);
+      if (e.status === "active" && e.udid !== null && e.planTier === "ended") await this.unenroll(tx, e, "phone-shade", "removal.planEnded");
+      return;
+    }
     if (t.kind === "drift-check") {
       if (e.status !== "active") return timers.finish(tx, t.key);
       await this.askForReport(tx, e);
@@ -674,7 +685,16 @@ export class DeviceService {
     await enrollments.deleteAllProfiles(tx, e.id);
     await timers.cancel(tx, "shades-down", e.id);
     await timers.cancel(tx, "drift-check", e.id);
+    await timers.cancel(tx, "ended-removal", e.id);
     await audit(tx, e.id, "your-phone", "removal.finished");
+  }
+
+  /** Asks the phone to drop Phone Shade altogether: the enrollment goes, and with it everything Phone Shade installed. */
+  private async unenroll(tx: TxSql, e: Enrollment, actor: Actor, action: string): Promise<void> {
+    // Bluetooth stays however the last command left it, so switch it back on first.
+    if (e.supervised && e.bluetoothOff) await this.send(tx, e, { type: "SetBluetooth", enabled: true });
+    await this.send(tx, e, { type: "RemoveEnrollment" });
+    await audit(tx, e.id, actor, action);
   }
 
   private async reconcile(tx: TxSql, e: Enrollment, opts: { retryFailed?: boolean } = {}): Promise<void> {
