@@ -39,7 +39,8 @@ export interface DeviceState {
    */
   levelUpdate: { waiting: string[]; automatic: boolean };
   /** Named setups the person saved (Pro), oldest first. `own` counts their own switches in it. */
-  savedSetups: { id: string; name: string; preset: Plan["preset"]; own: number }[];
+  /** `inUse`: the phone is set exactly as this one was saved. */
+  savedSetups: { id: string; name: string; preset: Plan["preset"]; own: number; inUse: boolean }[];
   quickControls: {
     camera: { off: boolean };
     /** Only switchable from the app on supervised phones; otherwise the app guides the user. */
@@ -114,7 +115,13 @@ export function buildView(args: {
     custom: { turnedOn: e.turnedOn, turnedOff: e.turnedOff },
     dns: e.dnsProvider ? { provider: e.dnsProvider } : null,
     levelUpdate: { waiting: plan.skipped.filter((s) => s.reason === "waiting_for_you").map((s) => s.key), automatic: e.autoUpdate },
-    savedSetups: args.savedSetups.map((s) => ({ id: s.id, name: s.name, preset: s.preset, own: s.turnedOn.length + s.turnedOff.length })),
+    savedSetups: args.savedSetups.map((s) => ({
+      id: s.id,
+      name: s.name,
+      preset: s.preset,
+      own: s.turnedOn.length + s.turnedOff.length,
+      inUse: s.preset === e.preset && sameKeys(s.turnedOn, e.turnedOn) && sameKeys(s.turnedOff, e.turnedOff),
+    })),
     quickControls: {
       camera: { off: e.cameraOff },
       bluetooth: { off: e.bluetoothOff, switchable: e.supervised === true && hasPro(e) },
@@ -134,6 +141,10 @@ export function buildView(args: {
     activity: args.activity.map((a) => ({ at: a.at.toISOString(), actor: a.actor, action: a.action, detail: a.detail })),
     catalogHash: plan.catalogHash,
   };
+}
+
+function sameKeys(a: string[], b: string[]): boolean {
+  return a.length === b.length && [...a].sort().join("\n") === [...b].sort().join("\n");
 }
 
 function protectionOf(e: Enrollment, profiles: DeviceProfile[]): DeviceState["protection"] {

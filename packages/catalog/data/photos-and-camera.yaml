@@ -36,7 +36,7 @@ entries:
     presets: [maximum]
     impact: low
     manual:
-      path: [Apps, Photos, Show Featured Content]
+      path: [Apps, Photos, Featured Content, Show Featured Content]
       set: "Off"
       undo: "On"
       verify: self

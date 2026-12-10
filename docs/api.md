@@ -125,7 +125,7 @@ Choosing a level, or going back to a saved setup, agrees to that level as it sta
 on nothing waits, and each addition is recorded in `activity` as `level.updated` with
 `{ "added": n, "automatic": true }`. A setting that leaves a level comes off without asking.
 
-`savedSetups`: `[{ "id", "name", "preset", "own": count of own switches }]`, oldest first, at most 8.
+`savedSetups`: `[{ "id", "name", "preset", "own": count of own switches, "inUse": the phone is set exactly as saved }]`, oldest first, at most 8.
 
 `check`: `confirmed` means the server read it from the phone (shown as done, can't be unticked);
 `notYet` means the phone reports it isn't done; `selfReported` means only the user's answer is

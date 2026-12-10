@@ -52,7 +52,7 @@ export const fixture = catalogOf([
   entry({
     key: "manual.protection.findMy",
     presets: ["basic", "enhanced", "maximum"],
-    enforcement: { kind: "manual", settingsPath: ["Your name", "Find My"], set: "On", verify: "self", readsFrom: null },
+    enforcement: { kind: "manual", settingsPath: ["Your name", "Find My"], set: "On", verify: "self", readsFrom: null, touch: null },
     reversal: { kind: "manual", settingsPath: ["Your name", "Find My"], set: "Off" },
   }),
 ]);

@@ -135,12 +135,14 @@ describe.skipIf(!TEST_DB)("level updates and saved setups, through the HTTP API"
     await call("PUT", "/v1/device/custom", token, { turnedOn: [own.key], turnedOff: [] });
 
     const saved = await call("POST", "/v1/device/saved-setups", token, { name: "  Travel " });
-    expect(saved.json["savedSetups"]).toMatchObject([{ name: "Travel", preset: "enhanced", own: 1 }]);
+    expect(saved.json["savedSetups"]).toMatchObject([{ name: "Travel", preset: "enhanced", own: 1, inUse: true }]);
     const id = saved.json["savedSetups"][0].id as string;
 
-    await call("PUT", "/v1/device/custom", token, { turnedOn: [], turnedOff: [] });
+    const changed = await call("PUT", "/v1/device/custom", token, { turnedOn: [], turnedOff: [] });
+    expect(changed.json["savedSetups"][0].inUse, "one switch differs").toBe(false);
     await call("PUT", "/v1/device/preset", token, { preset: "basic" });
     const applied = await call("POST", `/v1/device/saved-setups/${id}/apply`, token);
+    expect(applied.json["savedSetups"][0].inUse).toBe(true);
     expect(applied.json["preset"]).toBe("enhanced");
     expect(applied.json["custom"]).toEqual({ turnedOn: [own.key], turnedOff: [] });
 

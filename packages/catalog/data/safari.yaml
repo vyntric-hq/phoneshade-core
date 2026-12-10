@@ -221,7 +221,7 @@ entries:
     presets: [maximum]
     impact: low
     manual:
-      path: [Apps, Safari, Highlights]
+      path: [Apps, Safari, Highlights in Reader]
       set: "Off"
       undo: "On"
       verify: self

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentHash": "98951e4fd597a488f378148476f2341f14c7dac1bbbeeb92c5feb3db4630fc42",
+  "contentHash": "9a414a5ab6750cbcc6518942ab73d8f5eba06191e2dcc207fd9d2b858c13b955",
   "appleSchema": {
     "source": "https://github.com/apple/device-management",
     "commit": "9e7fdbe23990b2551c4b29b39bc8b0de956805eb"
@@ -5076,6 +5076,7 @@
         "settingsPath": [
           "Apps",
           "Photos",
+          "Featured Content",
           "Show Featured Content"
         ],
         "set": "Off",
@@ -5088,6 +5089,7 @@
         "settingsPath": [
           "Apps",
           "Photos",
+          "Featured Content",
           "Show Featured Content"
         ],
         "set": "On"
@@ -5948,7 +5950,7 @@
         "settingsPath": [
           "Apps",
           "Safari",
-          "Highlights"
+          "Highlights in Reader"
         ],
         "set": "Off",
         "verify": "self",
@@ -5960,7 +5962,7 @@
         "settingsPath": [
           "Apps",
           "Safari",
-          "Highlights"
+          "Highlights in Reader"
         ],
         "set": "On"
       }
