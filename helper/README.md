@@ -51,6 +51,26 @@ Exit status: 0 finished, 2 paused (run it again), 1 error. Progress is saved in 
 
 ## Releasing
 
+Releases are made by GitHub, not by hand. Push a tag and the `Phone Shade Setup release` workflow (`.github/workflows/setup-release.yml`) tests, builds, signs, notarises and publishes a GitHub release holding `PhoneShadeSetup-<version>.dmg` and its checksum:
+
+```sh
+git tag setup-v1.0.0 && git push origin setup-v1.0.0
+```
+
+The version is the tag's. The workflow needs six secrets in the repository's `mac-release` environment (which only `setup-v*` tags may use), and fails rather than publish anything unsigned:
+
+| Secret | What it is |
+| --- | --- |
+| `MAC_CERT_P12` | The Developer ID Application certificate and its private key, exported from Keychain Access as a .p12, then base64 (`base64 -i cert.p12 | pbcopy`). |
+| `MAC_CERT_PASSWORD` | The password chosen when exporting the .p12. |
+| `MAC_SIGN_IDENTITY` | The identity's full name: `Developer ID Application: <name> (<team id>)`. |
+| `NOTARY_KEY` | The text of an App Store Connect API key (.p8) with the Developer role. |
+| `NOTARY_KEY_ID`, `NOTARY_ISSUER` | That key's ID and the issuer ID shown beside it. |
+
+Running the workflow by hand (Actions, "Run workflow") builds an unsigned test image and keeps it as an artifact for a week. It opens only on the Mac that built it, so it is for checking the pipeline, not for people.
+
+The same script runs on a Mac:
+
 ```sh
 cd helper
 PHONESHADE_SIGN_IDENTITY="Developer ID Application: <name> (<team id>)" \
@@ -64,9 +84,10 @@ PHONESHADE_NOTARY_PROFILE="<notarytool profile>" \
 2. Puts the licence texts in `Contents/Resources/Licenses`: libimobiledevice and its libraries (LGPL-2.1) with a written offer of their source, OpenSSL, go-ios and every other Go module in the command, and this repository's own.
 3. Sets the app's minimum macOS to the newest any bundled part needs.
 4. Signs every library and program, then the app, and checks the signature and that the bundled `idevicebackup2 --version` runs.
-5. Zips with `ditto`, and with a notary profile sends the zip to Apple, staples the ticket to the app and zips again.
+5. With notary credentials, sends the app to Apple and staples the ticket on, so it opens on a Mac that is offline.
+6. Packs a disk image holding the app and a shortcut to Applications, signs it, and with notary credentials has Apple notarise it too.
 
-It leaves `build/PhoneShadeSetup-<version>.zip` and `build/PhoneShadeSetup-<version>.zip.sha256`. The version is `CFBundleShortVersionString` in `mac/Info.plist`.
+It leaves `build/PhoneShadeSetup-<version>.dmg` and `build/PhoneShadeSetup-<version>.dmg.sha256`. The version is `PHONESHADE_VERSION` if set, otherwise `CFBundleShortVersionString` in `mac/Info.plist`.
 
 | Variable | What it is |
 | --- | --- |

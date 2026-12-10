@@ -24,9 +24,9 @@ export function problems(b: Built): string[] {
   for (const [feature, domains] of Object.entries(b.features)) {
     const blocked = new Set(domains);
     for (const name of b.neverBlock) {
-      // A list entry blocks itself and everything under it.
+      // A list entry blocks itself and everything under it, a bare top-level name included.
       const labels = name.split(".");
-      for (let i = 0; i < labels.length - 1; i++) {
+      for (let i = 0; i < labels.length; i++) {
         const suffix = labels.slice(i).join(".");
         if (blocked.has(suffix)) out.push(`${feature} would block ${name} (entry ${suffix})`);
       }

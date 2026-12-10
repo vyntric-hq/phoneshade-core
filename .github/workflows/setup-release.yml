@@ -1,0 +1,110 @@
+name: Phone Shade Setup release
+# Pushing a tag like setup-v1.2.0 builds Phone Shade Setup for Mac, signs it with the
+# Developer ID, has Apple notarise it, and publishes a GitHub release holding
+# PhoneShadeSetup-1.2.0.dmg and its checksum. A tag without the signing secrets fails: an
+# unsigned app is never published. Running the workflow by hand builds an unsigned test
+# image instead and keeps it as a workflow artifact for a week.
+#
+# The signing secrets live in the `mac-release` environment, which only setup-v* tags may use.
+on:
+  push:
+    tags: ["setup-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-image:
+    if: github.ref_type != 'tag'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: helper/core/go.mod
+          cache-dependency-path: helper/core/go.sum
+      - name: The backup tool the app carries inside it
+        run: brew install libimobiledevice
+      - name: Test, build and pack (unsigned)
+        run: helper/release.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: PhoneShadeSetup-unsigned-test
+          path: helper/build/PhoneShadeSetup-*.dmg*
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    if: github.ref_type == 'tag'
+    runs-on: macos-latest
+    timeout-minutes: 120
+    environment: mac-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: helper/core/go.mod
+          cache-dependency-path: helper/core/go.sum
+      - name: The backup tool the app carries inside it
+        run: brew install libimobiledevice
+      - name: Signing identity and notary key
+        env:
+          MAC_CERT_P12: ${{ secrets.MAC_CERT_P12 }}
+          MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          MAC_SIGN_IDENTITY: ${{ secrets.MAC_SIGN_IDENTITY }}
+          NOTARY_KEY: ${{ secrets.NOTARY_KEY }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.NOTARY_ISSUER }}
+        run: |
+          set -eu
+          missing=""
+          [ -n "$MAC_CERT_P12" ] || missing="$missing MAC_CERT_P12"
+          [ -n "$MAC_CERT_PASSWORD" ] || missing="$missing MAC_CERT_PASSWORD"
+          [ -n "$MAC_SIGN_IDENTITY" ] || missing="$missing MAC_SIGN_IDENTITY"
+          [ -n "$NOTARY_KEY" ] || missing="$missing NOTARY_KEY"
+          [ -n "$NOTARY_KEY_ID" ] || missing="$missing NOTARY_KEY_ID"
+          [ -n "$NOTARY_ISSUER" ] || missing="$missing NOTARY_ISSUER"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing from the mac-release environment:$missing. A release must be signed and notarised."
+            exit 1
+          fi
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          password="$(openssl rand -hex 24)"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 7200 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          printf '%s' "$MAC_CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -k "$keychain" -P "$MAC_CERT_PASSWORD" -T /usr/bin/codesign
+          rm -f "$RUNNER_TEMP/cert.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          printf '%s' "$NOTARY_KEY" > "$RUNNER_TEMP/notary.p8"
+          {
+            echo "PHONESHADE_SIGN_IDENTITY=$MAC_SIGN_IDENTITY"
+            echo "PHONESHADE_NOTARY_KEY=$RUNNER_TEMP/notary.p8"
+            echo "PHONESHADE_NOTARY_KEY_ID=$NOTARY_KEY_ID"
+            echo "PHONESHADE_NOTARY_ISSUER=$NOTARY_ISSUER"
+            echo "PHONESHADE_VERSION=${GITHUB_REF_NAME#setup-v}"
+          } >> "$GITHUB_ENV"
+      - name: Test, build, sign, notarise and pack
+        run: helper/release.sh
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cd helper/build
+          dmg="PhoneShadeSetup-$PHONESHADE_VERSION.dmg"
+          spctl --assess --type open --context context:primary-signature -v "$dmg"
+          gh release create "$GITHUB_REF_NAME" "$dmg" "$dmg.sha256" \
+            --title "Phone Shade Setup $PHONESHADE_VERSION" \
+            --notes "Phone Shade Setup for Mac $PHONESHADE_VERSION, signed and notarised. SHA-256: $(cut -d' ' -f1 "$dmg.sha256")"
+      - name: Remove the keys
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/notary.p8"
+          security delete-keychain "$RUNNER_TEMP/release.keychain-db" 2>/dev/null || true

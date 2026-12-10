@@ -237,3 +237,9 @@ The brief asks for lists "bundled with the app and refreshed from a Phone Shade 
 - An update can add to the lists but can't remove a list the app shipped with or shrink one below half its shipped size: that is what an upstream accident looks like.
 - Each file falls back to the app's own copy if the updated one can't be read.
 - Production gets its own publish step (and the same key) in the launch phase.
+
+## Phone Shade Setup is released from GitHub as a disk image
+
+The Mac app is distributed directly, not through the Mac App Store: it runs a bundled command-line tool and talks to a phone over USB, which the App Store sandbox doesn't allow. Pushing a `setup-v<version>` tag builds, signs (Developer ID), notarises and publishes `PhoneShadeSetup-<version>.dmg` as a GitHub release in this public repository; the website's `/mac` page links to it. The signing certificate and notary key are secrets of an environment only those tags can use. A tag without them fails: nothing unsigned is ever published.
+
+The block-list job is one job that builds, checks and signs with this repository's own scripts on plain Node, with nothing installed. An earlier two-job shape signed files handed over by a job that ran third-party packages; rebuilding beside the key, with no packages, removes that hand-over.

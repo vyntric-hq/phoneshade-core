@@ -1,20 +1,27 @@
 #!/bin/sh
 # Builds the copy of "Phone Shade Setup.app" that is given to customers: runs
 # every test, puts idevicebackup2 and the libraries it needs inside the app so
-# nothing depends on Homebrew, adds the licences, signs, and zips.
+# nothing depends on Homebrew, adds the licences, signs, and packs a disk image.
 #
 #   ./release.sh
 #
 #   PHONESHADE_SIGN_IDENTITY   a "Developer ID Application: ..." identity in the
 #                              keychain. Without it the app is signed ad hoc and
 #                              is for testing on this Mac only.
-#   PHONESHADE_NOTARY_PROFILE  a notarytool keychain profile. With it the app is
-#                              sent to Apple and the ticket is stapled on.
+#   PHONESHADE_NOTARY_PROFILE  a notarytool keychain profile. With it the app and
+#                              the disk image are sent to Apple and the tickets
+#                              are stapled on.
+#   PHONESHADE_NOTARY_KEY      instead of a profile (for CI): the path of an App
+#   PHONESHADE_NOTARY_KEY_ID   Store Connect API key (.p8), its key ID, and the
+#   PHONESHADE_NOTARY_ISSUER   issuer ID.
+#   PHONESHADE_VERSION         the version to stamp on the app, e.g. 1.2.0
+#                              (default: the one in mac/Info.plist). The release
+#                              workflow passes the tag's.
 #   PHONESHADE_BACKUP_TOOL     the idevicebackup2 to bundle (default: the one on
 #                              PATH). The app runs on the macOS it was built for
 #                              or later.
 #
-# Leaves build/PhoneShadeSetup-<version>.zip and a .sha256 beside it. Nothing
+# Leaves build/PhoneShadeSetup-<version>.dmg and a .sha256 beside it. Nothing
 # here talks to a phone.
 set -eu
 cd "$(dirname "$0")"
@@ -29,16 +36,35 @@ die() { echo "release: $*" >&2; exit 1; }
 
 identity="${PHONESHADE_SIGN_IDENTITY:-}"
 profile="${PHONESHADE_NOTARY_PROFILE:-}"
-if [ -n "$profile" ] && [ -z "$identity" ]; then
-  die "PHONESHADE_NOTARY_PROFILE is set without PHONESHADE_SIGN_IDENTITY; Apple only notarises an app signed with a Developer ID"
+# How notarytool signs in: a keychain profile, or an API key. Empty: no notarising.
+notary=""
+if [ -n "$profile" ]; then
+  notary="--keychain-profile $profile"
+elif [ -n "${PHONESHADE_NOTARY_KEY:-}" ]; then
+  [ -f "$PHONESHADE_NOTARY_KEY" ] || die "PHONESHADE_NOTARY_KEY is not a file"
+  [ -n "${PHONESHADE_NOTARY_KEY_ID:-}" ] && [ -n "${PHONESHADE_NOTARY_ISSUER:-}" ] \
+    || die "PHONESHADE_NOTARY_KEY needs PHONESHADE_NOTARY_KEY_ID and PHONESHADE_NOTARY_ISSUER"
+  notary="--key $PHONESHADE_NOTARY_KEY --key-id $PHONESHADE_NOTARY_KEY_ID --issuer $PHONESHADE_NOTARY_ISSUER"
+fi
+if [ -n "$notary" ] && [ -z "$identity" ]; then
+  die "notarising was asked for without PHONESHADE_SIGN_IDENTITY; Apple only notarises an app signed with a Developer ID"
 fi
 tool="${PHONESHADE_BACKUP_TOOL:-$(command -v idevicebackup2 || true)}"
 [ -n "$tool" ] && [ -x "$tool" ] || die "idevicebackup2 was not found; install libimobiledevice or set PHONESHADE_BACKUP_TOOL"
 
 ./build.sh test
+if [ -n "${PHONESHADE_VERSION:-}" ]; then
+  case "$PHONESHADE_VERSION" in
+    *[!0-9.]* | .* | *. | *..*) die "PHONESHADE_VERSION must be digits and dots, like 1.2.0" ;;
+  esac
+  /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $PHONESHADE_VERSION" "$app/Contents/Info.plist" \
+    && /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $PHONESHADE_VERSION" "$app/Contents/Info.plist" \
+    || die "could not stamp the version"
+fi
 version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" \
   || die "could not read the version from Info.plist"
 zip="$out/PhoneShadeSetup-$version.zip"
+dmg="$out/PhoneShadeSetup-$version.dmg"
 
 # linked FILE: the libraries FILE loads that are neither part of macOS nor
 # already inside the app.
@@ -188,32 +214,53 @@ codesign --verify --deep --strict "$app" || die "the signature on the app does n
 # Does not look for a phone; it shows the relocated tool finds its libraries.
 "$macos/idevicebackup2" --version || die "the bundled idevicebackup2 does not run"
 
-echo "== zip"
-pack() {
-  rm -f "$zip"
-  ditto -c -k --keepParent "$app" "$zip" || die "could not zip the app"
-}
-pack
-if [ -n "$profile" ]; then
-  echo "== notarising (waits for Apple, up to an hour)"
-  if ! xcrun notarytool submit "$zip" --keychain-profile "$profile" --wait --timeout 1h > "$out/notary.log" 2>&1; then
+# submit FILE: sends FILE to Apple and waits for the answer.
+submit() {
+  echo "== notarising $(basename "$1") (waits for Apple, up to an hour)"
+  # shellcheck disable=SC2086 # $notary is a list of options
+  if ! xcrun notarytool submit "$1" $notary --wait --timeout 1h > "$out/notary.log" 2>&1; then
     cat "$out/notary.log" >&2
-    die "could not send the app to Apple, or Apple did not answer within the hour"
+    die "could not send $(basename "$1") to Apple, or Apple did not answer within the hour"
   fi
   cat "$out/notary.log"
-  grep -q 'status: Accepted' "$out/notary.log" \
-    || die "Apple did not accept the app; see: xcrun notarytool log <id from above> --keychain-profile $profile"
-  xcrun stapler staple "$app" || die "could not staple the notarisation ticket to the app"
-  # The zip has to hold the stapled app.
-  pack
-fi
-(cd "$out" && shasum -a 256 "$(basename "$zip")" > "$(basename "$zip").sha256") || die "could not write the checksum"
+  grep -q 'status: Accepted' "$out/notary.log" || die "Apple did not accept $(basename "$1"); see: xcrun notarytool log <id from above>"
+}
 
-echo "built: $zip (macOS $needs or later, $(uname -m) only)"
+if [ -n "$notary" ]; then
+  # The app first, so its ticket is stapled on before it goes into the disk image
+  # and it opens on a Mac that is offline.
+  rm -f "$zip"
+  ditto -c -k --keepParent "$app" "$zip" || die "could not zip the app"
+  submit "$zip"
+  xcrun stapler staple "$app" || die "could not staple the notarisation ticket to the app"
+  rm -f "$zip"
+fi
+
+echo "== disk image"
+# What the person sees on opening it: the app, and Applications to drag it to.
+stage="$out/dmg"
+rm -rf "$stage" "$dmg"
+mkdir -p "$stage"
+ditto "$app" "$stage/Phone Shade Setup.app" || die "could not copy the app"
+ln -s /Applications "$stage/Applications"
+hdiutil create -volname "Phone Shade Setup" -srcfolder "$stage" -fs HFS+ -format UDZO -ov "$dmg" > /dev/null \
+  || die "could not make the disk image"
+rm -rf "$stage"
+if [ -n "$identity" ]; then
+  codesign --force --timestamp -s "$identity" "$dmg" || die "could not sign the disk image"
+fi
+if [ -n "$notary" ]; then
+  submit "$dmg"
+  xcrun stapler staple "$dmg" || die "could not staple the notarisation ticket to the disk image"
+fi
+hdiutil verify "$dmg" > /dev/null || die "the disk image does not verify"
+(cd "$out" && shasum -a 256 "$(basename "$dmg")" > "$(basename "$dmg").sha256") || die "could not write the checksum"
+
+echo "built: $dmg (macOS $needs or later, $(uname -m) only)"
 if [ -z "$identity" ]; then
   echo "NOT FOR CUSTOMERS: signed ad hoc, so this build is for testing on this Mac only."
   echo "Set PHONESHADE_SIGN_IDENTITY and PHONESHADE_NOTARY_PROFILE for a build other Macs will open."
-elif [ -z "$profile" ]; then
+elif [ -z "$notary" ]; then
   echo "NOT FOR CUSTOMERS: signed but not notarised, so other Macs will refuse to open it."
-  echo "Set PHONESHADE_NOTARY_PROFILE as well."
+  echo "Set PHONESHADE_NOTARY_PROFILE (or the PHONESHADE_NOTARY_KEY trio) as well."
 fi

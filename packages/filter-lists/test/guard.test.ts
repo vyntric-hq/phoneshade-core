@@ -16,6 +16,7 @@ describe("the check before lists are shipped or signed", () => {
       "ads would block itunes.apple.com (entry apple.com)",
     ]);
     expect(problems({ features: { ads: ["quad9.net"] }, previous: {}, neverBlock })).toEqual(["ads would block dns.quad9.net (entry quad9.net)"]);
+    expect(problems({ features: { ads: ["com"] }, previous: {}, neverBlock: ["apple.com"] })).toEqual(["ads would block apple.com (entry com)"]);
   });
 
   it("stops a list that balloons or collapses overnight, but lets small lists move", () => {

@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { encodeList, parseDomains } from "./format.js";
-import { problems } from "./guard.js";
+import { encodeList, parseDomains } from "./format.ts";
+import { problems } from "./guard.ts";
 
 /**
  * Downloads the upstream lists, builds one PSBL file per filtering feature into the Swift

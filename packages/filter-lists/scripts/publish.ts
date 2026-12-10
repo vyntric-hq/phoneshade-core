@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { decodeList, parseDomains } from "./format.ts";
+import { decodeList, encodeList, parseDomains } from "./format.ts";
 import { problems } from "./guard.ts";
 import { buildManifest, signManifest } from "./manifest.ts";
 
@@ -34,9 +34,9 @@ const lists = readdirSync(LISTS)
   .map((f) => ({ name: f.replace(/\.bin$/, ""), bytes: readFileSync(join(LISTS, f)) }));
 if (lists.length === 0) throw new Error(`no lists in ${LISTS}; run build-lists first`);
 
-// The files may come from another job that ran other people's code, so nothing about them
-// is taken on trust. They are held to what this checkout says: exactly the committed set of
-// lists, the allow list exactly as written here, and the same checks the build ran.
+// Checked again here, right before signing, whoever built the files: exactly the committed
+// set of lists, each in the one form the builder writes, the allow list exactly as written
+// in this checkout, and the same checks the build ran.
 const source = (name: string) => readFileSync(join(here, "..", "sources", name), "utf8");
 const committed = JSON.parse(readFileSync(join(LISTS, "..", "lists-manifest.json"), "utf8")) as { lists: Record<string, { entries: number }> };
 const expected = Object.keys(committed.lists).sort();
@@ -44,7 +44,12 @@ if (lists.map((l) => l.name).join() !== expected.join()) throw new Error(`expect
 const decoded = Object.fromEntries(lists.map((l) => [l.name, decodeList(l.bytes)]));
 const { allow = [], ...features } = decoded;
 const allowed = [...new Set(parseDomains(source("allow.txt")))].sort();
-if ([...allow].sort().join() !== allowed.join()) throw new Error("the allow list isn't the one in sources/allow.txt");
+for (const l of lists) {
+  if (!encodeList(decoded[l.name]!).equals(l.bytes)) throw new Error(`${l.name} isn't in the form the builder writes`);
+  // Each entry exactly as the parser would give it back: lowercase ASCII, a domain, nothing else.
+  if (JSON.stringify(parseDomains(decoded[l.name]!.join("\n"))) !== JSON.stringify(decoded[l.name])) throw new Error(`${l.name} holds something that isn't a plain lowercase domain`);
+}
+if (JSON.stringify([...allow].sort()) !== JSON.stringify(allowed)) throw new Error("the allow list isn't the one in sources/allow.txt");
 const wrong = problems({
   features,
   previous: Object.fromEntries(Object.entries(committed.lists).map(([f, l]) => [f, l.entries])),
