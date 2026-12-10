@@ -52,8 +52,12 @@ private final class FakeServer: Sendable {
 struct ListUpdatesTests {
     private let server = FakeServer()
 
-    private func updater(store: InstalledLists, bundled: URL? = nil) -> ListUpdater {
-        ListUpdater(server: URL(string: "https://api.test")!, store: store, bundled: bundled, publicKey: server.publicKey, fetch: server.fetch)
+    private static let today = try! Date("2026-12-10T12:00:00Z", strategy: .iso8601)
+
+    private func updater(store: InstalledLists, bundled: URL? = nil, shippedAt: Date? = nil) -> ListUpdater {
+        ListUpdater(
+            server: URL(string: "https://api.test")!, store: store, bundled: bundled, publicKey: server.publicKey,
+            shippedAt: shippedAt, now: Self.today, fetch: server.fetch)
     }
 
     private func store() throws -> InstalledLists { InstalledLists(root: try Fixture.temporaryDirectory().appendingPathComponent("lists")) }
@@ -114,7 +118,7 @@ struct ListUpdatesTests {
         try server.publish(["allow": [], "trackers": ["t0.example", "t1.example"]], issuedAt: "2026-12-11T00:00:00Z")
         #expect(await updater(store: store, bundled: bundled).run() == .refused("trackers shrank too far"))
 
-        try server.publish(["allow": [], "trackers": (0..<6).map { "t\($0).example" }], issuedAt: "2026-12-12T00:00:00Z")
+        try server.publish(["allow": [], "trackers": (0..<6).map { "t\($0).example" }], issuedAt: "2026-12-11T06:00:00Z")
         guard case .updated = await updater(store: store, bundled: bundled).run() else { Issue.record("a smaller but plausible list is fine"); return }
     }
 
@@ -129,6 +133,27 @@ struct ListUpdatesTests {
         server.goDown()
         #expect(await updater(store: store).run() == .unreachable)
         #expect(store.current == inUse)
+    }
+
+    @Test func neverInstallsASetOlderThanTheAppsOwnOrDatedInTheFuture() async throws {
+        let store = try store()
+        let shipped = try Date("2026-12-08T00:00:00Z", strategy: .iso8601)
+        try server.publish(["trackers": ["a.example"]], issuedAt: "2026-12-07T00:00:00Z")
+        #expect(await updater(store: store, shippedAt: shipped).run() == .upToDate, "a server can't hand a fresh install an old signed set")
+        #expect(store.directory == nil)
+
+        try server.publish(["trackers": ["a.example"]], issuedAt: "2027-06-01T00:00:00Z")
+        #expect(await updater(store: store, shippedAt: shipped).run() == .refused("dated in the future"))
+
+        try server.publish(["trackers": ["a.example"]], issuedAt: "2026-12-09T00:00:00Z")
+        guard case .updated = await updater(store: store, shippedAt: shipped).run() else { Issue.record("newer than shipped installs"); return }
+        // The app is updated and now ships newer lists than the download: the download steps aside.
+        #expect(store.directory(newerThan: shipped) != nil)
+        #expect(store.directory(newerThan: Self.today) == nil)
+    }
+
+    @Test func theShippedListsSayWhenTheyWereBuilt() {
+        #expect(FilterRules.bundledListsBuiltAt != nil)
     }
 
     @Test func aDamagedUpdateFallsBackToTheAppsOwnCopyOfThatList() throws {

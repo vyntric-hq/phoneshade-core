@@ -88,4 +88,14 @@ extension FilterRules {
     public static var bundledListsDirectory: URL? {
         Bundle.module.url(forResource: "lists", withExtension: nil)
     }
+
+    /// When the shipped lists were built, from the manifest written beside them.
+    public static let bundledListsBuiltAt: Date? = {
+        struct Manifest: Decodable { var builtAt: String }
+        guard let url = Bundle.module.url(forResource: "lists-manifest", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let manifest = try? JSONDecoder().decode(Manifest.self, from: data)
+        else { return nil }
+        return try? Date(manifest.builtAt, strategy: Date.ISO8601FormatStyle(includingFractionalSeconds: true))
+    }()
 }

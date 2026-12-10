@@ -73,12 +73,17 @@ describe.skipIf(!TEST_DB)("level updates and saved setups, through the HTTP API"
     expect(waiting.json["items"].skipped).toContainEqual({ key: added, reason: "waiting_for_you" });
     expect(installs(), "nothing new reaches the phone before the yes").toBe(0);
 
-    const agreed = await call("POST", "/v1/device/level-update/agree", token);
+    const other = await call("POST", "/v1/device/level-update/agree", token, { keys: ["something.the.app.never.showed"] });
+    expect(other.json["levelUpdate"].waiting, "a yes covers only what was shown").toEqual([added]);
+    expect(installs()).toBe(0);
+    expect((await call("POST", "/v1/device/level-update/agree", token, {})).status).toBe(400);
+
+    const agreed = await call("POST", "/v1/device/level-update/agree", token, { keys: [added] });
     expect(agreed.json["levelUpdate"].waiting).toEqual([]);
     expect(installs()).toBe(1);
     expect(agreed.json["activity"][0]).toMatchObject({ actor: "you", action: "level.updated", detail: { added: 1 } });
 
-    const again = await call("POST", "/v1/device/level-update/agree", token);
+    const again = await call("POST", "/v1/device/level-update/agree", token, { keys: [added] });
     expect(installs(), "a second yes changes nothing").toBe(0);
     expect(again.json["activity"].filter((a: any) => a.action === "level.updated")).toHaveLength(1);
   });
@@ -105,6 +110,23 @@ describe.skipIf(!TEST_DB)("level updates and saved setups, through the HTTP API"
     await call("PUT", "/v1/device/preset", token, { preset: "maximum" });
     const back = await call("PUT", "/v1/device/preset", token, { preset: "enhanced" });
     expect(back.json["levelUpdate"].waiting).toEqual([]);
+  });
+
+  it("going back to a saved setup on the same level agrees to nothing new; a setting that left the level is asked about again", async () => {
+    const { added, older } = beforeAndAfter();
+    h = makeApp(sql, { catalog: older });
+    const token = await enrolledPhone();
+    const id = (await call("POST", "/v1/device/saved-setups", token, { name: "Everyday" })).json["savedSetups"][0].id as string;
+    h = makeApp(sql); // the level gains a setting
+
+    const applied = await call("POST", `/v1/device/saved-setups/${id}/apply`, token);
+    expect(applied.json["levelUpdate"].waiting, "still waiting for a yes").toEqual([added]);
+    await call("POST", "/v1/device/level-update/agree", token, { keys: [added] });
+
+    h = makeApp(sql, { catalog: older }); // it leaves the level...
+    await call("POST", "/v1/device/refresh", token);
+    h = makeApp(sql); // ...and comes back
+    expect((await call("POST", "/v1/device/refresh", token)).json["levelUpdate"].waiting).toEqual([added]);
   });
 
   it("saves a setup under a name, goes back to it, replaces it by name, and removes it", async () => {

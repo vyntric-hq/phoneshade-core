@@ -51,6 +51,7 @@ describe.skipIf(!TEST_DB)("block lists: CI publishes, phones fetch", () => {
   it("serves a published manifest exactly as signed, and its files by hash, cacheable for good", async () => {
     const trackers = list("tracker.example");
     expect(await (await upload(trackers)).json()).toEqual({ sha256: sha(trackers) });
+    expect((await h.app.request(`/v1/filter-lists/files/${sha(trackers)}`)).status, "uploaded isn't published").toBe(404);
     const manifest = manifestOf({ trackers }, "2026-12-10T00:00:00Z");
     const published = await publish(manifest);
     expect(published.json).toEqual({ outcome: "published" });
@@ -80,6 +81,9 @@ describe.skipIf(!TEST_DB)("block lists: CI publishes, phones fetch", () => {
     expect((await upload(list("a.example"), null)).status).toBe(401);
     expect((await upload(Buffer.from("not a list at all"))).status).toBe(400);
     expect((await upload(Buffer.alloc(0))).status).toBe(400);
+    const lying = list("a.example");
+    lying.writeUInt32LE(1_000_000, 8);
+    expect((await upload(lying)).status, "a header that claims more entries than there is room for").toBe(400);
 
     const first = list("first.example");
     const second = list("second.example");

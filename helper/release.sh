@@ -165,6 +165,10 @@ needs="$(for file in "$macos"/* "$frameworks"/*.dylib; do
   otool -l "$file" | awk '/LC_BUILD_VERSION/ { build = 1 } build && $1 == "minos" { print $2; exit }'
 done | sort -t. -k1,1n -k2,2n | tail -1)"
 [ -n "$needs" ] || die "could not read which macOS the bundled programs need"
+# A customer build ignores the developer overrides (ProcessRunner.locate).
+if [ -n "${PHONESHADE_SIGN_IDENTITY:-}" ]; then
+	/usr/libexec/PlistBuddy -c "Add :PSCustomerBuild bool true" "$app/Contents/Info.plist"
+fi
 /usr/libexec/PlistBuddy -c "Set :LSMinimumSystemVersion $needs" "$app/Contents/Info.plist" \
   || die "could not set the minimum macOS in Info.plist"
 

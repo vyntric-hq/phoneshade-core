@@ -22,10 +22,10 @@ let package = Package(
         .target(
             name: "PhoneShadeFilterKit",
             path: "swift/Sources/PhoneShadeFilterKit",
-            // The manifest records where each list came from, for auditors; the filter doesn't read it.
-            exclude: ["Resources/lists-manifest.json"],
-            // Copied as a folder so list files keep their names and stay memory-mappable.
-            resources: [.copy("Resources/lists")]
+            // Copied as a folder so list files keep their names and stay memory-mappable. The
+            // manifest records where each list came from and when they were built: an update
+            // older than that is never used.
+            resources: [.copy("Resources/lists"), .copy("Resources/lists-manifest.json")]
         ),
         .testTarget(
             name: "PhoneShadeCatalogTests",

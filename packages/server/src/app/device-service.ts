@@ -230,14 +230,21 @@ export class DeviceService {
     });
   }
 
-  /** The person says yes to the settings their level has gained. Safe to repeat. */
-  async agreeToLevelUpdate(deviceToken: string): Promise<DeviceState | null> {
+  /**
+   * The person says yes to settings their level has gained: exactly the ones named, which
+   * are the ones their app showed them. Anything else that is waiting (an older app may not
+   * know how to describe it) keeps waiting. Safe to repeat.
+   */
+  async agreeToLevelUpdate(deviceToken: string, shown: readonly string[]): Promise<DeviceState | null> {
     return this.mutate(deviceToken, async (tx, e) => {
       if (isCurrent(this.d.catalog, e)) return;
-      const keys = levelKeys(this.d.catalog, e.preset);
-      const before = new Set(e.agreedKeys ?? keys);
-      await enrollments.updateEnrollment(tx, e.id, { agreedKeys: keys });
-      await audit(tx, e.id, "you", "level.updated", { added: keys.filter((k) => !before.has(k)).length });
+      const level = levelKeys(this.d.catalog, e.preset);
+      const before = new Set(e.agreedKeys ?? level);
+      const yes = new Set(shown);
+      const agreed = level.filter((k) => before.has(k) || yes.has(k));
+      const added = agreed.filter((k) => !before.has(k)).length;
+      await enrollments.updateEnrollment(tx, e.id, { agreedKeys: agreed });
+      if (added > 0) await audit(tx, e.id, "you", "level.updated", { added });
     });
   }
 
@@ -274,7 +281,10 @@ export class DeviceService {
       const customizable = new Set(this.d.catalog.entries.filter((x) => x.customizable).map((x) => x.key));
       const turnedOn = saved.turnedOn.filter((k) => customizable.has(k));
       const turnedOff = saved.turnedOff.filter((k) => customizable.has(k) && !turnedOn.includes(k));
-      await enrollments.updateEnrollment(tx, e.id, { preset: saved.preset, turnedOn, turnedOff, agreedKeys: levelKeys(this.d.catalog, saved.preset) });
+      // Moving to another level is choosing it as it stands, as with any level change. Staying
+      // on the same one agrees to nothing new: what was waiting keeps waiting.
+      const agreed = saved.preset === e.preset ? {} : { agreedKeys: levelKeys(this.d.catalog, saved.preset) };
+      await enrollments.updateEnrollment(tx, e.id, { preset: saved.preset, turnedOn, turnedOff, ...agreed });
       await audit(tx, e.id, "you", "setup.applied", { preset: saved.preset });
     });
   }
@@ -762,7 +772,15 @@ export class DeviceService {
    * phone set to update by itself takes the level's new settings and says so.
    */
   private async settleLevel(tx: TxSql, e: Enrollment): Promise<Enrollment> {
-    if (e.agreedKeys !== null && (!e.autoUpdate || isCurrent(this.d.catalog, e))) return e;
+    if (e.agreedKeys !== null && !e.autoUpdate) {
+      // A setting that left the level is forgotten, so if it ever comes back it is asked about again.
+      const level = new Set(levelKeys(this.d.catalog, e.preset));
+      const kept = e.agreedKeys.filter((k) => level.has(k));
+      if (kept.length === e.agreedKeys.length) return e;
+      await enrollments.updateEnrollment(tx, e.id, { agreedKeys: kept });
+      return { ...e, agreedKeys: kept };
+    }
+    if (e.agreedKeys !== null && isCurrent(this.d.catalog, e)) return e;
     const keys = levelKeys(this.d.catalog, e.preset);
     await enrollments.updateEnrollment(tx, e.id, { agreedKeys: keys });
     if (e.agreedKeys !== null) {

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { inTx, type Sql } from "../db.js";
-import { MAX_LIST_BYTES, verifyManifest } from "../domain/list-manifest.js";
+import { type ListManifest, MAX_LIST_BYTES, verifyManifest } from "../domain/list-manifest.js";
 import * as store from "../store/filter-lists.js";
 
 export type PublishOutcome = "published" | "unchanged" | "not_configured" | "bad_signature" | "missing_files" | "older";
@@ -22,7 +22,7 @@ export class FilterLists {
 
   /** Stores one list file and says what it is called from now on: its SHA-256. */
   async upload(bytes: Buffer): Promise<{ sha256: string } | null> {
-    if (bytes.length === 0 || bytes.length > MAX_LIST_BYTES || bytes.toString("ascii", 0, 4) !== "PSBL") return null;
+    if (!looksLikeList(bytes)) return null;
     const sha256 = createHash("sha256").update(bytes).digest("hex");
     await store.putFile(this.d.sql, sha256, bytes);
     return { sha256 };
@@ -55,7 +55,17 @@ export class FilterLists {
     return m ? { manifest: m.manifest, signature: m.signature } : null;
   }
 
-  file(sha256: string): Promise<Buffer | null> {
+  /** One file of the manifest in force. A file that was only uploaded, or belongs to an older manifest, isn't served. */
+  async file(sha256: string): Promise<Buffer | null> {
+    const m = await store.currentManifest(this.d.sql);
+    // The stored text was checked when it was published.
+    if (!m || !(JSON.parse(m.manifest) as ListManifest).lists.some((l) => l.sha256 === sha256)) return null;
     return store.getFile(this.d.sql, sha256);
   }
+}
+
+/** A PSBL file whose header agrees with its length: magic, version 1, a count, and room for that many offsets. */
+function looksLikeList(bytes: Buffer): boolean {
+  if (bytes.length < 12 || bytes.length > MAX_LIST_BYTES || bytes.toString("ascii", 0, 4) !== "PSBL") return false;
+  return bytes.readUInt32LE(4) === 1 && 12 + 4 * bytes.readUInt32LE(8) <= bytes.length;
 }

@@ -1,0 +1,30 @@
+# A block list that would cut off any of these, or a whole domain above them, is not built or
+# signed: the daily run stops and a person looks. These are the places a poisoned or broken
+# upstream list would hurt most. Subdomains (ads.apple.com) may still be blocked. CC0.
+apple.com
+icloud.com
+icloud-content.com
+mzstatic.com
+cdn-apple.com
+apple-cloudkit.com
+itunes.apple.com
+phoneshade.app
+dns.quad9.net
+google.com
+gmail.com
+googleapis.com
+youtube.com
+microsoft.com
+live.com
+office.com
+amazon.com
+paypal.com
+stripe.com
+chase.com
+bankofamerica.com
+wellsfargo.com
+whatsapp.net
+whatsapp.com
+signal.org
+wikipedia.org
+github.com

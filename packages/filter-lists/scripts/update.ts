@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { encodeList, parseDomains } from "./format.js";
+import { problems } from "./guard.js";
 
 /**
  * Downloads the upstream lists, builds one PSBL file per filtering feature into the Swift
@@ -64,6 +65,16 @@ const FEATURES: Record<string, string[]> = {
   scams: d("hagezi-fake"),
 };
 
+// Checked against the last lists a person committed, before anything is written.
+const MANIFEST = join(OUT, "..", "lists-manifest.json");
+const committed = JSON.parse(readFileSync(MANIFEST, "utf8")) as { lists: Record<string, { entries: number }> };
+const wrong = problems({
+  features: Object.fromEntries(Object.entries(FEATURES).map(([f, domains]) => [f, domains.filter((x) => !allow.has(x))])),
+  previous: Object.fromEntries(Object.entries(committed.lists).map(([f, l]) => [f, l.entries])),
+  neverBlock: parseDomains(local("never-block.txt")),
+});
+if (wrong.length > 0) throw new Error(`These lists are not safe to ship:\n  ${wrong.join("\n  ")}`);
+
 mkdirSync(OUT, { recursive: true });
 const manifest: Record<string, unknown> = { builtAt: new Date().toISOString(), sources: [], lists: {} };
 for (const [feature, domains] of Object.entries(FEATURES)) {
@@ -75,5 +86,5 @@ const allowBin = encodeList(allow);
 writeFileSync(join(OUT, "allow.bin"), allowBin);
 (manifest["lists"] as Record<string, unknown>)["allow"] = { entries: allowBin.readUInt32LE(8), bytes: allowBin.length };
 manifest["sources"] = SOURCES.map((s) => ({ ...s, sha256: fetched.get(s.id)!.sha256, entries: fetched.get(s.id)!.domains.length }));
-writeFileSync(join(OUT, "..", "lists-manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(JSON.stringify(manifest["lists"], null, 2));

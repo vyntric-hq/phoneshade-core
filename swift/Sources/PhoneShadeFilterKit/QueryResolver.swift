@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 /// Answers one DNS message: parse it, decide, then either answer as blocked or forward it.
 ///
@@ -10,6 +11,25 @@ public struct QueryResolver: Sendable {
     private let forwarder: any DNSForwarder
     private let isFilteringSuspended: @Sendable () -> Bool
     private let onBlocked: @Sendable (BlockCategory) -> Void
+    private let inFlight = InFlight()
+
+    /// How many lookups may be waiting on the resolver at once. One app flooding lookups
+    /// then gets "try again" for the excess instead of using up the filter's small memory
+    /// allowance and taking every app's lookups down with it.
+    public static let maxInFlight = 256
+
+    /// A count shared by every copy of one resolver.
+    private final class InFlight: Sendable {
+        private let count = Mutex(0)
+        func enter(limit: Int) -> Bool {
+            count.withLock { n in
+                guard n < limit else { return false }
+                n += 1
+                return true
+            }
+        }
+        func leave() { count.withLock { $0 -= 1 } }
+    }
 
     public init(
         rules: FilterRules,
@@ -42,6 +62,8 @@ public struct QueryResolver: Sendable {
             return DNSResponse.blocked(for: query)
         }
 
+        guard inFlight.enter(limit: Self.maxInFlight) else { return DNSResponse.answer(for: query, code: .serverFailure) }
+        defer { inFlight.leave() }
         do {
             return try await forwarder.forward(message)
         } catch {

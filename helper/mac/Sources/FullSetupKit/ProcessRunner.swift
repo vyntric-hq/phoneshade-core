@@ -13,7 +13,12 @@ public struct ProcessRunner: SetupRunning {
     }
 
     /// Finds the command: inside the app, or where a developer says it is.
+    ///
+    /// A build made for customers (`release.sh` with a signing identity marks it
+    /// `PSCustomerBuild`) ignores every override: any program running as the same person can
+    /// set environment variables for apps, and this one is handed the backup password.
     public static func locate(bundle: Bundle = .main, environment: [String: String] = ProcessInfo.processInfo.environment) -> ProcessRunner? {
+        let environment = (bundle.object(forInfoDictionaryKey: "PSCustomerBuild") as? Bool) == true ? [:] : environment
         var extra: [String] = []
         if let device = environment["PHONESHADE_SETUP_DEVICE"] { extra += ["--device", device] }
         if let scenario = environment["PHONESHADE_SETUP_SCENARIO"] { extra += ["--fake-scenario", scenario] }

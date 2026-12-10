@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildManifest, signManifest } from "./manifest.js";
+import { buildManifest, signManifest } from "./manifest.ts";
 
 /**
  * Signs the lists `build-lists` just wrote and hands them to a management server, which

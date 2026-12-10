@@ -45,6 +45,8 @@ const checklistBody = z.object({ state: z.enum(["todo", "done", "skipped", "late
 const activityQuery = z.object({ before: z.string().regex(/^\d{1,18}$/).optional(), limit: z.coerce.number().int().min(1).max(100).default(50) });
 const itemKeys = z.array(z.string().regex(/^[a-z]+(\.[a-zA-Z0-9]+)+$/).max(100)).max(300);
 const customBody = z.object({ turnedOn: itemKeys, turnedOff: itemKeys }).strict();
+/** The settings the app showed the person, by key. */
+const agreeBody = z.object({ keys: z.array(z.string().min(1).max(120)).min(1).max(500) }).strict();
 const onBody = z.object({ on: z.boolean() }).strict();
 /** A name the person typed: trimmed, one line, short enough for a row in the app. */
 const savedSetupBody = z
@@ -161,7 +163,7 @@ export function createApp(d: HttpDeps): Hono {
     const body = customBody.parse(await jsonBody(c));
     return d.service.setCustom(t, body.turnedOn, body.turnedOff);
   }));
-  app.post("/v1/device/level-update/agree", device((t) => d.service.agreeToLevelUpdate(t)));
+  app.post("/v1/device/level-update/agree", device(async (t, c) => d.service.agreeToLevelUpdate(t, agreeBody.parse(await jsonBody(c)).keys)));
   app.put("/v1/device/level-update/automatic", device(async (t, c) => d.service.setAutoUpdate(t, onBody.parse(await jsonBody(c)).on)));
   app.post("/v1/device/saved-setups", device(async (t, c) => d.service.saveSetup(t, savedSetupBody.parse(await jsonBody(c)).name)));
   app.post("/v1/device/saved-setups/:id/apply", device((t, c) => d.service.applySetup(t, savedSetupId(c))));
@@ -291,13 +293,15 @@ export function createApp(d: HttpDeps): Hono {
   }));
   // No token: every phone gets the same public lists, and nothing ties a fetch to a phone.
   app.get("/v1/filter-lists", async (c) => {
-    const tooMany = await limited(c, "lists", 3600, 60);
+    const tooMany = await limited(c, "lists", 3600, 120);
     if (tooMany) return tooMany;
     const current = await d.lists.current();
     return current ? c.json(current) : c.json({ error: "not_found" }, 404);
   });
   app.get("/v1/filter-lists/files/:sha256", async (c) => {
-    const tooMany = await limited(c, "lists", 3600, 60);
+    // Its own, roomier allowance: one refresh is up to ten files, and a whole household or
+    // office shares an address.
+    const tooMany = await limited(c, "list-files", 3600, 600);
     if (tooMany) return tooMany;
     const sha256 = c.req.param("sha256");
     const bytes = /^[0-9a-f]{64}$/.test(sha256) ? await d.lists.file(sha256) : null;

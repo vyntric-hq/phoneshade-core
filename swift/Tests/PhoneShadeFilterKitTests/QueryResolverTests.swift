@@ -96,4 +96,32 @@ struct QueryResolverTests {
         #expect(await resolver(forwarder).respond(to: Data([1, 2, 3])) == nil)
         #expect(forwarder.queries.isEmpty)
     }
+
+    /// A resolver that never answers until told to.
+    private final class StuckForwarder: DNSForwarder, @unchecked Sendable {
+        private let gate = AsyncStream<Void>.makeStream()
+        func forward(_ message: Data) async throws -> Data {
+            for await _ in gate.stream { break }
+            throw URLError(.timedOut)
+        }
+        func release() { gate.continuation.finish() }
+    }
+
+    @Test func aFloodOfLookupsGetsTryAgainInsteadOfPilingUp() async throws {
+        let stuck = StuckForwarder()
+        let resolver = QueryResolver(rules: .empty, forwarder: stuck, isFilteringSuspended: { false }, onBlocked: { _ in })
+        let waiting = (0..<QueryResolver.maxInFlight).map { n in
+            Task { await resolver.respond(to: Fixture.query("host\(n).example")) }
+        }
+        // Give them all time to reach the resolver.
+        for _ in 0..<50 { await Task.yield() }
+        try await Task.sleep(for: .milliseconds(100))
+        let extra = try #require(await resolver.respond(to: Fixture.query("one-more.example")))
+        #expect(extra[3] & 0x0F == 2, "past the limit: SERVFAIL at once, nothing forwarded")
+        stuck.release()
+        for task in waiting { _ = await task.value }
+        // With the queue drained, lookups are taken again.
+        let after = try #require(await resolver.respond(to: Fixture.query("later.example")))
+        #expect(after[3] & 0x0F == 2)
+    }
 }

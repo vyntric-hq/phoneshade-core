@@ -101,6 +101,13 @@ public struct InstalledLists: Sendable {
         current.map { root.appendingPathComponent($0.folder, isDirectory: true) }
     }
 
+    /// The same, but only if the set is newer than the lists this build of the app shipped
+    /// with: after an app update, an old download must not hide newer shipped lists.
+    public func directory(newerThan shipped: Date?) -> URL? {
+        guard let current, current.issuedAt > (shipped ?? .distantPast) else { return nil }
+        return root.appendingPathComponent(current.folder, isDirectory: true)
+    }
+
     /// Writes a whole set, points `current.json` at it, and removes older sets. Either the
     /// new set is in use afterwards or nothing changed.
     public func install(issuedAt: Date, files: [String: Data]) throws {
@@ -167,13 +174,26 @@ public struct ListUpdater: Sendable {
     /// The lists that came with the app: the floor an update is measured against.
     let bundled: URL?
     let publicKey: String
+    /// When the shipped lists were built. Nothing older is installed, so a server can't hand
+    /// a fresh install an old signed set.
+    let shippedAt: Date?
+    let now: Date
     let fetch: Fetch
 
-    public init(server: URL, store: InstalledLists, bundled: URL?, publicKey: String = ListManifest.publicKey, fetch: @escaping Fetch) {
+    /// A manifest dated further ahead than this is refused: installed, it would outrank
+    /// every honest update until that date.
+    static let clockSlack: TimeInterval = 24 * 60 * 60
+
+    public init(
+        server: URL, store: InstalledLists, bundled: URL?, publicKey: String = ListManifest.publicKey,
+        shippedAt: Date? = FilterRules.bundledListsBuiltAt, now: Date = .now, fetch: @escaping Fetch
+    ) {
         self.server = server
         self.store = store
         self.bundled = bundled
         self.publicKey = publicKey
+        self.shippedAt = shippedAt
+        self.now = now
         self.fetch = fetch
     }
 
@@ -188,8 +208,10 @@ public struct ListUpdater: Sendable {
         guard let manifest = ListManifest.verified(manifest: envelope.manifest, signature: envelope.signature, publicKey: publicKey) else {
             return .refused("signature")
         }
+        guard manifest.issuedAt <= now.addingTimeInterval(Self.clockSlack) else { return .refused("dated in the future") }
         let current = store.current
         if let current, current.issuedAt >= manifest.issuedAt { return .upToDate }
+        if let shippedAt, manifest.issuedAt <= shippedAt { return .upToDate }
         if let missing = bundledNames().first(where: { name in !manifest.lists.contains { $0.fileName == name } }) {
             return .refused("\(missing) is missing")
         }

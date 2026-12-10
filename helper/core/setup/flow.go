@@ -147,7 +147,12 @@ func (f *Flow) Run(ctx context.Context, req Request) (Result, error) {
 	if err != nil {
 		return Result{}, fmt.Errorf("read saved progress: %w", err)
 	}
-	if !ok || st.Version != StateVersion {
+	if ok && st.Version != StateVersion {
+		// Progress written by another version may record an erased phone. Starting over
+		// would forget that, so stop instead.
+		return Result{}, fmt.Errorf("saved progress is from another version of Phone Shade Setup (%d, this is %d)", st.Version, StateVersion)
+	}
+	if !ok {
 		now := f.clock.Now()
 		st = State{Version: StateVersion, Step: StepConnect, StartedAt: now, UpdatedAt: now}
 	}
@@ -415,8 +420,19 @@ func inUse(facts Facts) bool {
 	return facts.Activated && facts.SetupFinished != No
 }
 
+// cloudClockSlack is how far ahead of this Mac's clock a backup date may be and
+// still be believed.
+const cloudClockSlack = 5 * time.Minute
+
+// cloudBackupFresh is whether the last iCloud backup is recent enough to erase
+// on. A date well ahead of this Mac's clock means the clock is wrong, and then
+// "recent" can't be judged: that counts as not fresh, never as fresh.
 func (f *Flow) cloudBackupFresh(facts Facts) bool {
-	return !facts.LastCloudBackup.IsZero() && f.clock.Now().Sub(facts.LastCloudBackup) <= f.cfg.MaxCloudBackupAge
+	if facts.LastCloudBackup.IsZero() {
+		return false
+	}
+	age := f.clock.Now().Sub(facts.LastCloudBackup)
+	return age >= -cloudClockSlack && age <= f.cfg.MaxCloudBackupAge
 }
 
 func (f *Flow) checkLocalBackup(ctx context.Context, b LocalBackup, password string) *Pause {

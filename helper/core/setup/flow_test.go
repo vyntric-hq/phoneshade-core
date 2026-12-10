@@ -836,3 +836,26 @@ func TestAPhoneThatNeverVisiblyRestartsIsGivenItsTimeThenRead(t *testing.T) {
 		t.Fatalf("read the result after %s, before the phone had its %s to restart", waited, r.cfg.Limits.RestoreSettle)
 	}
 }
+
+func TestABackupDatedAheadOfThisMacsClockIsNotTrusted(t *testing.T) {
+	// A Mac whose clock is a week slow sees a recent backup as coming from the future.
+	// That says nothing about how old it really is, so it is never "fresh".
+	r := newRig(t, nil...)
+	r.dev = fakedevice.New(cloudPhone(r.clock.now.Add(6 * 24 * time.Hour)))
+	r.wantPause(r.run(setup.Request{Begin: true}), setup.ReasonCloudBackupStale, setup.StepBackup)
+	if n := r.dev.Count(fakedevice.OpErase); n != 0 {
+		t.Fatalf("erased on a backup it could not date (%d)", n)
+	}
+}
+
+func TestProgressFromAnotherVersionStopsTheFlow(t *testing.T) {
+	r := newRig(t)
+	r.store.st = setup.State{Version: setup.StateVersion + 1, Step: setup.StepErase}
+	r.store.ok = true
+	if _, err := r.runCtx(context.Background(), setup.Request{Begin: true}); err == nil {
+		t.Fatal("progress from another version was thrown away; it may record an erased phone")
+	}
+	if n := r.dev.Count(fakedevice.OpErase); n != 0 {
+		t.Fatalf("erased (%d)", n)
+	}
+}

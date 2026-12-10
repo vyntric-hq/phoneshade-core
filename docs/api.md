@@ -42,7 +42,7 @@ sha256. A 401 means the token is unknown: the app starts setup again.
 | `PUT /v1/device/checklist/{key}` | `{ "state": "todo" \| "done" \| "skipped" \| "later" }` | `DeviceState` |
 | `POST /v1/device/link-code` | | `{ "code": string, "expiresAt": iso }`: a single-use code, good for five minutes, that the app hands to the website so the website learns which phone a signed-in person is holding. The app's token is never shared. |
 | `PUT /v1/device/custom` | `{ "turnedOn": [key], "turnedOff": [key] }` | `DeviceState`. The person's own switches on top of the level; replaces the whole set. 409 `needs_pro` unless the plan is `pro` or `trial`; 400 for unknown keys or items that can't be toggled. |
-| `POST /v1/device/level-update/agree` | | `DeviceState`. Says yes to the settings the level has gained; they go on the phone. Safe to repeat. |
+| `POST /v1/device/level-update/agree` | `{ "keys": [string] }` | `DeviceState`. Says yes to these settings the level has gained (the ones the app showed); they go on the phone. Anything waiting that isn't named keeps waiting. Safe to repeat. |
 | `PUT /v1/device/level-update/automatic` | `{ "on": bool }` | `DeviceState`. Whether new settings in the level apply without asking. |
 | `POST /v1/device/saved-setups` | `{ "name": one line, 1 to 40 characters }` | `DeviceState`. Keeps the current level and own switches under a name; a name already used is replaced. 409 `needs_pro`; 409 `too_many` past 8. |
 | `POST /v1/device/saved-setups/{id}/apply` | | `DeviceState`, back on that setup's level and switches. 409 `unknown_setup`. |
