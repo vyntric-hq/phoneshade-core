@@ -83,7 +83,9 @@ func TestPasswordGoesInTheEnvironmentNotTheArguments(t *testing.T) {
 }
 
 func TestHungToolIsStoppedWhenTimeRunsOut(t *testing.T) {
-	d := stubTool(t, `sleep 30`)
+	// The sleep runs as a child of the stub and keeps its output open, as a real tool's
+	// helper process might: stopping has to reach it too.
+	d := stubTool(t, "sleep 30\ntrue")
 	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
 	defer cancel()
 	start := time.Now()

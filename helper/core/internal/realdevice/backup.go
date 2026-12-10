@@ -42,15 +42,25 @@ func (d *Device) Restore(ctx context.Context, id setup.PhoneID, b setup.LocalBac
 
 var overallProgress = regexp.MustCompile(`\]\s+(\d+)% Finished`)
 
+// stopGrace is how long a tool that was asked to stop is given before it is killed.
+const stopGrace = 20 * time.Second
+
 // tool runs idevicebackup2. The password travels in the environment, never
 // on the command line where other programs could read it. success, when not
 // empty, is the line the tool prints only when the whole operation worked.
 func (d *Device) tool(ctx context.Context, env []string, progress func(float64), success string, args ...string) error {
 	cmd := exec.CommandContext(ctx, d.BackupTool, args...)
 	cmd.Env = append(os.Environ(), env...)
+	// Its own process group, so stopping it also stops anything it started: a child left
+	// holding the output open would keep this waiting long after the tool itself was gone.
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	// Ask it to stop cleanly so it can close the backup, then insist.
-	cmd.Cancel = func() error { return cmd.Process.Signal(syscall.SIGINT) }
-	cmd.WaitDelay = 20 * time.Second
+	cmd.Cancel = func() error {
+		group := -cmd.Process.Pid
+		time.AfterFunc(stopGrace, func() { _ = syscall.Kill(group, syscall.SIGKILL) })
+		return syscall.Kill(group, syscall.SIGINT)
+	}
+	cmd.WaitDelay = stopGrace
 	out, err := cmd.StdoutPipe()
 	if err != nil {
 		return err
