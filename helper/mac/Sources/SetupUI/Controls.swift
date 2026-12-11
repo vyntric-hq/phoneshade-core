@@ -67,6 +67,30 @@ struct StepList: View {
     }
 }
 
+/// What the person gets: each line led by a tick.
+struct PointList: View {
+    let points: [String]
+    let theme: Theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.snug) {
+            ForEach(points, id: \.self) { point in
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.snug) {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(theme.onAccent)
+                        .frame(width: Layout.stepDisc, height: Layout.stepDisc)
+                        .background(Circle().fill(theme.accent))
+                        .accessibilityHidden(true)
+                    Text(Marked.text(point))
+                        .font(Typography.body)
+                        .lineSpacing(Typography.bodyLeading)
+                }
+            }
+        }
+    }
+}
+
 /// How far along a long job is, with the number beside it.
 struct ProgressBar: View {
     let fraction: Double

@@ -100,7 +100,7 @@ private let everyScreen: [Screen] = [
     .starting, .connect(.notConnected), .connect(.locked), .connect(.moreThanOne), .connect(.differentPhone),
     .blocked(.managedBySomeoneElse("Acme")), .blocked(.managedBySomeoneElse("")), .blocked(.needsUpdate), .blocked(.notSetUp),
     .blocked(.findMyOn), .blocked(.findMyCannotBeChecked), .blocked(.batteryLow), .blocked(.iCloudBackupOff), .blocked(.macStorageLow(gigabytes: 12)),
-    .plan(.thisMac), .plan(.iCloud), .password(.choose), .password(.enter), .password(.wrong(copySafe: false)), .password(.wrong(copySafe: true)),
+    .welcome(.thisMac), .plan(.thisMac), .plan(.iCloud), .password(.choose), .password(.enter), .password(.wrong(copySafe: false)), .password(.wrong(copySafe: true)),
     .working(.checking, fraction: nil), .working(.copying, fraction: 0.3), .working(.erasing, fraction: nil), .working(.settingUp, fraction: nil), .working(.puttingBack, fraction: 0.9), .working(.finishing, fraction: nil),
     .backUpToICloud, .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac), .confirmErase(phoneName: "", copy: .iCloud),
     .signInOnPhone, .restoreOnPhone(askPerson: true), .restoreOnPhone(askPerson: false),
@@ -116,7 +116,7 @@ private let bannedWords = ["mdm", "profile", "supervis", "dns", "hacker", "attac
     // The banned words, and sentence case.
     for screen in everyScreen {
         let content = Content(for: screen)
-        let words = [content.title] + content.paragraphs + content.steps + content.notes
+        let words = [content.title] + content.paragraphs + content.points + content.steps + content.notes
             + [content.primary?.label, content.secondary?.label, content.agreement].compactMap { $0 }
         #expect(!content.title.isEmpty)
         for text in words {
@@ -192,8 +192,12 @@ private let bannedWords = ["mdm", "profile", "supervis", "dns", "hacker", "attac
     ])
     let model = SetupModel(runner: runner, pause: { _ in })
     model.begin()
-    await settle(model) { model.screen == .plan(.thisMac) }
+    // What it is for comes first, once; the plan follows without another run of the command.
+    await settle(model) { model.screen == .welcome(.thisMac) }
+    #expect(model.screen == .welcome(.thisMac))
+    model.send(.showPlan)
     #expect(model.screen == .plan(.thisMac))
+    #expect(runner.invocations.count == 1)
 
     // Pressing nothing sends nothing; an erase asked for from the wrong screen is dropped.
     model.send(.erase)
@@ -284,7 +288,9 @@ func fullSetupThroughTheRealCommand() async throws {
         #expect(model.screen == screen)
     }
     model.begin()
-    try await wait(for: .plan(.thisMac))
+    try await wait(for: .welcome(.thisMac))
+    model.send(.showPlan)
+    #expect(model.screen == .plan(.thisMac))
     model.send(.start)
     try await wait(for: .password(.choose))
     model.send(.submitPassword, typed: "a password")
@@ -316,4 +322,17 @@ func fullSetupThroughTheRealCommand() async throws {
     try stillRunning.run()
     stillRunning.waitUntilExit()
     #expect(stillRunning.terminationStatus != 0, "a command was left running after its listener went away")
+}
+
+@Test func theWelcomeIsShownOnceAndSaysWhatFullSetupGivesAndCosts() {
+    var reducer = ScreenReducer()
+    let ready = SetupEvent(type: "paused", method: "icloud", pause: .init(reason: "ready_to_begin", step: "check"))
+    #expect(reducer.screen(after: ready) == .welcome(.iCloud))
+    #expect(reducer.leaveWelcome() == .plan(.iCloud))
+    #expect(reducer.screen(after: ready) == .plan(.iCloud), "choosing where the copy goes does not bring the welcome back")
+
+    let content = Content(for: .welcome(.thisMac))
+    #expect(content.points.count >= 3)
+    #expect(content.notes.contains { $0.contains("erased") && $0.contains("Wallet") }, "the cost is said up front, plainly")
+    #expect(content.primary?.action == .showPlan)
 }

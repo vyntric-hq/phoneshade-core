@@ -78,6 +78,7 @@ public struct ScreenView: View {
                     .font(Typography.body)
                     .lineSpacing(Typography.bodyLeading)
             }
+            if !content.points.isEmpty { PointList(points: content.points, theme: theme) }
             if !content.steps.isEmpty { StepList(steps: content.steps, theme: theme) }
             progress(content.progress, theme: theme)
             fields(content.field, theme: theme)

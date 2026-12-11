@@ -2,6 +2,7 @@ import Foundation
 
 /// A button’s meaning. The model turns it into a run of the command.
 public enum Action: Equatable, Sendable {
+    case showPlan
     case start
     case tryAgain
     case findMyIsOff
@@ -49,6 +50,8 @@ public struct Content: Equatable, Sendable {
 
     public var title: String
     public var paragraphs: [String] = []
+    /// What the person gets, each a line with a tick: for the welcome.
+    public var points: [String] = []
     /// Numbered steps: the plan, and what is left to do at the end.
     public var steps: [String] = []
     /// Good to know, but not what the screen is about: set smaller, below a rule.
@@ -122,6 +125,19 @@ public struct Content: Equatable, Sendable {
                 title = "This Mac is short on space"
                 paragraphs = ["To hold a copy of your iPhone it needs about \(gigabytes) GB more. Free some up, then check again."]
             }
+
+        case .welcome:
+            title = "Let Phone Shade use everything iPhone allows"
+            paragraphs = ["iPhone keeps its strongest privacy settings for phones set up from a computer. Full setup does that for yours. Depending on your level:"]
+            points = [
+                "Apps come only from the App Store.",
+                "Nobody can take over your iPhone on FaceTime.",
+                "Your saved passwords can’t be sent to another device.",
+                "Phone Shade can switch Bluetooth off and on for you.",
+            ]
+            notes = ["Getting there takes one big step: your iPhone is copied, erased, and put back with your photos, messages, apps and settings. Wallet cards, Face ID and a few banking sign-ins need adding again afterwards."]
+            primary = Button(label: "See how it works", action: .showPlan)
+            secondary = Button(label: "Not now", action: .quit)
 
         case .plan(let copy):
             title = "Here’s the plan"

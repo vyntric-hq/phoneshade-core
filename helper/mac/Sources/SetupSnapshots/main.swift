@@ -13,6 +13,7 @@ import SwiftUI
 let screens: [(String, Screen)] = [
     ("connect", .connect(.notConnected)),
     ("find-my", .blocked(.findMyOn)),
+    ("welcome", .welcome(.thisMac)),
     ("plan-mac", .plan(.thisMac)),
     ("plan-icloud", .plan(.iCloud)),
     ("password-choose", .password(.choose)),

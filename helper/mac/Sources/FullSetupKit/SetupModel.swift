@@ -49,6 +49,10 @@ public final class SetupModel {
     /// A button was pressed. `typed` is the password field's contents.
     public func send(_ action: Action, typed: String = "") {
         switch action {
+        case .showPlan:
+            // Nothing for the command to do: the phone is ready and waiting.
+            guard case .welcome = screen else { return }
+            screen = reducer.leaveWelcome()
         case .start:
             run { $0.begin = true }
         case .tryAgain:

@@ -8,6 +8,8 @@ public enum Screen: Equatable, Sendable {
     case starting
     case connect(ConnectIssue)
     case blocked(Blocker)
+    /// What full setup is for, shown once before the plan.
+    case welcome(CopyPlace)
     case plan(CopyPlace)
     case password(PasswordNeed)
     case working(Work, fraction: Double?)
@@ -60,8 +62,16 @@ public enum Screen: Equatable, Sendable {
 public struct ScreenReducer: Equatable, Sendable {
     public private(set) var phone: SetupEvent.Phone?
     public private(set) var copy: CopyPlace = .thisMac
+    /// True once the person has gone on from the welcome; it is not shown twice.
+    public private(set) var welcomed = false
 
     public init() {}
+
+    /// The person has read what full setup is for and asked how it works.
+    public mutating func leaveWelcome() -> Screen {
+        welcomed = true
+        return .plan(copy)
+    }
 
     /// The screen to show after `event`, or nil to leave the current one.
     public mutating func screen(after event: SetupEvent) -> Screen? {
@@ -120,7 +130,7 @@ public struct ScreenReducer: Equatable, Sendable {
         case "computer_storage_low":
             let bytes = Double(pause.needBytes ?? 0)
             return .blocked(.macStorageLow(gigabytes: max(1, Int((bytes / 1_000_000_000).rounded(.up)))))
-        case "ready_to_begin": return .plan(copy)
+        case "ready_to_begin": return welcomed ? .plan(copy) : .welcome(copy)
         case "backup_not_protected": return .password(.choose)
         case "backup_password_needed": return .password(.enter)
         case "backup_password_wrong": return .password(.wrong(copySafe: erased))
