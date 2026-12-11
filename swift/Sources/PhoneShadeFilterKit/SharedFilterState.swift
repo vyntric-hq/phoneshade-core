@@ -32,6 +32,8 @@ public final class SharedFilterState: Sendable {
         public static let filterOffLocally = "filterOffLocally"
         /// `{"2026-12-08": {"ads": 812, …}, …}`: the last eight days, counts only.
         public static let blockedDays = "blockedDays"
+        /// The same shape, for days older than a week, up to a year. Written about once a day.
+        public static let blockedHistory = "blockedHistory"
         public static let confirmedFeatures = "confirmedFeatures"
     }
 
@@ -83,47 +85,62 @@ public final class SharedFilterState: Sendable {
         }
     }
 
-    /// How many days of counts are kept: a week back, plus today.
-    static let keptDays = 8
+    /// How many days of counts are kept: a year back, plus today.
+    static let keptDays = 366
+    /// How many of those stay in the store that every blocked lookup rewrites. Older days
+    /// move to the history, which is written only when a day rolls out of this one.
+    static let recentDays = 8
 
-    /// Counts one blocked lookup of this kind against today. Days older than a week are dropped.
+    /// Counts one blocked lookup of this kind against today. Days older than a year are dropped.
     public func recordBlocked(_ category: BlockCategory, now: Date, calendar: Calendar) {
         let today = Self.dayStamp(for: now, calendar: calendar)
-        let oldest = Self.dayStamp(for: calendar.date(byAdding: .day, value: -(Self.keptDays - 1), to: now) ?? now, calendar: calendar)
+        let stamp = { (back: Int) in Self.dayStamp(for: calendar.date(byAdding: .day, value: -back, to: now) ?? now, calendar: calendar) }
+        let oldestRecent = stamp(Self.recentDays - 1)
+        let oldestKept = stamp(Self.keptDays - 1)
         counterLock.withLock { _ in
-            var days = readDays()
-            days[today, default: [:]][category.rawValue, default: 0] += 1
-            days = days.filter { $0.key >= oldest }
-            if let data = try? JSONEncoder().encode(days) {
-                defaults.set(data, forKey: Key.blockedDays)
+            var recent = read(Key.blockedDays)
+            recent[today, default: [:]][category.rawValue, default: 0] += 1
+            let aged = recent.filter { $0.key < oldestRecent }
+            if !aged.isEmpty {
+                var history = read(Key.blockedHistory).merging(aged) { _, moved in moved }
+                history = history.filter { $0.key >= oldestKept }
+                write(history, Key.blockedHistory)
+                recent = recent.filter { $0.key >= oldestRecent }
+            }
+            write(recent, Key.blockedDays)
+        }
+    }
+
+    /// Lookups blocked over the last `days` days, today included, by kind. Kinds with none
+    /// are left out. Nothing older than a year is kept, so a longer stretch reads as a year.
+    public func blocked(overLast days: Int, now: Date, calendar: Calendar) -> [BlockCategory: Int] {
+        let stored = read(Key.blockedHistory).merging(read(Key.blockedDays)) { _, recent in recent }
+        var totals: [BlockCategory: Int] = [:]
+        for back in 0..<max(0, min(days, Self.keptDays)) {
+            guard let date = calendar.date(byAdding: .day, value: -back, to: now),
+                  let counts = stored[Self.dayStamp(for: date, calendar: calendar)] else { continue }
+            for (key, value) in counts where value > 0 {
+                if let category = BlockCategory(rawValue: key) { totals[category, default: 0] += value }
             }
         }
+        return totals
     }
 
-    /// Lookups blocked today, by kind. Kinds with none are left out.
+    /// Lookups blocked today, by kind.
     public func blockedToday(now: Date, calendar: Calendar) -> [BlockCategory: Int] {
-        let counts = readDays()[Self.dayStamp(for: now, calendar: calendar)] ?? [:]
-        return Dictionary(uniqueKeysWithValues: counts.compactMap { key, value in
-            BlockCategory(rawValue: key).map { ($0, value) }
-        })
-    }
-
-    /// Lookups blocked over the last seven days, today included.
-    public func blockedThisWeek(now: Date, calendar: Calendar) -> Int {
-        let days = readDays()
-        return (0..<7).reduce(0) { total, back in
-            guard let date = calendar.date(byAdding: .day, value: -back, to: now) else { return total }
-            return total + (days[Self.dayStamp(for: date, calendar: calendar)]?.values.reduce(0, +) ?? 0)
-        }
+        blocked(overLast: 1, now: now, calendar: calendar)
     }
 
     /// A damaged store reads as empty: counts are a nicety and never worth failing over.
-    private func readDays() -> [String: [String: Int]] {
-        guard let data = defaults.data(forKey: Key.blockedDays) else { return [:] }
+    private func read(_ key: String) -> [String: [String: Int]] {
+        guard let data = defaults.data(forKey: key) else { return [:] }
         return (try? JSONDecoder().decode([String: [String: Int]].self, from: data)) ?? [:]
     }
 
-    /// "2026-12-07" in the given calendar's time zone.
+    private func write(_ days: [String: [String: Int]], _ key: String) {
+        if let data = try? JSONEncoder().encode(days) { defaults.set(data, forKey: key) }
+    }
+
     static func dayStamp(for date: Date, calendar: Calendar) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)

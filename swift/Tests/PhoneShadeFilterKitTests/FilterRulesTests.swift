@@ -162,7 +162,7 @@ struct LocalOffSwitchTests {
         #expect(defaults.object(forKey: SharedFilterState.Key.filterOffUntil) == nil)
     }
 
-    @Test func countsByKindStartOverEachDayAndAddUpOverAWeek() throws {
+    @Test func countsByKindStartOverEachDayAndAddUpOverAnyStretchUpToAYear() throws {
         let suite = "psfk-test-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
@@ -182,16 +182,26 @@ struct LocalOffSwitchTests {
         #expect(state.blockedToday(now: nextDay, calendar: calendar).isEmpty)
         state.recordBlocked(.trackers, now: nextDay, calendar: calendar)
         #expect(state.blockedToday(now: nextDay, calendar: calendar) == [.trackers: 1])
-        #expect(state.blockedThisWeek(now: nextDay, calendar: calendar) == 4)
+        #expect(state.blocked(overLast: 7, now: nextDay, calendar: calendar) == [.ads: 2, .scams: 1, .trackers: 1])
 
-        // A week later the first day has left the week, and old days are dropped from storage.
+        // Each stretch reaches back that many days from today, today included.
         let weekLater = morning.addingTimeInterval(7 * 24 * 3600)
-        #expect(state.blockedThisWeek(now: weekLater, calendar: calendar) == 1)
-        let muchLater = morning.addingTimeInterval(30 * 24 * 3600)
+        #expect(state.blocked(overLast: 7, now: weekLater, calendar: calendar) == [.trackers: 1])
+        #expect(state.blocked(overLast: 30, now: weekLater, calendar: calendar) == [.ads: 2, .scams: 1, .trackers: 1])
+        #expect(state.blocked(overLast: 0, now: weekLater, calendar: calendar).isEmpty)
+
+        // A year is kept and no more: older days are dropped from storage.
+        let yearLater = morning.addingTimeInterval(365 * 24 * 3600)
+        state.recordBlocked(.ads, now: yearLater, calendar: calendar)
+        #expect(state.blocked(overLast: 365, now: yearLater, calendar: calendar) == [.ads: 1, .trackers: 1])
+        #expect(state.blocked(overLast: 5000, now: yearLater, calendar: calendar) == [.ads: 3, .scams: 1, .trackers: 1])
+        let muchLater = morning.addingTimeInterval(800 * 24 * 3600)
         state.recordBlocked(.ads, now: muchLater, calendar: calendar)
         let stored = try #require(defaults.data(forKey: SharedFilterState.Key.blockedDays))
         let days = try JSONDecoder().decode([String: [String: Int]].self, from: stored)
         #expect(days.keys.sorted() == [SharedFilterState.dayStamp(for: muchLater, calendar: calendar)])
+        let history = try #require(defaults.data(forKey: SharedFilterState.Key.blockedHistory))
+        #expect(try JSONDecoder().decode([String: [String: Int]].self, from: history).isEmpty)
     }
 
     @Test func aDamagedStoreReadsAsEmpty() throws {
