@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentHash": "9a414a5ab6750cbcc6518942ab73d8f5eba06191e2dcc207fd9d2b858c13b955",
+  "contentHash": "8ff43cc7a7656fb7087bfed8e1459872ee823bbbb21253591011d39ea58c731f",
   "appleSchema": {
     "source": "https://github.com/apple/device-management",
     "commit": "9e7fdbe23990b2551c4b29b39bc8b0de956805eb"
@@ -2413,8 +2413,8 @@
     {
       "key": "manual.protection.securityDelayAlways",
       "area": "apple-protections",
-      "name": "The security delay applies everywhere",
-      "explanation": "Stolen Device Protection waits before big changes wherever you are, not only away from home.",
+      "name": "Stolen Device Protection applies everywhere",
+      "explanation": "Stolen Device Protection asks for Face ID and waits before big changes wherever you are, not only away from home.",
       "presets": [
         "maximum"
       ],
@@ -2429,7 +2429,7 @@
         "settingsPath": [
           "Face ID & Passcode",
           "Stolen Device Protection",
-          "Require Security Delay"
+          "Require Face ID"
         ],
         "set": "Always",
         "verify": "self",
@@ -2441,7 +2441,7 @@
         "settingsPath": [
           "Face ID & Passcode",
           "Stolen Device Protection",
-          "Require Security Delay"
+          "Require Face ID"
         ],
         "set": "Away from Familiar Locations"
       }
