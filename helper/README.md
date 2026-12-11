@@ -36,6 +36,14 @@ PHONESHADE_SETUP_DEVICE=fake PHONESHADE_SETUP_STATE_DIR=/tmp/ps-demo \
 # PHONESHADE_SETUP_SCENARIO=icloud or =lost for the other paths; delete the folder to start again
 ```
 
+The released app ignores those variables on purpose (it is handed the backup password, and any program can set an app's environment), so a pretend phone needs a development build.
+
+Look over every screen without opening the app, light and dark:
+
+```sh
+(cd mac && swift run SetupSnapshots /tmp/ps-screens)
+```
+
 The command by itself:
 
 ```sh

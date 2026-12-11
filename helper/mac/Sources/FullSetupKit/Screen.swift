@@ -39,7 +39,8 @@ public enum Screen: Equatable, Sendable {
         case wrong(copySafe: Bool)
     }
 
-    public enum Work: String, Equatable, Sendable { case checking, copying, erasing, settingUp, puttingBack }
+    /// `finishing` is the last look at the phone once everything is back.
+    public enum Work: String, Equatable, Sendable { case checking, copying, erasing, settingUp, puttingBack, finishing }
 
     public enum Problem: Equatable, Sendable {
         /// Nothing on the phone has changed.
@@ -91,7 +92,8 @@ public struct ScreenReducer: Equatable, Sendable {
 
     private static func work(for step: String) -> Screen.Work? {
         switch step {
-        case "connect", "check", "verify": .checking
+        case "connect", "check": .checking
+        case "verify": .finishing
         case "backup": .copying
         case "erase": .erasing
         case "supervise": .settingUp

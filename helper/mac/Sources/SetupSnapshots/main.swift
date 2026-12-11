@@ -1,0 +1,66 @@
+import AppKit
+import FullSetupKit
+import SetupUI
+import SwiftUI
+
+// Draws screens of Phone Shade Setup to PNG files, light and dark, so the
+// design can be looked over without a phone:
+//
+//   swift run SetupSnapshots <folder>
+//
+// Development only. build.sh and release.sh never copy this into the app.
+
+let screens: [(String, Screen)] = [
+    ("connect", .connect(.notConnected)),
+    ("find-my", .blocked(.findMyOn)),
+    ("plan-mac", .plan(.thisMac)),
+    ("plan-icloud", .plan(.iCloud)),
+    ("password-choose", .password(.choose)),
+    ("copying", .working(.copying, fraction: 0.32)),
+    ("icloud-backup", .backUpToICloud),
+    ("confirm-erase", .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac)),
+    ("erasing", .working(.erasing, fraction: nil)),
+    ("restore-on-phone", .restoreOnPhone(askPerson: true)),
+    ("problem", .problem(.copyIsSafe(.thisMac))),
+    ("done", .done(.fullSetupOn, copyOnThisMac: true)),
+    ("did-not-stay", .done(.didNotStay, copyOnThisMac: false)),
+]
+
+@MainActor
+func draw(_ screen: Screen, dark: Bool, to url: URL) throws {
+    let view = ScreenView(screen: screen) { _, _ in }
+        .environment(\.colorScheme, dark ? .dark : .light)
+    let host = NSHostingView(rootView: view)
+    host.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+    let window = NSWindow(contentRect: .zero, styleMask: [.borderless], backing: .buffered, defer: false)
+    window.contentView = host
+    host.layoutSubtreeIfNeeded()
+    let size = host.fittingSize
+    window.setContentSize(size)
+    host.frame = NSRect(origin: .zero, size: size)
+    host.layoutSubtreeIfNeeded()
+    RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+    guard let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }
+    host.cacheDisplay(in: host.bounds, to: bitmap)
+    guard let png = bitmap.representation(using: .png, properties: [:]) else { return }
+    try png.write(to: url)
+}
+
+@MainActor
+func main() throws {
+    guard CommandLine.arguments.count == 2 else {
+        FileHandle.standardError.write(Data("usage: SetupSnapshots <folder>\n".utf8))
+        exit(64)
+    }
+    let folder = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    _ = NSApplication.shared
+    for (name, screen) in screens {
+        for dark in [false, true] {
+            try draw(screen, dark: dark, to: folder.appendingPathComponent("\(name)-\(dark ? "dark" : "light").png"))
+        }
+    }
+    print("drawn: \(folder.path)")
+}
+
+try MainActor.assumeIsolated { try main() }

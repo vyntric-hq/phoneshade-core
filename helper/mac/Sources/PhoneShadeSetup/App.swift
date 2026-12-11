@@ -1,5 +1,6 @@
 import AppKit
 import FullSetupKit
+import SetupUI
 import SwiftUI
 
 @main
@@ -10,6 +11,7 @@ struct PhoneShadeSetupApp: App {
     var body: some Scene {
         Window("Phone Shade Setup", id: "setup") {
             SetupView(model: model)
+                .ignoresSafeArea()
                 .background(WindowReader { closeGuard.watch($0, model: model) })
                 .onAppear {
                     // Launched from the command line during development, the
@@ -23,6 +25,8 @@ struct PhoneShadeSetupApp: App {
                     if quit { NSApplication.shared.terminate(nil) }
                 }
         }
+        // The wall runs to the top of the window, under its buttons.
+        .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
     }
 }

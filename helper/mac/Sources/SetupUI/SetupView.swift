@@ -1,0 +1,171 @@
+import FullSetupKit
+import SwiftUI
+
+/// The window's contents: the screen the model is on, with its buttons wired
+/// back to the model.
+public struct SetupView: View {
+    private let model: SetupModel
+
+    public init(model: SetupModel) { self.model = model }
+
+    public var body: some View {
+        ScreenView(screen: model.screen) { action, typed in model.send(action, typed: typed) }
+    }
+}
+
+/// Draws one screen. It holds what the person is typing and nothing else:
+/// what a screen says and what a button means come from `Content`, and what
+/// happens next is up to whoever is given the action.
+public struct ScreenView: View {
+    private let screen: Screen
+    private let send: (Action, String) -> Void
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var typed = ""
+    @State private var typedAgain = ""
+    @State private var agreed = false
+    @FocusState private var fieldFocused: Bool
+
+    public init(screen: Screen, send: @escaping (Action, String) -> Void) {
+        self.screen = screen
+        self.send = send
+    }
+
+    public var body: some View {
+        let content = Content(for: screen)
+        let theme = Theme.current(colorScheme)
+        HStack(spacing: 0) {
+            WallView(position: content.shade, theme: theme)
+            VStack(alignment: .leading, spacing: 0) {
+                StageTrail(current: content.stage, theme: theme)
+                    .frame(height: Layout.trailHeight, alignment: .top)
+                words(content, theme: theme)
+                    // Progress moving along a bar is the same screen, not a new one.
+                    .id(content.title)
+                    .transition(.opacity)
+                Spacer(minLength: Spacing.large)
+                buttons(content, theme: theme)
+            }
+            .padding(.horizontal, Spacing.column)
+            .padding(.top, Layout.topInset)
+            .padding(.bottom, Layout.bottomInset)
+            .frame(width: Layout.columnWidth, alignment: .leading)
+        }
+        .foregroundStyle(theme.text)
+        .tint(theme.accent)
+        .frame(minHeight: Layout.windowHeight)
+        .background(theme.ground)
+        .animation(Motion.fade, value: content.title)
+        .onChange(of: content.title) {
+            // A new screen starts clean: no leftover tick, no leftover password.
+            typed = ""
+            typedAgain = ""
+            agreed = false
+            fieldFocused = content.field != .none
+        }
+        .onAppear { fieldFocused = content.field != .none }
+    }
+
+    private func words(_ content: Content, theme: Theme) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.medium) {
+            Text(content.title)
+                .font(Typography.title)
+                .tracking(Typography.titleTracking)
+                .lineSpacing(2)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.bottom, Spacing.hair)
+            if !content.steps.isEmpty { StepList(steps: content.steps, theme: theme) }
+            ForEach(content.paragraphs, id: \.self) { paragraph in
+                Text(Marked.text(paragraph))
+                    .font(Typography.body)
+                    .lineSpacing(Typography.bodyLeading)
+            }
+            progress(content.progress, theme: theme)
+            fields(content.field, theme: theme)
+            if let agreement = content.agreement {
+                Toggle(agreement, isOn: $agreed)
+                    .toggleStyle(TickStyle(theme: theme))
+                    .padding(.top, Spacing.hair)
+            }
+            if !content.notes.isEmpty { notes(content.notes, theme: theme) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .textSelection(.enabled)
+    }
+
+    private func notes(_ notes: [String], theme: Theme) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.small) {
+            Rectangle().fill(theme.edge).frame(height: 1).padding(.bottom, Spacing.hair)
+            ForEach(notes, id: \.self) { note in
+                Text(Marked.text(note))
+                    .font(Typography.note)
+                    .lineSpacing(Typography.noteLeading)
+                    .foregroundStyle(theme.quiet)
+            }
+        }
+        .padding(.top, Spacing.small)
+    }
+
+    @ViewBuilder
+    private func progress(_ progress: Content.Progress, theme: Theme) -> some View {
+        switch progress {
+        case .none:
+            EmptyView()
+        case .waiting:
+            WaitingRing(theme: theme).padding(.top, Spacing.hair)
+        case .fraction(let fraction):
+            ProgressBar(fraction: fraction, theme: theme).padding(.top, Spacing.hair)
+        }
+    }
+
+    @ViewBuilder
+    private func fields(_ field: Content.Field, theme: Theme) -> some View {
+        if field != .none {
+            VStack(alignment: .leading, spacing: Spacing.small) {
+                SecureField("Password", text: $typed)
+                    .focused($fieldFocused)
+                    .textFieldStyle(WellFieldStyle(theme: theme))
+                    .accessibilityLabel(field == .newPassword ? "New password" : "Backup password")
+                if field == .newPassword {
+                    SecureField("Same password again", text: $typedAgain)
+                        .textFieldStyle(WellFieldStyle(theme: theme))
+                        .accessibilityLabel("New password again")
+                    // Keeps its line whether or not it has anything to say, so nothing jumps.
+                    Text(Content.passwordsDiffer)
+                        .font(Typography.note)
+                        .foregroundStyle(theme.quiet)
+                        .opacity(!typedAgain.isEmpty && typed != typedAgain ? 1 : 0)
+                        .accessibilityHidden(typedAgain.isEmpty || typed == typedAgain)
+                }
+            }
+            .onSubmit { if passwordReady(field) { send(.submitPassword, typed) } }
+        }
+    }
+
+    private func passwordReady(_ field: Content.Field) -> Bool {
+        switch field {
+        case .none: true
+        case .password: !typed.isEmpty
+        case .newPassword: !typed.isEmpty && typed == typedAgain
+        }
+    }
+
+    /// Always in the same place: the way on at the trailing edge, the other
+    /// choice beside it.
+    private func buttons(_ content: Content, theme: Theme) -> some View {
+        HStack(spacing: Spacing.snug) {
+            Spacer(minLength: 0)
+            if let secondary = content.secondary {
+                Button(secondary.label) { send(secondary.action, typed) }
+                    .buttonStyle(ShadeButtonStyle(theme: theme, prominent: false))
+            }
+            if let primary = content.primary {
+                Button(primary.label) { send(primary.action, typed) }
+                    .buttonStyle(ShadeButtonStyle(theme: theme, prominent: true))
+                    .disabled(!passwordReady(content.field) || (content.agreement != nil && !agreed))
+                    // Return never triggers the erase; that takes a click.
+                    .keyboardShortcut(content.agreement == nil ? .defaultAction : nil)
+            }
+        }
+        .frame(minHeight: Layout.controlHeight)
+    }
+}

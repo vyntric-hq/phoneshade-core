@@ -80,7 +80,7 @@ private func settle(_ model: SetupModel, until done: @MainActor () -> Bool) asyn
     let screen = reducer.screen(after: SetupEvent(type: "finished", outcome: "supervision_lost", backup: .init(method: "local")))
     #expect(screen == .done(.didNotStay, copyOnThisMac: true))
     let content = Content(for: screen!)
-    #expect(content.title == "Everything is back. Full setup didn't stay on.")
+    #expect(content.title == "Everything is back, but full setup didn’t stay on")
     #expect(content.secondary?.action == .removeCopy)
     #expect(content.shade < 0.5, "the shade must not show full setup as on")
 }
@@ -101,7 +101,7 @@ private let everyScreen: [Screen] = [
     .blocked(.managedBySomeoneElse("Acme")), .blocked(.managedBySomeoneElse("")), .blocked(.needsUpdate), .blocked(.notSetUp),
     .blocked(.findMyOn), .blocked(.findMyCannotBeChecked), .blocked(.batteryLow), .blocked(.iCloudBackupOff), .blocked(.macStorageLow(gigabytes: 12)),
     .plan(.thisMac), .plan(.iCloud), .password(.choose), .password(.enter), .password(.wrong(copySafe: false)), .password(.wrong(copySafe: true)),
-    .working(.checking, fraction: nil), .working(.copying, fraction: 0.3), .working(.erasing, fraction: nil), .working(.settingUp, fraction: nil), .working(.puttingBack, fraction: 0.9),
+    .working(.checking, fraction: nil), .working(.copying, fraction: 0.3), .working(.erasing, fraction: nil), .working(.settingUp, fraction: nil), .working(.puttingBack, fraction: 0.9), .working(.finishing, fraction: nil),
     .backUpToICloud, .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac), .confirmErase(phoneName: "", copy: .iCloud),
     .signInOnPhone, .restoreOnPhone(askPerson: true), .restoreOnPhone(askPerson: false),
     .problem(.nothingChanged), .problem(.eraseDidNotStart), .problem(.copyIsSafe(.thisMac)), .problem(.copyIsSafe(.iCloud)),
@@ -116,7 +116,7 @@ private let bannedWords = ["mdm", "profile", "supervis", "dns", "hacker", "attac
     // The banned words, and sentence case.
     for screen in everyScreen {
         let content = Content(for: screen)
-        let words = [content.title] + content.paragraphs + content.steps
+        let words = [content.title] + content.paragraphs + content.steps + content.notes
             + [content.primary?.label, content.secondary?.label, content.agreement].compactMap { $0 }
         #expect(!content.title.isEmpty)
         for text in words {
@@ -146,7 +146,7 @@ private let bannedWords = ["mdm", "profile", "supervis", "dns", "hacker", "attac
         #expect(text.first?.isUppercase == true && text != text.uppercased())
     }
     #expect(question.detail.contains("copy is safe"))
-    #expect(question.detail.contains("carries on"))
+    #expect(question.detail.contains("picks up where it stopped"))
     #expect(question.stay != question.close)
 }
 
