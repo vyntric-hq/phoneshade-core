@@ -82,7 +82,7 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 	var (
 		stateDir    = fs.String("state-dir", "", "folder for saved progress and phone copies (default: Phone Shade's own folder)")
 		deviceKind  = fs.String("device", "real", `"real", or "fake" to try the flow without a phone`)
-		fakeKind    = fs.String("fake-scenario", "local", `with --device fake: "local", "icloud" or "lost"`)
+		fakeKind    = fs.String("fake-scenario", "local", `with --device fake: "local", "icloud", "lost" or "findmy"`)
 		backupTool  = fs.String("backup-tool", "", "path to idevicebackup2 (default: beside this program, then Homebrew)")
 		method      = fs.String("method", "auto", `where the phone's copy is kept: "auto", "icloud" or "local"`)
 		begin       = fs.Bool("begin", false, "start the setup")
@@ -272,6 +272,13 @@ func openFake(path, scenario string, personSaysRestored bool) (*fakedevice.Devic
 		if err := json.Unmarshal(data, &world); err != nil {
 			return nil, fmt.Errorf("read pretend phone: %w", err)
 		}
+		if world.FindMyGoesOffNextRun {
+			// The person has had their chance to see the screen that asks.
+			world.FindMyGoesOffNextRun = false
+			for _, p := range world.Phones {
+				p.Facts.FindMy = setup.No
+			}
+		}
 	case errors.Is(err, os.ErrNotExist):
 		world.Phones = []*fakedevice.Phone{fakedevice.OrdinaryPhone(id, "")}
 		switch scenario {
@@ -280,8 +287,13 @@ func openFake(path, scenario string, personSaysRestored bool) (*fakedevice.Devic
 			world.RestoreDropsSupervision = true
 		case "icloud":
 			fakedevice.FinishCloudBackup(&world, id, time.Now())
+		case "findmy":
+			// Starts as most people's phones do, with Find My on; looking
+			// again finds it switched off.
+			world.Phones[0].Facts.FindMy = setup.Yes
+			world.FindMyGoesOffNextRun = true
 		default:
-			return nil, fmt.Errorf(`--fake-scenario must be "local", "icloud" or "lost", not %q`, scenario)
+			return nil, fmt.Errorf(`--fake-scenario must be "local", "icloud", "lost" or "findmy", not %q`, scenario)
 		}
 	default:
 		return nil, err

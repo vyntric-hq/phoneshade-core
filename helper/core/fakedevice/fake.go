@@ -73,6 +73,10 @@ type World struct {
 	// reachable before it restarts. A restore only takes effect, and only
 	// then can undo supervision, once the phone has restarted.
 	LingerBeforeRestart int `json:"linger_before_restart"`
+	// FindMyGoesOffNextRun stands in for the person switching Find My off
+	// between two runs of the command: the next time the saved World is
+	// opened, every phone's Find My is off.
+	FindMyGoesOffNextRun bool `json:"find_my_goes_off_next_run"`
 	// TrustNeedsOwner makes RequestTrust wait for TapTrust instead of
 	// being answered at once.
 	TrustNeedsOwner bool `json:"trust_needs_owner"`

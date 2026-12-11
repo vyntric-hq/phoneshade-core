@@ -49,7 +49,7 @@ public struct Content: Equatable, Sendable {
 
     public var title: String
     public var paragraphs: [String] = []
-    /// Numbered steps, for the "what happens" screen.
+    /// Numbered steps: the plan, and what is left to do at the end.
     public var steps: [String] = []
     /// Good to know, but not what the screen is about: set smaller, below a rule.
     public var notes: [String] = []
@@ -270,7 +270,13 @@ public struct Content: Equatable, Sendable {
             switch ending {
             case .fullSetupOn:
                 title = "Full setup is on"
-                paragraphs = ["Open Phone Shade on your iPhone to finish.", "You can switch Find My back on now."]
+                // Said here, where they are needed, and not left to be remembered from earlier.
+                paragraphs = ["Three things left, all on your iPhone."]
+                steps = [
+                    "Open **Phone Shade** to finish.",
+                    "Switch Find My back on in **Settings › your name › Find My**.",
+                    "Add your Wallet cards and Face ID again.",
+                ]
                 stage = .finish
                 shade = 1
             case .alreadyOn:
@@ -283,6 +289,7 @@ public struct Content: Equatable, Sendable {
                     "Your iPhone is just as it was before you started. Putting your things back undid the setup.",
                     "Phone Shade keeps working the way it did. Tell us at [support@phoneshade.app](mailto:support@phoneshade.app) and we’ll look into it.",
                 ]
+                notes = ["Find My is off for now, and Wallet cards and Face ID need adding again. Switch Find My back on in **Settings › your name › Find My**."]
             }
             if copyOnThisMac {
                 notes.append("The copy of your iPhone is still on this Mac.")

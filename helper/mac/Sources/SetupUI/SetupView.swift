@@ -73,12 +73,12 @@ public struct ScreenView: View {
                 .lineSpacing(2)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.bottom, Spacing.hair)
-            if !content.steps.isEmpty { StepList(steps: content.steps, theme: theme) }
             ForEach(content.paragraphs, id: \.self) { paragraph in
                 Text(Marked.text(paragraph))
                     .font(Typography.body)
                     .lineSpacing(Typography.bodyLeading)
             }
+            if !content.steps.isEmpty { StepList(steps: content.steps, theme: theme) }
             progress(content.progress, theme: theme)
             fields(content.field, theme: theme)
             if let agreement = content.agreement {

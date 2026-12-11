@@ -218,3 +218,24 @@ func TestTheBackupToolBesideTheCommandIsTheOneUsed(t *testing.T) {
 		t.Fatalf("--backup-tool was not honoured: %q", got)
 	}
 }
+
+func TestPretendPhoneStartsWithFindMyOnAndTheNextLookFindsItOff(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "fake-phone.json")
+	ctx := context.Background()
+	const id = setup.PhoneID("FAKE-PHONE-0001")
+
+	first, err := openFake(path, "findmy", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if facts, err := first.Facts(ctx, id); err != nil || facts.FindMy != setup.Yes {
+		t.Fatalf("first look: Find My = %v, err %v; want on", facts.FindMy, err)
+	}
+	second, err := openFake(path, "findmy", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if facts, err := second.Facts(ctx, id); err != nil || facts.FindMy != setup.No {
+		t.Fatalf("second look: Find My = %v, err %v; want off", facts.FindMy, err)
+	}
+}

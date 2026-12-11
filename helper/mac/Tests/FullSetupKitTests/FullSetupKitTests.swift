@@ -207,7 +207,8 @@ private let bannedWords = ["mdm", "profile", "supervis", "dns", "hacker", "attac
     model.send(.erase)
     await settle(model) { model.screen == .done(.fullSetupOn, copyOnThisMac: true) }
     #expect(runner.invocations[2].erasePhone == "PHONE-1")
-    #expect(model.content.paragraphs.contains("Open Phone Shade on your iPhone to finish."))
+    #expect(model.content.steps.first == "Open **Phone Shade** to finish.")
+    #expect(model.content.steps.contains { $0.contains("Find My") }, "the end says to switch Find My back on, without relying on memory")
 
     model.send(.removeCopy)
     await settle(model) { model.screen == .done(.fullSetupOn, copyOnThisMac: false) }
