@@ -34,6 +34,7 @@ entries:
       set: "Off"
       undo: "On"
       verify: self
+      touch: 10
 
   - key: manual.account.signInWithApple
     name: Old app sign-ins are removed

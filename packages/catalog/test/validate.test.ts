@@ -180,8 +180,8 @@ describe("validateCatalog", () => {
       expect.stringContaining("rank 1 is used twice"),
     );
     expect(problems([touch("manual.t.none", 3, [])])).toContainEqual(expect.stringContaining("must be in a preset"));
-    const many = Array.from({ length: 9 }, (_, i) => touch(`manual.t.n${i}`, i + 1));
-    expect(problems(many)).toContainEqual(expect.stringContaining("maximum has 9 finishing touches"));
+    const many = Array.from({ length: 12 }, (_, i) => touch(`manual.t.n${i}`, i + 1));
+    expect(problems(many)).toContainEqual(expect.stringContaining("maximum has 12 finishing touches"));
   });
 
   it("rejects duplicate keys and duplicate Apple keys", () => {

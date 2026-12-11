@@ -46,7 +46,7 @@ export class CatalogError extends Error {
 
 /** Reads and schema-checks every YAML file in a catalog data directory. */
 /** The most finishing touches any one preset may ask of the person. */
-export const MAX_TOUCHES = 8;
+export const MAX_TOUCHES = 11;
 
 export function readCatalogSources(dataDir: string): CatalogSources {
   const problems: string[] = [];

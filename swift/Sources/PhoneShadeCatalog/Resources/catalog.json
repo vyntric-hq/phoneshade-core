@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentHash": "8ff43cc7a7656fb7087bfed8e1459872ee823bbbb21253591011d39ea58c731f",
+  "contentHash": "6088bac599520e9558da8479c7e6929bbe334553058a209992d7b5fdff7cb342",
   "appleSchema": {
     "source": "https://github.com/apple/device-management",
     "commit": "9e7fdbe23990b2551c4b29b39bc8b0de956805eb"
@@ -1346,7 +1346,7 @@
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
-        "touch": null
+        "touch": 10
       },
       "reversal": {
         "kind": "manual",
@@ -1544,8 +1544,10 @@
       "key": "manual.protection.lockdownMode",
       "area": "apple-protections",
       "name": "Lockdown Mode",
-      "explanation": "Turns on Apple's strictest mode, which switches off rarely used features to make the phone much harder to get into.",
-      "presets": [],
+      "explanation": "Turns on Apple's strictest mode, which switches off rarely used features, like some message attachments, to make the phone much harder to get into.",
+      "presets": [
+        "maximum"
+      ],
       "impact": "noticeable",
       "customizable": true,
       "appleProtection": true,
@@ -1561,7 +1563,7 @@
         "set": "Turn On Lockdown Mode",
         "verify": "self",
         "readsFrom": null,
-        "touch": null
+        "touch": 11
       },
       "reversal": {
         "kind": "manual",
@@ -1576,7 +1578,7 @@
       "key": "manual.protection.advancedDataProtection",
       "area": "apple-protections",
       "name": "Advanced Data Protection",
-      "explanation": "Locks most of your iCloud data with keys only your devices hold, so not even Apple can read it.",
+      "explanation": "Locks most of your iCloud data with keys only your devices hold, so not even Apple can read it, once you've set up a way to recover your account.",
       "presets": [
         "maximum"
       ],
@@ -1596,7 +1598,7 @@
         "set": "On",
         "verify": "self",
         "readsFrom": null,
-        "touch": null
+        "touch": 9
       },
       "reversal": {
         "kind": "manual",

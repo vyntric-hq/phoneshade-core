@@ -5,12 +5,12 @@ title: Apple's own protections
 entries:
   - key: manual.protection.lockdownMode
     name: Lockdown Mode
-    explanation: Turns on Apple's strictest mode, which switches off rarely used features to make the phone much harder to get into.
-    presets: []
+    explanation: Turns on Apple's strictest mode, which switches off rarely used features, like some message attachments, to make the phone much harder to get into.
+    presets: [maximum]
     impact: noticeable
     appleProtection: true
     note: >-
-      Custom only until verified on a device in Phase 2. Lockdown Mode blocks installing
+      Not yet checked on a device alongside Phone Shade. Lockdown Mode blocks installing
       configuration files and enrolling, so someone who removes Phone Shade can't set it up
       again without first turning Lockdown Mode off. Rescue mode must explain this.
     manual:
@@ -18,10 +18,11 @@ entries:
       set: Turn On Lockdown Mode
       undo: Turn Off Lockdown Mode
       verify: self
+      touch: 11
 
   - key: manual.protection.advancedDataProtection
     name: Advanced Data Protection
-    explanation: Locks most of your iCloud data with keys only your devices hold, so not even Apple can read it.
+    explanation: Locks most of your iCloud data with keys only your devices hold, so not even Apple can read it, once you've set up a way to recover your account.
     presets: [maximum]
     impact: noticeable
     appleProtection: true
@@ -31,6 +32,7 @@ entries:
       set: "On"
       undo: "Off"
       verify: self
+      touch: 9
 
   - key: manual.protection.stolenDeviceProtection
     name: Stolen Device Protection
