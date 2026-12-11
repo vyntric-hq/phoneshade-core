@@ -3,7 +3,7 @@ import FullSetupKit
 import SetupUI
 import SwiftUI
 
-// Draws screens of Phone Shade Setup to PNG files, light and dark, so the
+// Draws the main screens of Phone Shade Setup to PNG files, light and dark, so the
 // design can be looked over without a phone:
 //
 //   swift run SetupSnapshots <folder>
@@ -21,6 +21,7 @@ let screens: [(String, Screen)] = [
     ("confirm-erase", .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac)),
     ("erasing", .working(.erasing, fraction: nil)),
     ("restore-on-phone", .restoreOnPhone(askPerson: true)),
+    ("finishing", .working(.finishing, fraction: nil)),
     ("problem", .problem(.copyIsSafe(.thisMac))),
     ("done", .done(.fullSetupOn, copyOnThisMac: true)),
     ("did-not-stay", .done(.didNotStay, copyOnThisMac: false)),
