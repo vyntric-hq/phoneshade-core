@@ -102,7 +102,10 @@ public final class SharedFilterState: Sendable {
             recent[today, default: [:]][category.rawValue, default: 0] += 1
             let aged = recent.filter { $0.key < oldestRecent }
             if !aged.isEmpty {
-                var history = read(Key.blockedHistory).merging(aged) { _, moved in moved }
+                // Added, not replaced: if the clock was set back, a day can age out twice.
+                var history = read(Key.blockedHistory).merging(aged) { kept, moved in
+                    kept.merging(moved) { $0 + $1 }
+                }
                 history = history.filter { $0.key >= oldestKept }
                 write(history, Key.blockedHistory)
                 recent = recent.filter { $0.key >= oldestRecent }
@@ -114,7 +117,10 @@ public final class SharedFilterState: Sendable {
     /// Lookups blocked over the last `days` days, today included, by kind. Kinds with none
     /// are left out. Nothing older than a year is kept, so a longer stretch reads as a year.
     public func blocked(overLast days: Int, now: Date, calendar: Calendar) -> [BlockCategory: Int] {
-        let stored = read(Key.blockedHistory).merging(read(Key.blockedDays)) { _, recent in recent }
+        // Recent first: a day moving to the history is written there before it leaves the
+        // recent store, so reading in this order never misses it.
+        let recent = read(Key.blockedDays)
+        let stored = read(Key.blockedHistory).merging(recent) { _, recent in recent }
         var totals: [BlockCategory: Int] = [:]
         for back in 0..<max(0, min(days, Self.keptDays)) {
             guard let date = calendar.date(byAdding: .day, value: -back, to: now),
