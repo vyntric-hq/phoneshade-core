@@ -6,15 +6,10 @@ import Testing
 /// Stands in for the network: the resolver upstream is the system boundary.
 final class RecordingForwarder: DNSForwarder {
     enum Outcome { case echo, fail }
-    private let current: Mutex<Outcome>
+    private let outcome: Outcome
     private let received = Mutex<[Data]>([])
 
-    init(_ outcome: Outcome) { current = Mutex(outcome) }
-
-    var outcome: Outcome {
-        get { current.withLock { $0 } }
-        set { current.withLock { $0 = newValue } }
-    }
+    init(_ outcome: Outcome) { self.outcome = outcome }
 
     var queries: [Data] { received.withLock { $0 } }
 
@@ -29,12 +24,6 @@ final class RecordingForwarder: DNSForwarder {
             throw DoHError.transport(.timedOut)
         }
     }
-}
-
-final class TestClock: Sendable {
-    private let value = Mutex(Date(timeIntervalSince1970: 1_800_000_000))
-    var now: Date { value.withLock { $0 } }
-    func advance(by seconds: TimeInterval) { value.withLock { $0 += seconds } }
 }
 
 final class Counter: Sendable {
@@ -55,11 +44,11 @@ struct QueryResolverTests {
     }
 
     private func resolver(
-        _ forwarder: RecordingForwarder, network: RecordingForwarder? = nil, clock: TestClock = TestClock(),
+        _ forwarder: RecordingForwarder, network: RecordingForwarder? = nil,
         suspended: Bool = false, blocked: Counter = Counter()
     ) -> QueryResolver {
         QueryResolver(
-            rules: rules, forwarder: forwarder, network: network, now: { clock.now },
+            rules: rules, forwarder: forwarder, network: network,
             isFilteringSuspended: { suspended }, onBlocked: { _ in blocked.increment() })
     }
 
@@ -79,52 +68,23 @@ struct QueryResolverTests {
         #expect(encrypted.queries.count == 1)
     }
 
-    @Test func anUnreachableEncryptedResolverFallsBackToTheNetworkAndStillBlocks() async throws {
-        let encrypted = RecordingForwarder(.fail)
+    @Test func withShadesDownAnUnreachableEncryptedResolverNeverFallsBackToTheNetwork() async throws {
         let network = RecordingForwarder(.echo)
-        let blocked = Counter()
-        let resolver = resolver(encrypted, network: network, blocked: blocked)
-        let answer = try #require(await resolver.respond(to: Fixture.query("portal.example", id: 7)))
-        #expect(Fixture.uint16(answer, at: 2) & 0x000F == 0, "answered by the network, not SERVFAIL")
-        _ = await resolver.respond(to: Fixture.query("x.tracker.example"))
-        #expect(blocked.count == 1)
-        #expect(network.queries.count == 1, "blocked lookups never leave the phone, fallback or not")
+        let answer = try #require(await resolver(RecordingForwarder(.fail), network: network).respond(to: Fixture.query("news.example")))
+        #expect(Fixture.uint16(answer, at: 2) & 0x000F == DNSResponseCode.serverFailure.rawValue)
+        #expect(network.queries.isEmpty, "filtering on means the encrypted resolver or nothing")
     }
 
-    @Test func afterAFailureLookupsSkipTheEncryptedResolverUntilOneTriesAgain() async throws {
-        let encrypted = RecordingForwarder(.fail)
+    @Test func withShadesDownTheNetworkResolverIsNotAsked() async throws {
+        let encrypted = RecordingForwarder(.echo)
         let network = RecordingForwarder(.echo)
-        let clock = TestClock()
-        let resolver = resolver(encrypted, network: network, clock: clock)
-        _ = await resolver.respond(to: Fixture.query("a.example"))
-        _ = await resolver.respond(to: Fixture.query("b.example"))
-        #expect(encrypted.queries.count == 1, "no second wait for a resolver that just failed")
-        #expect(network.queries.count == 2)
-
-        clock.advance(by: QueryResolver.upstreamRetryInterval + 1)
-        _ = await resolver.respond(to: Fixture.query("c.example"))
-        #expect(encrypted.queries.count == 2, "one lookup tries again once the wait is over")
-        _ = await resolver.respond(to: Fixture.query("d.example"))
-        #expect(encrypted.queries.count == 2)
-        #expect(network.queries.count == 4)
-    }
-
-    @Test func theEncryptedResolverIsUsedAgainOnceItAnswers() async throws {
-        let encrypted = RecordingForwarder(.fail)
-        let network = RecordingForwarder(.echo)
-        let clock = TestClock()
-        let resolver = resolver(encrypted, network: network, clock: clock)
-        _ = await resolver.respond(to: Fixture.query("a.example"))
-        encrypted.outcome = .echo
-        clock.advance(by: QueryResolver.upstreamRetryInterval + 1)
-        _ = await resolver.respond(to: Fixture.query("b.example"))
-        _ = await resolver.respond(to: Fixture.query("c.example"))
-        #expect(encrypted.queries.count == 3)
-        #expect(network.queries.count == 1)
+        _ = await resolver(encrypted, network: network).respond(to: Fixture.query("news.example"))
+        #expect(encrypted.queries.count == 1)
+        #expect(network.queries.isEmpty)
     }
 
     @Test func withBothResolversDownTheAnswerIsSERVFAIL() async throws {
-        let answer = try #require(await resolver(RecordingForwarder(.fail), network: RecordingForwarder(.fail)).respond(to: Fixture.query("news.example")))
+        let answer = try #require(await resolver(RecordingForwarder(.fail), network: RecordingForwarder(.fail), suspended: true).respond(to: Fixture.query("news.example")))
         #expect(Fixture.uint16(answer, at: 2) & 0x000F == DNSResponseCode.serverFailure.rawValue)
     }
 
@@ -190,7 +150,7 @@ struct QueryResolverTests {
 
     @Test func aFloodOfLookupsGetsTryAgainInsteadOfPilingUp() async throws {
         let stuck = StuckForwarder()
-        let resolver = QueryResolver(rules: .empty, forwarder: stuck, now: { Date() }, isFilteringSuspended: { false }, onBlocked: { _ in })
+        let resolver = QueryResolver(rules: .empty, forwarder: stuck, isFilteringSuspended: { false }, onBlocked: { _ in })
         let waiting = (0..<QueryResolver.maxInFlight).map { n in
             Task { await resolver.respond(to: Fixture.query("host\(n).example")) }
         }

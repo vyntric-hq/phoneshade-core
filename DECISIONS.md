@@ -244,12 +244,9 @@ The Mac app is distributed directly, not through the Mac App Store: it runs a bu
 
 The block-list job is one job that builds, checks and signs with this repository's own scripts on plain Node, with nothing installed. An earlier two-job shape signed files handed over by a job that ran third-party packages; rebuilding beside the key, with no packages, removes that hand-over.
 
-## Lookups fall back to the network's own resolver
+## Shades Up hands lookups back to the network
 
-Found on a flight (2026-12-11): the plane's Wi-Fi couldn't be joined, with or without Shades Up. A Wi-Fi with a sign-in page answers lookups itself and lets nothing else out until you've signed in, and the filter sent every lookup to the encrypted resolver, Shades Up included (the local pause only stopped the blocking).
+Found on a flight (2026-12-11): the plane's Wi-Fi couldn't be joined, even with Shades Up. A Wi-Fi with a sign-in page answers lookups itself and lets nothing else out until you've signed in, and the filter sent every lookup to the encrypted resolver, Shades Up included (the local pause only stopped the blocking).
 
-- **Shades Up and "Turn off filtering on this phone"** now ask the network's own resolver first, as if the filter weren't there (`NetworkForwarder`: plain DNS to the addresses in `systemDNSSettings`, TCP when the answer didn't fit). This is the effect of choosing Automatic under DNS in Settings, which an app can't choose for the user: the setting is the managed one and only the server can remove it, and the server can't reach a phone that isn't online yet.
-- **With the filter on**, a lookup the encrypted resolver can't take goes to the network's resolver instead of failing. Blocking is done on the phone, so it carries on. After a failure, lookups skip the encrypted resolver for 30 seconds, then one tries it again, so a sign-in Wi-Fi costs one wait and not one per lookup.
-
-The cost: on a network that blocks the encrypted resolver, lookups that aren't blocked are readable and answerable by that network, and Quad9's own blocking of harmful sites doesn't apply. That is what the phone would do with no Phone Shade, and what iOS itself does with its own encrypted DNS setting; the alternative is a phone that can't get online, which people fix by removing Phone Shade. The privacy page and "What we store" say so.
-
+- **Shades Up and "Turn off filtering on this phone"** ask the network's own resolver, as if the filter weren't there (`NetworkForwarder`: plain DNS to the addresses in `systemDNSSettings`, TCP when the answer didn't fit). This is the effect of choosing Automatic under DNS in Settings, which an app can't choose for the user: the setting is the managed one and only the server can remove it, and the server can't reach a phone that isn't online yet. Only if the network's resolver can't answer is the encrypted one asked, so the phone isn't left offline.
+- **With the shades down** nothing changes: the encrypted resolver or a failed lookup. There is no automatic fallback (owner's decision, 2026-12-11): Phone Shade must never say it is filtering while quietly doing less. On a sign-in Wi-Fi the answer is Shades Up, which the person chose and can see.
