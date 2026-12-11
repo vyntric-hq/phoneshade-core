@@ -45,9 +45,18 @@ public struct SetupEvent: Decodable, Equatable, Sendable {
     }
 
     public struct Backup: Decodable, Equatable, Sendable {
-        public var method: String
+        public struct Local: Decodable, Equatable, Sendable {
+            /// The folder on this Mac that holds the backup.
+            public var dir: String
+        }
 
-        public init(method: String) { self.method = method }
+        public var method: String
+        public var local: Local?
+
+        public init(method: String, folder: String? = nil) {
+            self.method = method
+            self.local = folder.map(Local.init(dir:))
+        }
     }
 
     public init(type: String, step: String? = nil, method: String? = nil, phone: Phone? = nil,

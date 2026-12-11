@@ -67,6 +67,32 @@ struct StepList: View {
     }
 }
 
+/// What the person accepts before going on. Full size and set apart, so it is read and
+/// not skimmed past.
+struct CautionBox: View {
+    let cautions: Content.Cautions
+    let theme: Theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.small) {
+            Text(cautions.heading)
+                .font(Typography.bodyStrong)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(cautions.items, id: \.self) { item in
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.small) {
+                    Circle().fill(theme.text).frame(width: 5, height: 5).offset(y: -3).accessibilityHidden(true)
+                    Text(Marked.text(item))
+                        .font(Typography.body)
+                        .lineSpacing(Typography.bodyLeading)
+                }
+            }
+        }
+        .padding(Spacing.medium)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: Radius.control).fill(theme.notice))
+    }
+}
+
 /// What the person gets: each line led by a tick.
 struct PointList: View {
     let points: [String]

@@ -219,23 +219,19 @@ func TestTheBackupToolBesideTheCommandIsTheOneUsed(t *testing.T) {
 	}
 }
 
-func TestPretendPhoneStartsWithFindMyOnAndTheNextLookFindsItOff(t *testing.T) {
+func TestPretendPhoneKeepsFindMyOnUntilItHasBeenAskedAbout(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "fake-phone.json")
 	ctx := context.Background()
 	const id = setup.PhoneID("FAKE-PHONE-0001")
 
-	first, err := openFake(path, "findmy", false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if facts, err := first.Facts(ctx, id); err != nil || facts.FindMy != setup.Yes {
-		t.Fatalf("first look: Find My = %v, err %v; want on", facts.FindMy, err)
-	}
-	second, err := openFake(path, "findmy", false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if facts, err := second.Facts(ctx, id); err != nil || facts.FindMy != setup.No {
-		t.Fatalf("second look: Find My = %v, err %v; want off", facts.FindMy, err)
+	// The look before the plan, the run after Start that asks, then the check again.
+	for run, want := range []setup.Tri{setup.Yes, setup.Yes, setup.No, setup.No} {
+		device, err := openFake(path, "findmy", false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if facts, err := device.Facts(ctx, id); err != nil || facts.FindMy != want {
+			t.Fatalf("run %d: Find My = %v, err %v; want %v", run+1, facts.FindMy, err, want)
+		}
 	}
 }

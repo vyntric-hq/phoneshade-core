@@ -17,13 +17,13 @@ public enum Action: Equatable, Sendable {
 
 /// The four parts of full setup, in order. The window shows which one the person is in.
 public enum Stage: Int, CaseIterable, Equatable, Sendable {
-    case copy, erase, putBack, finish
+    case backUp, protect, restore, finish
 
     public var label: String {
         switch self {
-        case .copy: "Copy"
-        case .erase: "Erase"
-        case .putBack: "Put back"
+        case .backUp: "Back up"
+        case .protect: "Protect"
+        case .restore: "Restore"
         case .finish: "Finish"
         }
     }
@@ -31,8 +31,9 @@ public enum Stage: Int, CaseIterable, Equatable, Sendable {
 
 /// Everything a screen says and offers, in the brand voice: second person,
 /// present tense, short, calm, and written the way a person would say it. The
-/// person never reads the words profile, MDM or supervised, and nothing here
-/// is written to alarm.
+/// person never reads the words profile or supervised, and nothing here is
+/// written to alarm. Mobile device management is named once, on the screen
+/// where the person agrees to it, because that is what they are agreeing to.
 ///
 /// Paragraphs, steps and notes may mark the exact words to look for on the
 /// iPhone with `**…**`; the window sets those in a heavier weight.
@@ -40,6 +41,16 @@ public struct Content: Equatable, Sendable {
     public struct Button: Equatable, Sendable {
         public var label: String
         public var action: Action
+    }
+
+    public struct Cautions: Equatable, Sendable {
+        public var heading: String
+        public var items: [String]
+    }
+
+    public struct Reveal: Equatable, Sendable {
+        public var label: String
+        public var folder: String
     }
 
     public enum Progress: Equatable, Sendable { case none, waiting, fraction(Double) }
@@ -54,6 +65,11 @@ public struct Content: Equatable, Sendable {
     public var points: [String] = []
     /// Numbered steps: the plan, and what is left to do at the end.
     public var steps: [String] = []
+    /// What the person has to accept before going on: set apart and at full size, above
+    /// the box they tick.
+    public var cautions: Cautions?
+    /// A folder on this Mac the person can ask to see.
+    public var reveal: Reveal?
     /// Good to know, but not what the screen is about: set smaller, below a rule.
     public var notes: [String] = []
     /// Which part of full setup this screen belongs to; nil before it starts and at a stop.
@@ -106,7 +122,7 @@ public struct Content: Equatable, Sendable {
             case .findMyOn:
                 title = "Switch off Find My for now"
                 paragraphs = [
-                    "Full setup can’t start while it’s on. On your iPhone, go to **Settings › your name › Find My › Find My iPhone** and switch it off. You can switch it back on at the end.",
+                    "Apple doesn’t let an iPhone be erased while Find My is on. On your iPhone, go to **Settings › your name › Find My › Find My iPhone** and switch it off. You switch it back on at the end, and this Mac reminds you.",
                 ]
                 notes = ["If your iPhone asks you to wait an hour, that’s Apple being careful. Come back when the hour is up. This Mac remembers where you were."]
             case .findMyCannotBeChecked:
@@ -119,72 +135,71 @@ public struct Content: Equatable, Sendable {
                 progress = .waiting
             case .iCloudBackupOff:
                 title = "iCloud Backup is off on this iPhone"
-                paragraphs = ["That’s fine. This Mac can keep the copy of your iPhone instead."]
-                primary = Button(label: "Keep the copy on this Mac", action: .keepCopyOnThisMac)
+                paragraphs = ["That’s fine. This Mac can keep the backup instead."]
+                primary = Button(label: "Keep the backup on this Mac", action: .keepCopyOnThisMac)
             case .macStorageLow(let gigabytes):
                 title = "This Mac is short on space"
-                paragraphs = ["To hold a copy of your iPhone it needs about \(gigabytes) GB more. Free some up, then check again."]
+                paragraphs = ["To hold a backup of your iPhone it needs about \(gigabytes) GB more. Free some up, then check again."]
             }
 
         case .welcome:
-            title = "Let Phone Shade use everything iPhone allows"
-            paragraphs = ["iPhone keeps its strongest privacy settings for phones set up from a computer. Full setup does that for yours. Depending on your level:"]
-            points = [
-                "Apps come only from the App Store.",
-                "Nobody can take over your iPhone on FaceTime.",
-                "Your saved passwords can’t be sent to another device.",
-                "Phone Shade can switch Bluetooth off and on for you.",
+            title = "The strongest protection an iPhone can have"
+            paragraphs = [
+                "Apple keeps its most powerful privacy settings for iPhones that were set up from a computer. Full setup does that for yours, once, and opens up 40 more settings. Here’s what that buys you:",
             ]
-            notes = ["Getting there takes one big step: your iPhone is copied, erased, and put back with your photos, messages, apps and settings. Wallet cards, Face ID and a few banking sign-ins need adding again afterwards."]
+            points = [
+                "**Only App Store apps.** Nothing installs from a website or a link, however convincing it looks.",
+                "**Your passwords stay yours.** They can’t be passed to another device, and Face ID is asked before one is filled in.",
+                "**Nobody takes over your screen.** Not on a FaceTime call, and not from a Mac.",
+                "**Phone Shade does more for you.** It switches Bluetooth off and on itself, and Apple’s AI features become yours to turn off one by one.",
+            ]
+            notes = ["Your level decides how many of these are on. Maximum uses the most."]
             primary = Button(label: "See how it works", action: .showPlan)
             secondary = Button(label: "Not now", action: .quit)
 
         case .plan(let copy):
-            title = "Here’s the plan"
-            switch copy {
-            case .thisMac:
-                steps = [
-                    "This Mac makes a full copy of your iPhone.",
-                    "Your iPhone is erased and set up fresh, which is what lets Phone Shade reach the extra settings.",
-                    "Everything comes back: photos, messages, apps and settings.",
-                    "You open Phone Shade on your iPhone to finish.",
-                ]
-                notes = ["A full iPhone can take a few hours. You’re asked once more before anything is erased."]
-            case .iCloud:
-                steps = [
-                    "Your iPhone makes a fresh iCloud backup.",
-                    "Your iPhone is erased and set up fresh, which is what lets Phone Shade reach the extra settings.",
-                    "You pick that backup on your iPhone and everything comes back.",
-                    "You open Phone Shade on your iPhone to finish.",
-                ]
-                notes = ["You’re asked once more before anything is erased."]
-                secondary = Button(label: "Keep the copy on this Mac instead", action: .keepCopyOnThisMac)
-            }
-            notes += [
-                "Afterwards, Settings says that Phone Shade looks after this iPhone. That’s expected, and you can still remove Phone Shade whenever you like.",
-                "One thing does change: Find My still shows where your iPhone is, but it no longer stops someone else from erasing and reusing it.",
+            title = "Your iPhone comes back the same, only safer"
+            paragraphs = ["Same photos, messages and apps, with protections Apple offers no other way. This Mac does the work, in four steps."]
+            steps = [
+                copy == .thisMac
+                    ? "**Back up.** This Mac makes a complete backup of your iPhone and checks it."
+                    : "**Back up.** Your iPhone makes a fresh iCloud backup, and this Mac checks it’s there.",
+                "**Protect.** Your iPhone is erased and started fresh with the protections built in: App Store apps only, passwords that can’t leave it, a screen nobody else can take over.",
+                copy == .thisMac
+                    ? "**Restore.** Photos, messages, apps and settings all come back from the backup."
+                    : "**Restore.** You pick that backup on your iPhone and everything comes back.",
+                "**Finish.** Open Phone Shade on your iPhone and the new protections switch on.",
             ]
+            cautions = Cautions(heading: "Worth knowing before you start", items: [
+                "**Apple Wallet and Face ID** need setting up again afterwards.",
+                "**Some banking apps** ask you to sign in again.",
+                "**Find My** still shows where your iPhone is, but no longer stops someone erasing and reusing it.",
+            ])
+            notes = [
+                copy == .thisMac ? "A full iPhone can take a few hours, mostly unattended. You’re asked once more before anything is erased." : "You’re asked once more before anything is erased.",
+            ]
+            if copy == .iCloud { secondary = Button(label: "Keep the backup on this Mac instead", action: .keepCopyOnThisMac) }
             primary = Button(label: "Start", action: .start)
 
         case .password(let need):
             primary = Button(label: "Continue", action: .submitPassword)
             switch need {
             case .choose:
-                title = "Pick a password for the copy"
-                paragraphs = ["With a password, the copy can include your saved passwords and Health data. You need it again later today, so make it one you’ll remember."]
+                title = "Pick a password for the backup"
+                paragraphs = ["With a password, the backup can include your saved passwords and Health data. You need it again later today, so make it one you’ll remember."]
                 notes = ["Your iPhone asks for its passcode to allow this."]
                 field = .newPassword
-                stage = .copy
+                stage = .backUp
             case .enter:
                 title = "What’s your iPhone backup password?"
                 paragraphs = ["It’s the one you chose the first time this iPhone was backed up to a computer."]
                 field = .password
                 secondary = Button(label: "Use iCloud instead", action: .useICloud)
             case .wrong(let copySafe):
-                title = "That password didn’t open the copy"
-                paragraphs = [copySafe ? "Have another go. Your things are safe on this Mac." : "Have another go. Nothing has been erased."]
+                title = "That password didn’t open the backup"
+                paragraphs = [copySafe ? "Have another go. Your things are safe in the backup on this Mac." : "Have another go. Nothing has been erased."]
                 field = .password
-                stage = copySafe ? .putBack : .copy
+                stage = copySafe ? .restore : .backUp
             }
 
         case .working(let work, let fraction):
@@ -193,24 +208,24 @@ public struct Content: Equatable, Sendable {
             case .checking:
                 title = "Checking your iPhone"
             case .copying:
-                title = "Copying your iPhone"
+                title = "Backing up your iPhone"
                 paragraphs = ["Keep it plugged in. Your Mac is free for other things while this runs."]
-                stage = .copy
+                stage = .backUp
                 shade = 0.3
             case .erasing:
                 title = "Erasing your iPhone"
                 paragraphs = ["It restarts by itself. Keep it plugged in."]
-                stage = .erase
+                stage = .protect
                 shade = 0.5
             case .settingUp:
-                title = "Setting up your iPhone"
+                title = "Adding Phone Shade’s protections"
                 paragraphs = ["This part is quick. Keep it plugged in."]
-                stage = .erase
+                stage = .protect
                 shade = 0.65
             case .puttingBack:
-                title = "Putting everything back"
+                title = "Restoring your iPhone"
                 paragraphs = ["Your iPhone restarts when it’s done. Keep it plugged in until then."]
-                stage = .putBack
+                stage = .restore
                 shade = 0.8
             case .finishing:
                 title = "Checking everything is in place"
@@ -223,30 +238,42 @@ public struct Content: Equatable, Sendable {
             title = "Make a fresh iCloud backup"
             paragraphs = ["On your iPhone, go to **Settings › your name › iCloud › iCloud Backup** and tap **Back Up Now**. This Mac notices when it’s done."]
             progress = .waiting
-            secondary = Button(label: "Keep the copy on this Mac instead", action: .keepCopyOnThisMac)
-            stage = .copy
+            secondary = Button(label: "Keep the backup on this Mac instead", action: .keepCopyOnThisMac)
+            stage = .backUp
             shade = 0.3
 
-        case .confirmErase(let phoneName, let copy):
-            title = phoneName.isEmpty ? "Ready to erase your iPhone?" : "Ready to erase \(phoneName)?"
+        case .confirmErase(let phoneName, let copy, let backupFolder):
+            title = phoneName.isEmpty ? "Ready to protect your iPhone?" : "Ready to protect \(phoneName)?"
             paragraphs = [
                 copy == .thisMac
-                    ? "The copy on this Mac is complete and checked. Anything new on your iPhone since then is added to it first."
+                    ? "Your backup is complete and checked. Anything new since then is added to it first."
                     : "Your iCloud backup is less than an hour old. This Mac checked a moment ago.",
-                "Then your iPhone is erased, set up fresh, and everything is put back. Once it starts, let it run to the end.",
+                "These protections reach your iPhone through Phone Shade’s mobile device management server, the door Apple provides for them. We don’t manage your iPhone. You do, from the Phone Shade app and website, and you can leave whenever you like.",
+                "Apple only opens that door fully on an iPhone that has been erased and started fresh. That’s what the backup is for: everything is restored from it straight afterwards.",
             ]
-            notes = ["Wallet cards and Face ID aren’t part of any copy, so you add those again afterwards. Some banking apps ask you to sign in again."]
-            agreement = "Erase my iPhone and put everything back"
-            primary = Button(label: "Erase and set up", action: .erase)
+            if let backupFolder {
+                reveal = Reveal(label: "Show the backup in Finder", folder: backupFolder)
+            }
+            cautions = Cautions(heading: "What doesn’t come back by itself", items: [
+                "**Apple Wallet and Face ID.** You add your cards and set up Face ID again.",
+                "**Banking and sign-in apps.** Some ask you to sign in or set up again.",
+            ])
+            notes = [
+                backupFolder == nil
+                    ? "Once it starts, let it run to the end."
+                    : "It’s a standard iPhone backup. To restore it with Finder yourself, copy the folder inside it to **~/Library/Application Support/MobileSync/Backup**.",
+            ]
+            agreement = "I understand the above, including the erase, and want to go ahead."
+            primary = Button(label: "Protect my iPhone", action: .erase)
             secondary = Button(label: "Not now", action: .quit)
-            stage = .erase
+            stage = .protect
             shade = 0.4
 
         case .signInOnPhone:
             title = "Sign in on your iPhone"
             paragraphs = ["It’s asking for your Apple Account password. Type it in there, then come back here."]
             primary = Button(label: "Continue", action: .tryAgain)
-            stage = .erase
+            stage = .protect
             shade = 0.6
 
         case .restoreOnPhone(let askPerson):
@@ -260,7 +287,7 @@ public struct Content: Equatable, Sendable {
             } else {
                 progress = .waiting
             }
-            stage = .putBack
+            stage = .restore
             shade = 0.8
 
         case .problem(let problem):
@@ -275,7 +302,7 @@ public struct Content: Equatable, Sendable {
             case .copyIsSafe(let copy):
                 title = "That stopped partway"
                 paragraphs = [
-                    copy == .thisMac ? "Your things are safe in the copy on this Mac." : "Your things are safe in your iCloud backup.",
+                    copy == .thisMac ? "Your things are safe in the backup on this Mac." : "Your things are safe in your iCloud backup.",
                     "Unlock your iPhone, check the cable, and try again. Full setup picks up where it stopped.",
                 ]
                 shade = 0.6
@@ -308,8 +335,8 @@ public struct Content: Equatable, Sendable {
                 notes = ["Find My is off for now, and Wallet cards and Face ID need adding again. Switch Find My back on in **Settings › your name › Find My**."]
             }
             if copyOnThisMac {
-                notes.append("The copy of your iPhone is still on this Mac.")
-                secondary = Button(label: "Remove the copy", action: .removeCopy)
+                notes.append("The backup of your iPhone is still on this Mac.")
+                secondary = Button(label: "Remove the backup", action: .removeCopy)
             }
 
         case .stopped(let stop):
@@ -335,7 +362,7 @@ public struct Content: Equatable, Sendable {
 /// safe.
 public struct CloseQuestion: Equatable, Sendable {
     public var title = "Close Phone Shade Setup now?"
-    public var detail = "Your iPhone is partway through, and its copy is safe. Open Phone Shade Setup again and it picks up where it stopped."
+    public var detail = "Your iPhone is partway through, and its backup is safe. Open Phone Shade Setup again and it picks up where it stopped."
     /// The default answer.
     public var stay = "Keep going"
     public var close = "Close"

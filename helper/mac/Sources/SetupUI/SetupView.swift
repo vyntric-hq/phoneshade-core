@@ -1,4 +1,5 @@
 import FullSetupKit
+import AppKit
 import SwiftUI
 
 /// The window's contents: the screen the model is on, with its buttons wired
@@ -78,10 +79,22 @@ public struct ScreenView: View {
                     .font(Typography.body)
                     .lineSpacing(Typography.bodyLeading)
             }
+            if let reveal = content.reveal {
+                Button {
+                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: reveal.folder, isDirectory: true)])
+                } label: {
+                    Label(reveal.label, systemImage: "folder").underline()
+                }
+                .buttonStyle(.plain)
+                .font(Typography.bodyStrong)
+                .foregroundStyle(theme.accent)
+                .padding(.top, -Spacing.hair)
+            }
             if !content.points.isEmpty { PointList(points: content.points, theme: theme) }
             if !content.steps.isEmpty { StepList(steps: content.steps, theme: theme) }
             progress(content.progress, theme: theme)
             fields(content.field, theme: theme)
+            if let cautions = content.cautions { CautionBox(cautions: cautions, theme: theme) }
             if let agreement = content.agreement {
                 Toggle(agreement, isOn: $agreed)
                     .toggleStyle(TickStyle(theme: theme))

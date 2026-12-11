@@ -19,7 +19,7 @@ let screens: [(String, Screen)] = [
     ("password-choose", .password(.choose)),
     ("copying", .working(.copying, fraction: 0.32)),
     ("icloud-backup", .backUpToICloud),
-    ("confirm-erase", .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac)),
+    ("confirm-erase", .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac, backupFolder: "/tmp/backup")),
     ("erasing", .working(.erasing, fraction: nil)),
     ("restore-on-phone", .restoreOnPhone(askPerson: true)),
     ("finishing", .working(.finishing, fraction: nil)),

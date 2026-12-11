@@ -261,16 +261,6 @@ func (f *Flow) check(ctx context.Context, st *State, req Request) (*Pause, error
 	if major := osMajor(facts.OSVersion); major < f.cfg.MinOSMajor {
 		return &Pause{Reason: ReasonOSTooOld, Detail: facts.OSVersion}, nil
 	}
-	if req.FindMyIsOff && st.FindMyOffSaidAt.IsZero() {
-		st.FindMyOffSaidAt = f.clock.Now()
-	}
-	if pause := f.findMyPause(facts, st); pause != nil {
-		return pause, nil
-	}
-	if facts.BatteryPercent >= 0 && facts.BatteryPercent < f.cfg.MinBatteryPercent {
-		return &Pause{Reason: ReasonBatteryLow, Detail: strconv.Itoa(facts.BatteryPercent), RetryAfterSeconds: 60}, nil
-	}
-
 	method := req.Method
 	if method == "" {
 		method = st.Method
@@ -301,6 +291,18 @@ func (f *Flow) check(ctx context.Context, st *State, req Request) (*Pause, error
 	}
 	if st.BegunAt.IsZero() {
 		return &Pause{Reason: ReasonReadyToBegin}, nil
+	}
+
+	// What the person has to do to their phone comes after they have read
+	// what full setup is and chosen to start, never before.
+	if req.FindMyIsOff && st.FindMyOffSaidAt.IsZero() {
+		st.FindMyOffSaidAt = f.clock.Now()
+	}
+	if pause := f.findMyPause(facts, st); pause != nil {
+		return pause, nil
+	}
+	if facts.BatteryPercent >= 0 && facts.BatteryPercent < f.cfg.MinBatteryPercent {
+		return &Pause{Reason: ReasonBatteryLow, Detail: strconv.Itoa(facts.BatteryPercent), RetryAfterSeconds: 60}, nil
 	}
 	st.Step = StepBackup
 	return nil, nil

@@ -14,7 +14,8 @@ public enum Screen: Equatable, Sendable {
     case password(PasswordNeed)
     case working(Work, fraction: Double?)
     case backUpToICloud
-    case confirmErase(phoneName: String, copy: CopyPlace)
+    /// `backupFolder` is where the backup sits on this Mac, when it is kept here.
+    case confirmErase(phoneName: String, copy: CopyPlace, backupFolder: String?)
     case signInOnPhone
     case restoreOnPhone(askPerson: Bool)
     case problem(Problem)
@@ -64,6 +65,8 @@ public struct ScreenReducer: Equatable, Sendable {
     public private(set) var copy: CopyPlace = .thisMac
     /// True once the person has gone on from the welcome; it is not shown twice.
     public private(set) var welcomed = false
+    /// Where the backup on this Mac is, once there is one.
+    public private(set) var backupFolder: String?
 
     public init() {}
 
@@ -77,6 +80,7 @@ public struct ScreenReducer: Equatable, Sendable {
     public mutating func screen(after event: SetupEvent) -> Screen? {
         if let phone = event.phone { self.phone = phone }
         if let method = event.method, let place = CopyPlace(rawValue: method) { copy = place }
+        if let backup = event.backup { backupFolder = backup.local?.dir }
         switch event.type {
         case "step_started":
             return event.step.flatMap(Self.work).map { .working($0, fraction: nil) }
@@ -135,7 +139,7 @@ public struct ScreenReducer: Equatable, Sendable {
         case "backup_password_needed": return .password(.enter)
         case "backup_password_wrong": return .password(.wrong(copySafe: erased))
         case "icloud_backup_stale": return .backUpToICloud
-        case "confirm_erase": return .confirmErase(phoneName: phone?.name ?? "", copy: copy)
+        case "confirm_erase": return .confirmErase(phoneName: phone?.name ?? "", copy: copy, backupFolder: copy == .thisMac ? backupFolder : nil)
         case "activation_locked": return .signInOnPhone
         case "restore_on_phone": return .restoreOnPhone(askPerson: pause.detail == "unknown")
         case "erase_did_not_start": return .problem(.eraseDidNotStart)

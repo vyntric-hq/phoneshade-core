@@ -29,6 +29,9 @@ struct Theme {
     /// Behind something typed into, and behind a step's number.
     let well: Color
 
+    /// Behind what the person has to accept before going on: the light behind the shade,
+    /// let through a little.
+    var notice: Color { Palette.butter.opacity(ground == Palette.indigo ? 0.16 : 0.42) }
     /// Text that is good to know but not the point: the same colour, quieter.
     var quiet: Color { text.opacity(0.72) }
     /// The outline of a control that isn't filled.
@@ -90,13 +93,13 @@ enum Motion {
 }
 
 enum Layout {
-    static let wallWidth: CGFloat = 300
-    static let columnWidth: CGFloat = 500
-    static let windowHeight: CGFloat = 620
+    static let wallWidth: CGFloat = 280
+    static let columnWidth: CGFloat = 660
+    static let windowHeight: CGFloat = 680
     /// Room above the words for the window's own buttons.
-    static let topInset: CGFloat = 48
-    static let bottomInset: CGFloat = 32
-    static let trailHeight: CGFloat = 56
+    static let topInset: CGFloat = 40
+    static let bottomInset: CGFloat = 28
+    static let trailHeight: CGFloat = 48
     static let phoneWidth: CGFloat = 172
     static let phoneHeight: CGFloat = 352
     static let bezel: CGFloat = 9

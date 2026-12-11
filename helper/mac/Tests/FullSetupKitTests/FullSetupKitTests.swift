@@ -102,7 +102,7 @@ private let everyScreen: [Screen] = [
     .blocked(.findMyOn), .blocked(.findMyCannotBeChecked), .blocked(.batteryLow), .blocked(.iCloudBackupOff), .blocked(.macStorageLow(gigabytes: 12)),
     .welcome(.thisMac), .plan(.thisMac), .plan(.iCloud), .password(.choose), .password(.enter), .password(.wrong(copySafe: false)), .password(.wrong(copySafe: true)),
     .working(.checking, fraction: nil), .working(.copying, fraction: 0.3), .working(.erasing, fraction: nil), .working(.settingUp, fraction: nil), .working(.puttingBack, fraction: 0.9), .working(.finishing, fraction: nil),
-    .backUpToICloud, .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac), .confirmErase(phoneName: "", copy: .iCloud),
+    .backUpToICloud, .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac, backupFolder: "/x"), .confirmErase(phoneName: "", copy: .iCloud, backupFolder: nil),
     .signInOnPhone, .restoreOnPhone(askPerson: true), .restoreOnPhone(askPerson: false),
     .problem(.nothingChanged), .problem(.eraseDidNotStart), .problem(.copyIsSafe(.thisMac)), .problem(.copyIsSafe(.iCloud)),
     .done(.fullSetupOn, copyOnThisMac: true), .done(.alreadyOn, copyOnThisMac: false), .done(.didNotStay, copyOnThisMac: false),
@@ -116,10 +116,13 @@ private let bannedWords = ["mdm", "profile", "supervis", "dns", "hacker", "attac
     // The banned words, and sentence case.
     for screen in everyScreen {
         let content = Content(for: screen)
-        let words = [content.title] + content.paragraphs + content.points + content.steps + content.notes
+        let cautions: [String] = content.cautions?.items ?? []
+        let words: [String] = [content.title] + content.paragraphs + content.points + content.steps + content.notes + cautions
             + [content.primary?.label, content.secondary?.label, content.agreement].compactMap { $0 }
         #expect(!content.title.isEmpty)
-        for text in words {
+        for marked in words {
+            // The marks around words set heavier are not part of what is read.
+            let text = marked.replacingOccurrences(of: "**", with: "")
             let lower = text.lowercased()
             for word in bannedWords { #expect(!lower.contains(word), "\(screen): “\(text)” contains “\(word)”") }
             let startsWithProductName = text.hasPrefix("iCloud") || text.hasPrefix("iPhone")
@@ -145,7 +148,7 @@ private let bannedWords = ["mdm", "profile", "supervis", "dns", "hacker", "attac
         for word in bannedWords { #expect(!lower.contains(word), "“\(text)” contains “\(word)”") }
         #expect(text.first?.isUppercase == true && text != text.uppercased())
     }
-    #expect(question.detail.contains("copy is safe"))
+    #expect(question.detail.contains("backup is safe"))
     #expect(question.detail.contains("picks up where it stopped"))
     #expect(question.stay != question.close)
 }
@@ -172,14 +175,34 @@ private let bannedWords = ["mdm", "profile", "supervis", "dns", "hacker", "attac
     #expect(paused.closeQuestion == nil, "at a pause the command is not running")
 }
 
-@Test func theEraseScreenNeedsATickAndSaysTheCopyWasChecked() {
-    let content = Content(for: .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac))
-    #expect(content.agreement != nil)
+@Test func theProtectScreenSaysWhatIsAgreedToAndNeedsATick() {
+    let content = Content(for: .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac, backupFolder: "/backups/one"))
     #expect(content.primary?.action == .erase)
-    #expect(content.title == "Ready to erase Sam's iPhone?")
-    #expect(content.paragraphs.contains { $0.contains("checked") })
-    // The person is told the copy is brought up to date before the erase.
-    #expect(content.paragraphs.contains { $0.contains("Anything new") })
+    #expect(content.title == "Ready to protect Sam's iPhone?")
+    let said = content.paragraphs.joined(separator: " ")
+    #expect(said.contains("checked"))
+    // The person is told the backup is brought up to date before the erase.
+    #expect(said.contains("Anything new"))
+    // What joining is, who stays in charge, and that it erases the phone.
+    #expect(said.contains("mobile device management"))
+    #expect(said.contains("We don’t manage your iPhone"))
+    #expect(said.contains("erased"))
+    // What has to be set up again is set apart, above the box.
+    let cautions: String = (content.cautions?.items ?? []).joined(separator: " ")
+    #expect(cautions.contains("Wallet"))
+    #expect(cautions.contains("Banking"))
+    let agreement: String = content.agreement ?? ""
+    #expect(agreement.contains("I understand"))
+    #expect(content.reveal?.folder == "/backups/one")
+    let cloud = Content(for: .confirmErase(phoneName: "", copy: .iCloud, backupFolder: nil))
+    #expect(cloud.reveal == nil, "an iCloud backup has no folder on this Mac")
+}
+
+@Test func theBackupFolderComesFromTheCommand() throws {
+    var reducer = ScreenReducer()
+    let line = #"{"v":1,"type":"paused","step":"erase","method":"local","pause":{"reason":"confirm_erase","step":"erase"},"backup":{"method":"local","local":{"dir":"/backups/one","phone":"P"}}}"#
+    let event = try JSONDecoder().decode(SetupEvent.self, from: Data(line.utf8))
+    #expect(reducer.screen(after: event) == .confirmErase(phoneName: "", copy: .thisMac, backupFolder: "/backups/one"))
 }
 
 @MainActor
@@ -204,7 +227,7 @@ private let bannedWords = ["mdm", "profile", "supervis", "dns", "hacker", "attac
     #expect(runner.invocations.count == 1)
 
     model.send(.start)
-    await settle(model) { model.screen == .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac) }
+    await settle(model) { model.screen == .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac, backupFolder: nil) }
     #expect(runner.invocations.map(\.erasePhone) == [nil, nil])
     #expect(runner.invocations[1].begin)
 
@@ -241,7 +264,7 @@ private let bannedWords = ["mdm", "profile", "supervis", "dns", "hacker", "attac
     model.send(.submitPassword, typed: "")
     #expect(runner.invocations.count == 3, "an empty password is not sent")
     model.send(.submitPassword, typed: "new pass")
-    await settle(model) { model.screen == .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac) }
+    await settle(model) { model.screen == .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac, backupFolder: nil) }
     #expect(runner.invocations[3].passwordIsNew && runner.invocations[3].password == "new pass")
     // The automatic retry carries the password, no longer as new, and never an erase.
     #expect(runner.invocations[4].password == "new pass")
@@ -294,7 +317,13 @@ func fullSetupThroughTheRealCommand() async throws {
     model.send(.start)
     try await wait(for: .password(.choose))
     model.send(.submitPassword, typed: "a password")
-    try await wait(for: .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac))
+    // The real command says where on this Mac the backup is.
+    func atTheProtectScreen() -> Bool {
+        if case .confirmErase("Sam's iPhone", .thisMac, let folder?) = model.screen { return folder.hasPrefix(dir.path) }
+        return false
+    }
+    for _ in 0..<600 where !atTheProtectScreen() { try await Task.sleep(for: .milliseconds(100)) }
+    #expect(atTheProtectScreen())
     model.send(.erase)
     try await wait(for: .done(.fullSetupOn, copyOnThisMac: true))
     model.send(.removeCopy)
@@ -333,6 +362,13 @@ func fullSetupThroughTheRealCommand() async throws {
 
     let content = Content(for: .welcome(.thisMac))
     #expect(content.points.count >= 3)
-    #expect(content.notes.contains { $0.contains("erased") && $0.contains("Wallet") }, "the cost is said up front, plainly")
     #expect(content.primary?.action == .showPlan)
+
+    // The plan says what it costs before the person starts, set apart from the small print.
+    let plan = Content(for: .plan(.thisMac))
+    #expect(plan.steps.count == 4)
+    let costs: String = (plan.cautions?.items ?? []).joined(separator: " ")
+    #expect(costs.contains("Wallet"))
+    #expect(costs.contains("banking"))
+    #expect(costs.contains("Find My"))
 }

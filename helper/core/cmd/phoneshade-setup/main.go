@@ -272,11 +272,12 @@ func openFake(path, scenario string, personSaysRestored bool) (*fakedevice.Devic
 		if err := json.Unmarshal(data, &world); err != nil {
 			return nil, fmt.Errorf("read pretend phone: %w", err)
 		}
-		if world.FindMyGoesOffNextRun {
-			// The person has had their chance to see the screen that asks.
-			world.FindMyGoesOffNextRun = false
-			for _, p := range world.Phones {
-				p.Facts.FindMy = setup.No
+		if world.FindMyOnRunsLeft > 0 {
+			world.FindMyOnRunsLeft--
+			if world.FindMyOnRunsLeft == 0 {
+				for _, p := range world.Phones {
+					p.Facts.FindMy = setup.No
+				}
 			}
 		}
 	case errors.Is(err, os.ErrNotExist):
@@ -288,10 +289,12 @@ func openFake(path, scenario string, personSaysRestored bool) (*fakedevice.Devic
 		case "icloud":
 			fakedevice.FinishCloudBackup(&world, id, time.Now())
 		case "findmy":
-			// Starts as most people's phones do, with Find My on; looking
-			// again finds it switched off.
+			// Starts as most people's phones do, with Find My on. It stays on
+			// for this run and the next (the look before the plan, then the one
+			// after Start that asks for it to be switched off), and the run
+			// after that finds it off.
 			world.Phones[0].Facts.FindMy = setup.Yes
-			world.FindMyGoesOffNextRun = true
+			world.FindMyOnRunsLeft = 2
 		default:
 			return nil, fmt.Errorf(`--fake-scenario must be "local", "icloud", "lost" or "findmy", not %q`, scenario)
 		}

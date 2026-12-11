@@ -859,3 +859,15 @@ func TestProgressFromAnotherVersionStopsTheFlow(t *testing.T) {
 		t.Fatalf("erased (%d)", n)
 	}
 }
+
+func TestFindMyIsAskedAboutOnlyAfterThePersonChoosesToStart(t *testing.T) {
+	p := fakedevice.OrdinaryPhone(phoneA, password)
+	p.Facts.FindMy = setup.Yes
+	r := newRig(t, p)
+	// Reading what full setup is asks nothing of the phone yet.
+	r.wantPause(r.run(setup.Request{}), setup.ReasonReadyToBegin, setup.StepCheck)
+	r.wantPause(r.run(begin), setup.ReasonFindMyOn, setup.StepCheck)
+	// The choice to start is remembered: switching Find My off is all that is left.
+	p.Facts.FindMy = setup.No
+	r.wantPause(r.run(setup.Request{BackupPassword: password}), setup.ReasonConfirmErase, setup.StepErase)
+}
