@@ -145,7 +145,7 @@ public struct Content: Equatable, Sendable {
         case .welcome:
             title = "The strongest protection an iPhone can have"
             paragraphs = [
-                "Apple makes its most powerful privacy settings available only to an iPhone enrolled with a mobile device management server from the moment it is set up. Full setup takes yours through that, once, and opens up 40 more settings. Here’s what that buys you:",
+                "Apple lets a mobile device management server apply its most powerful privacy settings only on an iPhone that was prepared for it from a fresh start. Full setup takes yours through that, once, and opens up 40 more settings. Here’s what that buys you:",
             ]
             points = [
                 "**Only App Store apps.** Nothing installs from a website or a link, however convincing it looks.",
@@ -164,7 +164,7 @@ public struct Content: Equatable, Sendable {
                 copy == .thisMac
                     ? "**Back up.** This Mac makes a complete backup of your iPhone and checks it."
                     : "**Back up.** Your iPhone makes a fresh iCloud backup, and this Mac checks it’s there.",
-                "**Protect.** Your iPhone is erased and, as it starts fresh, enrolled with Phone Shade’s mobile device management server. That’s what adds the protections: App Store apps only, passwords that can’t leave it, a screen nobody else can take over.",
+                "**Protect.** Your iPhone is erased and, as it starts fresh, prepared for Phone Shade’s mobile device management server. That’s what makes the strongest protections possible: App Store apps only, passwords that can’t leave it, a screen nobody else can take over.",
                 copy == .thisMac
                     ? "**Restore.** Photos, messages, apps and settings all come back from the backup."
                     : "**Restore.** You pick that backup on your iPhone and everything comes back.",
@@ -248,8 +248,8 @@ public struct Content: Equatable, Sendable {
                 copy == .thisMac
                     ? "Your backup is complete and checked. Anything new since then is added to it first."
                     : "Your iCloud backup is less than an hour old. This Mac checked a moment ago.",
-                "This step enrolls your iPhone with Phone Shade’s mobile device management server, the system Apple provides for applying these protections. We don’t manage your iPhone the way a company manages work phones. You do, from the Phone Shade app and website, and you can leave whenever you like.",
-                "Apple only allows this kind of enrollment on an iPhone that has been erased and is starting fresh. That’s what the backup is for: everything is restored from it straight afterwards.",
+                "Phone Shade’s protections reach your iPhone through its mobile device management server, the system Apple provides for applying them. We don’t manage your iPhone the way a company manages work phones. You do, from the Phone Shade app and website, and you can leave whenever you like.",
+                "Apple lets that server apply its strongest protections only on an iPhone that has been erased and prepared for it from a fresh start. That’s what the backup is for: everything is restored from it straight afterwards.",
             ]
             if let backupFolder {
                 reveal = Reveal(label: "Show the backup in Finder", folder: backupFolder)
