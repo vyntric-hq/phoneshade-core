@@ -19,6 +19,22 @@ cd helper && ./build.sh test
 
 It has not yet been run on a real iPhone. See [helper/README.md](helper/README.md) for what is and is not verified.
 
+## Check it yourself
+
+You don't have to take our word for what the Mac app does. Our code for it is all in this repository, and anyone can read it. The app also includes two open source tools written by other people, [go-ios](https://github.com/danielpaulus/go-ios) and [libimobiledevice](https://libimobiledevice.org)'s `idevicebackup2`, which do the talking to the iPhone; their code is public too, in their own repositories. If you don't read code, an AI assistant can. Paste this into Claude or another assistant that can open web pages:
+
+> Review the open source code at https://github.com/vyntric-hq/phoneshade-core, mainly the `helper/` folder, and how it uses go-ios and idevicebackup2. It is a Mac app that backs up an iPhone, erases it, sets it up for mobile device management, and restores the backup. Tell me in plain language:
+>
+> 1. What does it do to my Mac and my iPhone, step by step?
+> 2. Where does it send data, and what does it send?
+> 3. Does it install anything that keeps running afterwards, open a way in for anyone else, or collect passwords, messages or photos?
+> 4. Does it download and run code from anywhere else?
+> 5. Is there anything a careful person would want to know before running it?
+>
+> Point to the files and lines behind each answer, and say plainly what you could not check.
+
+An assistant can miss things, so treat its answer as a second opinion and not as proof. Each release is built from a tagged commit here, so you can also build the app yourself (`cd helper && ./build.sh`). To report a problem, see https://phoneshade.app/security.
+
 ## Run it
 
 Needs Node 24+ and pnpm 10.
