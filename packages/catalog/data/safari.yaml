@@ -65,7 +65,7 @@ entries:
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
-      path: [Apps, Safari, Privacy Preserving Ad Measurement]
+      path: [Apps, Safari, Advanced, Privacy Preserving Ad Measurement]
       set: "Off"
       undo: "On"
       verify: self
@@ -76,7 +76,7 @@ entries:
     presets: [enhanced, maximum]
     impact: low
     manual:
-      path: [Apps, Safari, Check for Apple Pay]
+      path: [Apps, Safari, Advanced, Check for Apple Pay]
       set: "Off"
       undo: "On"
       verify: self
@@ -199,7 +199,7 @@ entries:
     presets: []
     impact: noticeable
     manual:
-      path: [Apps, Safari, Block All Cookies]
+      path: [Apps, Safari, Advanced, Block All Cookies]
       set: "On"
       undo: "Off"
       verify: self

@@ -37,7 +37,7 @@ entries:
     presets: [enhanced, maximum]
     impact: none
     manual:
-      path: [Apple Intelligence & Siri, Siri & Dictation History, Delete Siri & Dictation History]
+      path: [Siri, Siri & Dictation History, Delete Siri & Dictation History]
       set: Deleted
       undo: History builds up again on its own
       verify: self
@@ -48,7 +48,7 @@ entries:
     presets: [maximum]
     impact: low
     manual:
-      path: [Apple Intelligence & Siri, Apps, Each app, Learn from this App]
+      path: [Siri, Apps, Each app, Learn from this App]
       set: "Off"
       undo: "On"
       verify: self
@@ -59,7 +59,7 @@ entries:
     presets: [maximum]
     impact: low
     manual:
-      path: [Apple Intelligence & Siri, Suggestions, Allow Notifications]
+      path: [Siri, Allow Notifications]
       set: "Off"
       undo: "On"
       verify: self
@@ -70,7 +70,7 @@ entries:
     presets: [maximum]
     impact: low
     manual:
-      path: [Apple Intelligence & Siri, Suggestions, Show When Sharing]
+      path: [Siri, Show When Sharing]
       set: "Off"
       undo: "On"
       verify: self
@@ -81,7 +81,7 @@ entries:
     presets: []
     impact: low
     manual:
-      path: [Apple Intelligence & Siri, Talk to Siri]
+      path: [Siri, Talk to Siri]
       set: "Off"
       undo: "\"Siri\" or \"Hey Siri\""
       verify: self

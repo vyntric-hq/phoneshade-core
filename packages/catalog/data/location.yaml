@@ -42,18 +42,7 @@ entries:
     presets: []
     impact: noticeable
     manual:
-      path: [Privacy & Security, Location Services, System Services, Significant Locations]
-      set: "Off"
-      undo: "On"
-      verify: self
-
-  - key: manual.location.appleAds
-    name: Apple's ads don't use your location
-    explanation: Ads from Apple stop using where you are to choose what to show.
-    presets: [basic, enhanced, maximum]
-    impact: none
-    manual:
-      path: [Privacy & Security, Location Services, System Services, Location-Based Apple Ads]
+      path: [Privacy & Security, Location Services, System Services, Significant Locations & Routes]
       set: "Off"
       undo: "On"
       verify: self
@@ -64,18 +53,18 @@ entries:
     presets: [enhanced, maximum]
     impact: low
     manual:
-      path: [Privacy & Security, Location Services, System Services, Location-Based Suggestions]
+      path: [Privacy & Security, Location Services, System Services, Suggestions & Search]
       set: "Off"
       undo: "On"
       verify: self
 
   - key: manual.location.alerts
     name: Reminders don't use your location
-    explanation: Reminders that go off when you arrive somewhere stop working, and your location stays out of them.
+    explanation: Reminders and shortcuts that go off when you arrive somewhere stop working, and your location stays out of them.
     presets: [maximum]
     impact: noticeable
     manual:
-      path: [Privacy & Security, Location Services, System Services, Location-Based Alerts]
+      path: [Privacy & Security, Location Services, System Services, Alerts & Shortcuts Automations]
       set: "Off"
       undo: "On"
       verify: self
@@ -87,17 +76,6 @@ entries:
     impact: none
     manual:
       path: [Privacy & Security, Location Services, System Services, iPhone Analytics]
-      set: "Off"
-      undo: "On"
-      verify: self
-
-  - key: manual.location.popularNearMe
-    name: No "popular near me" tracking
-    explanation: Apple stops using where you buy and use apps to suggest what's popular nearby.
-    presets: [basic, enhanced, maximum]
-    impact: none
-    manual:
-      path: [Privacy & Security, Location Services, System Services, Popular Near Me]
       set: "Off"
       undo: "On"
       verify: self
@@ -204,17 +182,6 @@ entries:
     impact: none
     manual:
       path: [Apps, Maps, Ratings and Photos]
-      set: "Off"
-      undo: "On"
-      verify: self
-
-  - key: manual.maps.followUpByEmail
-    name: Maps doesn't email you about reports
-    explanation: Apple stops emailing you about problems you report in Maps.
-    presets: [maximum]
-    impact: none
-    manual:
-      path: [Apps, Maps, Follow Up by Email]
       set: "Off"
       undo: "On"
       verify: self

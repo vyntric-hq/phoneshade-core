@@ -106,7 +106,7 @@ entries:
     explanation: Switch off access to your smart home for apps that don't control it.
     presets: [maximum]
     impact: low
-    manual: { path: [Privacy & Security, HomeKit], set: Only apps that need it, undo: Allow the app again, verify: self }
+    manual: { path: [Privacy & Security, Home], set: Only apps that need it, undo: Allow the app again, verify: self }
 
   - key: manual.permissions.nearbyInteractions
     name: Only the apps you choose sense nearby phones

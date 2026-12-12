@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentHash": "6088bac599520e9558da8479c7e6929bbe334553058a209992d7b5fdff7cb342",
+  "contentHash": "faa7eff883faed505110a9dee5cec635c2052fc2e82852a42fe89a4b7a480f0a",
   "appleSchema": {
     "source": "https://github.com/apple/device-management",
     "commit": "9e7fdbe23990b2551c4b29b39bc8b0de956805eb"
@@ -1095,7 +1095,7 @@
         "kind": "manual",
         "settingsPath": [
           "Privacy & Security",
-          "HomeKit"
+          "Home"
         ],
         "set": "Only apps that need it",
         "verify": "self",
@@ -1106,7 +1106,7 @@
         "kind": "manual",
         "settingsPath": [
           "Privacy & Security",
-          "HomeKit"
+          "Home"
         ],
         "set": "Allow the app again"
       }
@@ -3193,7 +3193,7 @@
           "Privacy & Security",
           "Location Services",
           "System Services",
-          "Significant Locations"
+          "Significant Locations & Routes"
         ],
         "set": "Off",
         "verify": "self",
@@ -3206,47 +3206,7 @@
           "Privacy & Security",
           "Location Services",
           "System Services",
-          "Significant Locations"
-        ],
-        "set": "On"
-      }
-    },
-    {
-      "key": "manual.location.appleAds",
-      "area": "location",
-      "name": "Apple's ads don't use your location",
-      "explanation": "Ads from Apple stop using where you are to choose what to show.",
-      "presets": [
-        "basic",
-        "enhanced",
-        "maximum"
-      ],
-      "impact": "none",
-      "customizable": true,
-      "appleProtection": false,
-      "irreversible": false,
-      "quickControl": null,
-      "needsSupervision": false,
-      "enforcement": {
-        "kind": "manual",
-        "settingsPath": [
-          "Privacy & Security",
-          "Location Services",
-          "System Services",
-          "Location-Based Apple Ads"
-        ],
-        "set": "Off",
-        "verify": "self",
-        "readsFrom": null,
-        "touch": null
-      },
-      "reversal": {
-        "kind": "manual",
-        "settingsPath": [
-          "Privacy & Security",
-          "Location Services",
-          "System Services",
-          "Location-Based Apple Ads"
+          "Significant Locations & Routes"
         ],
         "set": "On"
       }
@@ -3272,7 +3232,7 @@
           "Privacy & Security",
           "Location Services",
           "System Services",
-          "Location-Based Suggestions"
+          "Suggestions & Search"
         ],
         "set": "Off",
         "verify": "self",
@@ -3285,7 +3245,7 @@
           "Privacy & Security",
           "Location Services",
           "System Services",
-          "Location-Based Suggestions"
+          "Suggestions & Search"
         ],
         "set": "On"
       }
@@ -3294,7 +3254,7 @@
       "key": "manual.location.alerts",
       "area": "location",
       "name": "Reminders don't use your location",
-      "explanation": "Reminders that go off when you arrive somewhere stop working, and your location stays out of them.",
+      "explanation": "Reminders and shortcuts that go off when you arrive somewhere stop working, and your location stays out of them.",
       "presets": [
         "maximum"
       ],
@@ -3310,7 +3270,7 @@
           "Privacy & Security",
           "Location Services",
           "System Services",
-          "Location-Based Alerts"
+          "Alerts & Shortcuts Automations"
         ],
         "set": "Off",
         "verify": "self",
@@ -3323,7 +3283,7 @@
           "Privacy & Security",
           "Location Services",
           "System Services",
-          "Location-Based Alerts"
+          "Alerts & Shortcuts Automations"
         ],
         "set": "On"
       }
@@ -3364,46 +3324,6 @@
           "Location Services",
           "System Services",
           "iPhone Analytics"
-        ],
-        "set": "On"
-      }
-    },
-    {
-      "key": "manual.location.popularNearMe",
-      "area": "location",
-      "name": "No \"popular near me\" tracking",
-      "explanation": "Apple stops using where you buy and use apps to suggest what's popular nearby.",
-      "presets": [
-        "basic",
-        "enhanced",
-        "maximum"
-      ],
-      "impact": "none",
-      "customizable": true,
-      "appleProtection": false,
-      "irreversible": false,
-      "quickControl": null,
-      "needsSupervision": false,
-      "enforcement": {
-        "kind": "manual",
-        "settingsPath": [
-          "Privacy & Security",
-          "Location Services",
-          "System Services",
-          "Popular Near Me"
-        ],
-        "set": "Off",
-        "verify": "self",
-        "readsFrom": null,
-        "touch": null
-      },
-      "reversal": {
-        "kind": "manual",
-        "settingsPath": [
-          "Privacy & Security",
-          "Location Services",
-          "System Services",
-          "Popular Near Me"
         ],
         "set": "On"
       }
@@ -3767,42 +3687,6 @@
           "Apps",
           "Maps",
           "Ratings and Photos"
-        ],
-        "set": "On"
-      }
-    },
-    {
-      "key": "manual.maps.followUpByEmail",
-      "area": "location",
-      "name": "Maps doesn't email you about reports",
-      "explanation": "Apple stops emailing you about problems you report in Maps.",
-      "presets": [
-        "maximum"
-      ],
-      "impact": "none",
-      "customizable": true,
-      "appleProtection": false,
-      "irreversible": false,
-      "quickControl": null,
-      "needsSupervision": false,
-      "enforcement": {
-        "kind": "manual",
-        "settingsPath": [
-          "Apps",
-          "Maps",
-          "Follow Up by Email"
-        ],
-        "set": "Off",
-        "verify": "self",
-        "readsFrom": null,
-        "touch": null
-      },
-      "reversal": {
-        "kind": "manual",
-        "settingsPath": [
-          "Apps",
-          "Maps",
-          "Follow Up by Email"
         ],
         "set": "On"
       }
@@ -5433,6 +5317,7 @@
         "settingsPath": [
           "Apps",
           "Safari",
+          "Advanced",
           "Privacy Preserving Ad Measurement"
         ],
         "set": "Off",
@@ -5445,6 +5330,7 @@
         "settingsPath": [
           "Apps",
           "Safari",
+          "Advanced",
           "Privacy Preserving Ad Measurement"
         ],
         "set": "On"
@@ -5470,6 +5356,7 @@
         "settingsPath": [
           "Apps",
           "Safari",
+          "Advanced",
           "Check for Apple Pay"
         ],
         "set": "Off",
@@ -5482,6 +5369,7 @@
         "settingsPath": [
           "Apps",
           "Safari",
+          "Advanced",
           "Check for Apple Pay"
         ],
         "set": "On"
@@ -5880,6 +5768,7 @@
         "settingsPath": [
           "Apps",
           "Safari",
+          "Advanced",
           "Block All Cookies"
         ],
         "set": "On",
@@ -5892,6 +5781,7 @@
         "settingsPath": [
           "Apps",
           "Safari",
+          "Advanced",
           "Block All Cookies"
         ],
         "set": "Off"
@@ -6730,7 +6620,7 @@
       "enforcement": {
         "kind": "manual",
         "settingsPath": [
-          "Apple Intelligence & Siri",
+          "Siri",
           "Siri & Dictation History",
           "Delete Siri & Dictation History"
         ],
@@ -6742,7 +6632,7 @@
       "reversal": {
         "kind": "manual",
         "settingsPath": [
-          "Apple Intelligence & Siri",
+          "Siri",
           "Siri & Dictation History",
           "Delete Siri & Dictation History"
         ],
@@ -6766,7 +6656,7 @@
       "enforcement": {
         "kind": "manual",
         "settingsPath": [
-          "Apple Intelligence & Siri",
+          "Siri",
           "Apps",
           "Each app",
           "Learn from this App"
@@ -6779,7 +6669,7 @@
       "reversal": {
         "kind": "manual",
         "settingsPath": [
-          "Apple Intelligence & Siri",
+          "Siri",
           "Apps",
           "Each app",
           "Learn from this App"
@@ -6804,8 +6694,7 @@
       "enforcement": {
         "kind": "manual",
         "settingsPath": [
-          "Apple Intelligence & Siri",
-          "Suggestions",
+          "Siri",
           "Allow Notifications"
         ],
         "set": "Off",
@@ -6816,8 +6705,7 @@
       "reversal": {
         "kind": "manual",
         "settingsPath": [
-          "Apple Intelligence & Siri",
-          "Suggestions",
+          "Siri",
           "Allow Notifications"
         ],
         "set": "On"
@@ -6840,8 +6728,7 @@
       "enforcement": {
         "kind": "manual",
         "settingsPath": [
-          "Apple Intelligence & Siri",
-          "Suggestions",
+          "Siri",
           "Show When Sharing"
         ],
         "set": "Off",
@@ -6852,8 +6739,7 @@
       "reversal": {
         "kind": "manual",
         "settingsPath": [
-          "Apple Intelligence & Siri",
-          "Suggestions",
+          "Siri",
           "Show When Sharing"
         ],
         "set": "On"
@@ -6874,7 +6760,7 @@
       "enforcement": {
         "kind": "manual",
         "settingsPath": [
-          "Apple Intelligence & Siri",
+          "Siri",
           "Talk to Siri"
         ],
         "set": "Off",
@@ -6885,7 +6771,7 @@
       "reversal": {
         "kind": "manual",
         "settingsPath": [
-          "Apple Intelligence & Siri",
+          "Siri",
           "Talk to Siri"
         ],
         "set": "\"Siri\" or \"Hey Siri\""
