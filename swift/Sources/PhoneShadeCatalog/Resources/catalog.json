@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentHash": "283b74ed3f143224cbdbbf5b1911ef15d662448d0454ef4c3ee8167560d90cb7",
+  "contentHash": "0486db8c63f41fdd9f4405162d18299cee89f4be6276ca8e3d92cba973a43849",
   "appleSchema": {
     "source": "https://github.com/apple/device-management",
     "commit": "9e7fdbe23990b2551c4b29b39bc8b0de956805eb"
@@ -265,7 +265,7 @@
       "key": "restrictions.allowDiagnosticSubmission",
       "area": "analytics",
       "name": "Usage reports stay on your phone",
-      "explanation": "Your phone stops sending Apple and app makers reports on how you use it, so they'll have to improve your experience some other way.",
+      "explanation": "Your phone stops sending Apple and app makers reports on how you use it.",
       "presets": [
         "basic",
         "enhanced",
@@ -1584,7 +1584,7 @@
       "key": "manual.account.communicationPreferences",
       "area": "apple-account-and-icloud",
       "name": "Apple's marketing emails are off",
-      "explanation": "Apple stops emailing you announcements, offers and recommendations, and you'll still hear about the new iPhone somehow.",
+      "explanation": "Apple stops emailing you announcements, offers and recommendations.",
       "presets": [
         "basic",
         "enhanced",
@@ -7251,7 +7251,7 @@
       "key": "restrictions.allowAssistant",
       "area": "siri-and-intelligence",
       "name": "Siri is off",
-      "explanation": "Siri stops listening and answering, including the times you didn't ask.",
+      "explanation": "Siri stops listening and answering.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,

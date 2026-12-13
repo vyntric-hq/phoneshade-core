@@ -80,7 +80,7 @@ entries:
 
   - key: manual.account.communicationPreferences
     name: Apple's marketing emails are off
-    explanation: Apple stops emailing you announcements, offers and recommendations, and you'll still hear about the new iPhone somehow.
+    explanation: Apple stops emailing you announcements, offers and recommendations.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:

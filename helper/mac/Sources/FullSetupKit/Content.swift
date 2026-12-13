@@ -122,7 +122,7 @@ public struct Content: Equatable, Sendable {
             case .findMyOn:
                 title = "Switch off Find My for now"
                 paragraphs = [
-                    "Apple doesn’t let an iPhone be erased while Find My is on. On your iPhone, go to **Settings › your name › Find My › Find My iPhone** and switch it off. You switch it back on at the end, and this Mac reminds you.",
+                    "An iPhone can’t be erased while Find My is on. On your iPhone, go to **Settings › your name › Find My › Find My iPhone** and switch it off. You switch it back on at the end, and this Mac reminds you.",
                 ]
                 notes = ["If your iPhone asks you to wait an hour, that’s Apple being careful. Come back when the hour is up. This Mac remembers where you were."]
             case .findMyCannotBeChecked:
@@ -143,7 +143,7 @@ public struct Content: Equatable, Sendable {
             }
 
         case .welcome:
-            title = "The settings Apple keeps on the top shelf"
+            title = "Your iPhone’s strongest privacy settings"
             paragraphs = [
                 "Apple saves its strongest privacy settings for iPhones that were set up fresh with a mobile device management server. Full setup gets yours there, once, and opens up 40 more settings. A few of them:",
             ]

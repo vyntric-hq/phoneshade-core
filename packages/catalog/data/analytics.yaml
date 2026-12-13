@@ -3,7 +3,7 @@ title: Sharing with Apple and app makers
 entries:
   - key: restrictions.allowDiagnosticSubmission
     name: Usage reports stay on your phone
-    explanation: Your phone stops sending Apple and app makers reports on how you use it, so they'll have to improve your experience some other way.
+    explanation: Your phone stops sending Apple and app makers reports on how you use it.
     presets: [basic, enhanced, maximum]
     impact: none
     profile: { key: allowDiagnosticSubmission, value: false }

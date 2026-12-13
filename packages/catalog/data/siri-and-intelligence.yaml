@@ -103,7 +103,7 @@ entries:
 
   - key: restrictions.allowAssistant
     name: Siri is off
-    explanation: Siri stops listening and answering, including the times you didn't ask.
+    explanation: Siri stops listening and answering.
     presets: []
     impact: noticeable
     profile: { key: allowAssistant, value: false }
