@@ -5,7 +5,7 @@ title: What apps can see
 entries:
   - key: manual.permissions.contacts
     name: Only the apps you choose see your contacts
-    explanation: Apps with contacts access can read every name, number and address you've saved, so switch off any that don't need them.
+    explanation: Apps with full contacts access can read every name, number and address you've saved, so switch off any that don't need them.
     presets: [enhanced, maximum]
     impact: low
     manual: { path: [Privacy & Security, Contacts], set: Only apps that need it, undo: Allow the app again, verify: self }

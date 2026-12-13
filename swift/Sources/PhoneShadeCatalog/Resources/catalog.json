@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentHash": "7eb9c613a9f3720f11051063189f4cd2a737d41beb890e50fd5f49bbe20f87e3",
+  "contentHash": "283b74ed3f143224cbdbbf5b1911ef15d662448d0454ef4c3ee8167560d90cb7",
   "appleSchema": {
     "source": "https://github.com/apple/device-management",
     "commit": "9e7fdbe23990b2551c4b29b39bc8b0de956805eb"
@@ -614,7 +614,7 @@
       "key": "manual.permissions.contacts",
       "area": "app-permissions",
       "name": "Only the apps you choose see your contacts",
-      "explanation": "Apps with contacts access can read every name, number and address you've saved, so switch off any that don't need them.",
+      "explanation": "Apps with full contacts access can read every name, number and address you've saved, so switch off any that don't need them.",
       "presets": [
         "enhanced",
         "maximum"
