@@ -30,7 +30,7 @@ entries:
     presets: [maximum]
     impact: low
     manual:
-      path: [Your name, iCloud, iCloud.com]
+      path: [Your name, iCloud, iCloud.com, Allow Data Access]
       earlier:
         - before: 27
           path: [Your name, iCloud, Access iCloud Data on the Web]

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentHash": "0486db8c63f41fdd9f4405162d18299cee89f4be6276ca8e3d92cba973a43849",
+  "contentHash": "4fa3111a33586248c3c2a8bfe955f445f352ce17cba69846ecd307a6a682920e",
   "appleSchema": {
     "source": "https://github.com/apple/device-management",
     "commit": "9e7fdbe23990b2551c4b29b39bc8b0de956805eb"
@@ -1399,7 +1399,8 @@
         "settingsPath": [
           "Your name",
           "iCloud",
-          "iCloud.com"
+          "iCloud.com",
+          "Allow Data Access"
         ],
         "earlierSettingsPaths": [
           {
@@ -1421,7 +1422,8 @@
         "settingsPath": [
           "Your name",
           "iCloud",
-          "iCloud.com"
+          "iCloud.com",
+          "Allow Data Access"
         ],
         "earlierSettingsPaths": [
           {
@@ -2568,8 +2570,7 @@
         "kind": "manual",
         "settingsPath": [
           "Face ID & Passcode",
-          "Stolen Device Protection",
-          "Require Face ID"
+          "Stolen Device Protection"
         ],
         "earlierSettingsPaths": [],
         "set": "Always",
@@ -2581,8 +2582,7 @@
         "kind": "manual",
         "settingsPath": [
           "Face ID & Passcode",
-          "Stolen Device Protection",
-          "Require Face ID"
+          "Stolen Device Protection"
         ],
         "earlierSettingsPaths": [],
         "set": "Away from Familiar Locations"
@@ -7213,7 +7213,8 @@
         "kind": "manual",
         "settingsPath": [
           "Siri",
-          "Talk to Siri"
+          "Requests",
+          "\"Siri\" or \"Hey Siri\""
         ],
         "earlierSettingsPaths": [
           {
@@ -7233,7 +7234,8 @@
         "kind": "manual",
         "settingsPath": [
           "Siri",
-          "Talk to Siri"
+          "Requests",
+          "\"Siri\" or \"Hey Siri\""
         ],
         "earlierSettingsPaths": [
           {

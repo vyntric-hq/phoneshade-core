@@ -93,7 +93,7 @@ entries:
     presets: []
     impact: low
     manual:
-      path: [Siri, Talk to Siri]
+      path: [Siri, Requests, "\"Siri\" or \"Hey Siri\""]
       earlier:
         - before: 27
           path: [Apple Intelligence & Siri, Talk to Siri]

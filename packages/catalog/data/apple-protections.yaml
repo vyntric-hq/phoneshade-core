@@ -293,7 +293,7 @@ entries:
     presets: [maximum]
     impact: noticeable
     manual:
-      path: [Face ID & Passcode, Stolen Device Protection, Require Face ID]
+      path: [Face ID & Passcode, Stolen Device Protection]
       set: Always
       undo: Away from Familiar Locations
       verify: self
