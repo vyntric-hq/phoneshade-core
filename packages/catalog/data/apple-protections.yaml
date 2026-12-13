@@ -5,7 +5,7 @@ title: Apple's own protections
 entries:
   - key: manual.protection.lockdownMode
     name: Lockdown Mode
-    explanation: Turns on Apple's strictest mode, which switches off rarely used features, like some message attachments, to make the phone much harder to get into.
+    explanation: Apple's strictest mode switches off features most people rarely use, like some message attachments, to make the phone much harder to get into.
     presets: [maximum]
     impact: noticeable
     appleProtection: true
@@ -36,7 +36,7 @@ entries:
 
   - key: manual.protection.stolenDeviceProtection
     name: Stolen Device Protection
-    explanation: Asks for Face ID, not just your passcode, before big changes when your phone is away from places you know.
+    explanation: Away from places you know, your phone asks for Face ID before big changes, and your passcode alone won't do.
     presets: [enhanced, maximum]
     impact: low
     appleProtection: true
@@ -73,7 +73,7 @@ entries:
 
   - key: manual.protection.findMy
     name: Find My iPhone
-    explanation: You can find, lock, or erase your phone from another device if you lose it.
+    explanation: You can find, lock or erase your phone from another device if you lose it.
     presets: [basic, enhanced, maximum]
     impact: none
     appleProtection: true
@@ -122,7 +122,7 @@ entries:
 
   - key: manual.protection.latestIos
     name: The newest iOS
-    explanation: Your phone runs the newest version of iOS, which fixes problems faster than anything else can.
+    explanation: Your phone runs the newest version of iOS, which carries Apple's latest security fixes.
     presets: [basic, enhanced, maximum]
     impact: none
     irreversible: true
@@ -148,7 +148,7 @@ entries:
 
   - key: manual.protection.faceIdAttention
     name: Face ID needs you to look
-    explanation: Face ID only unlocks the phone when you are looking at it.
+    explanation: Face ID only unlocks the phone when you're looking at it.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -159,7 +159,7 @@ entries:
 
   - key: manual.protection.autoLock
     name: Screen locks itself quickly
-    explanation: Your screen locks after a minute without use, so nobody can pick up an open phone.
+    explanation: Your screen locks itself after a minute without use.
     presets: [enhanced, maximum]
     impact: low
     manual:
@@ -174,18 +174,21 @@ entries:
     presets: [maximum]
     impact: low
     manual:
-      path: [Your name, Sign-In & Security, Account Recovery, Add Recovery Contact]
+      path: [Your name, Sign-In & Security, Recovery Contacts]
+      earlier:
+        - before: 27
+          path: [Your name, Sign-In & Security, Account Recovery, Add Recovery Contact]
       set: Added
       undo: Remove the contact
       verify: self
 
   - key: manual.protection.securityKeys
     name: Physical security keys
-    explanation: Signing in to your Apple Account needs a small physical key you carry, not just a code.
+    explanation: Signing in to your Apple Account takes a small physical key you carry, instead of a code sent to your devices.
     presets: []
     impact: noticeable
     manual:
-      path: [Your name, Sign-In & Security, Security Keys]
+      path: [Your name, Sign-In & Security, Two-Factor Authentication, Security Keys]
       set: Add Security Keys
       undo: Remove All Security Keys
       verify: self
@@ -232,7 +235,7 @@ entries:
     presets: [enhanced, maximum]
     impact: none
     manual:
-      path: [Your name, Devices]
+      path: [Your name]
       set: Remove devices you don't use
       undo: Sign in again on that device
       verify: self

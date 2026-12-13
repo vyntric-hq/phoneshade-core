@@ -65,7 +65,7 @@ entries:
 
   - key: manual.network.forgetOldNetworks
     name: Old public Wi-Fi is forgotten
-    explanation: Your phone stops joining public networks you no longer use, like old hotels and airports.
+    explanation: Your phone stops rejoining public networks you no longer use, like the hotel Wi-Fi from a trip three years ago.
     presets: [maximum]
     impact: low
     manual:
@@ -76,7 +76,7 @@ entries:
 
   - key: manual.network.backgroundAppRefresh
     name: Apps don't refresh in the background
-    explanation: Apps stop fetching new content while you are not using them.
+    explanation: Apps stop fetching new content while you're not using them, so some take a moment to catch up when you open them.
     presets: []
     impact: noticeable
     manual:

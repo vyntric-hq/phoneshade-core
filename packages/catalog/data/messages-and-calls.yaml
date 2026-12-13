@@ -1,10 +1,10 @@
 # Phone and Messages themselves are never blocked; these only change what they share.
 area: messages-and-calls
-title: Messages, Mail, and calls
+title: Messages, Mail and calls
 entries:
   - key: manual.messages.readReceipts
     name: Read receipts are off
-    explanation: People can't see when you've read their messages.
+    explanation: People can't see when you've read their messages, so you can reply on your own schedule.
     presets: [enhanced, maximum]
     impact: low
     manual:
@@ -38,7 +38,7 @@ entries:
 
   - key: manual.messages.sharedWithYou
     name: Shared links stay in Messages
-    explanation: Links and photos from your chats stop appearing in other apps.
+    explanation: Links and photos people send you stop turning up in Safari, Photos and other apps.
     presets: [maximum]
     impact: low
     manual:

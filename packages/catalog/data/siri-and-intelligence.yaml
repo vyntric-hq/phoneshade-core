@@ -65,7 +65,7 @@ entries:
     presets: [maximum]
     impact: low
     manual:
-      path: [Siri, Allow Notifications]
+      path: [Siri, Suggestions, Allow Notifications]
       earlier:
         - before: 27
           path: [Apple Intelligence & Siri, Allow Notifications]
@@ -79,7 +79,7 @@ entries:
     presets: [maximum]
     impact: low
     manual:
-      path: [Siri, Show When Sharing]
+      path: [Siri, Suggestions, Show When Sharing]
       earlier:
         - before: 27
           path: [Apple Intelligence & Siri, Show When Sharing]
@@ -103,7 +103,7 @@ entries:
 
   - key: restrictions.allowAssistant
     name: Siri is off
-    explanation: Siri stops listening and answering.
+    explanation: Siri stops listening and answering, including the times you didn't ask.
     presets: []
     impact: noticeable
     profile: { key: allowAssistant, value: false }
@@ -124,7 +124,7 @@ entries:
 
   - key: restrictions.allowGenmoji
     name: Genmoji is off
-    explanation: You can't make new Genmoji.
+    explanation: You can't make new Genmoji, and the regular emoji will have to do.
     presets: []
     impact: low
     profile: { key: allowGenmoji, value: false }
@@ -145,14 +145,14 @@ entries:
 
   - key: restrictions.allowMailSummary
     name: Mail summaries are off
-    explanation: Mail stops summarizing your emails.
+    explanation: Mail stops putting an AI summary above your emails.
     presets: []
     impact: low
     profile: { key: allowMailSummary, value: false }
 
   - key: restrictions.allowMailSmartReplies
     name: Mail reply suggestions are off
-    explanation: Mail stops suggesting replies to your emails.
+    explanation: Mail stops suggesting replies, so every "Sounds good" is typed by hand.
     presets: []
     impact: low
     profile: { key: allowMailSmartReplies, value: false }

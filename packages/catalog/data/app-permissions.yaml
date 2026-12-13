@@ -5,28 +5,28 @@ title: What apps can see
 entries:
   - key: manual.permissions.contacts
     name: Only the apps you choose see your contacts
-    explanation: Switch off any app in the list that doesn't need your contacts.
+    explanation: Apps with contacts access can read every name, number and address you've saved, so switch off any that don't need them.
     presets: [enhanced, maximum]
     impact: low
     manual: { path: [Privacy & Security, Contacts], set: Only apps that need it, undo: Allow the app again, verify: self }
 
   - key: manual.permissions.photos
     name: Only the apps you choose see your photos
-    explanation: Set apps to Limited Access or None unless they really need your whole library.
+    explanation: Most apps only need the photo you're posting, so set them to Limited Access or None and keep the rest of the library to yourself.
     presets: [enhanced, maximum]
     impact: low
     manual: { path: [Privacy & Security, Photos], set: Limited Access or None, undo: Full Access, verify: self }
 
   - key: manual.permissions.microphone
     name: Only the apps you choose can listen
-    explanation: Switch off microphone access for any app that doesn't need to hear you.
+    explanation: Switch off the microphone for any app that has no reason to hear you.
     presets: [enhanced, maximum]
     impact: low
     manual: { path: [Privacy & Security, Microphone], set: Only apps that need it, undo: Allow the app again, verify: self }
 
   - key: manual.permissions.camera
     name: Only the apps you choose see your camera
-    explanation: Switch off camera access for any app that doesn't need it.
+    explanation: Switch off the camera for any app you don't take photos, scan codes or make video calls with.
     presets: [enhanced, maximum]
     impact: low
     manual: { path: [Privacy & Security, Camera], set: Only apps that need it, undo: Allow the app again, verify: self }
@@ -47,14 +47,14 @@ entries:
 
   - key: manual.permissions.calendars
     name: Only the apps you choose see your calendar
-    explanation: Switch off calendar access for any app that doesn't need it.
+    explanation: Switch off calendar access for any app that doesn't need to know where you'll be and who with.
     presets: [enhanced, maximum]
     impact: low
     manual: { path: [Privacy & Security, Calendars], set: Only apps that need it, undo: Allow the app again, verify: self }
 
   - key: manual.permissions.reminders
     name: Only the apps you choose see your reminders
-    explanation: Switch off reminders access for any app that doesn't need it.
+    explanation: Switch off reminders access for any app that doesn't manage your to-dos.
     presets: [maximum]
     impact: low
     manual: { path: [Privacy & Security, Reminders], set: Only apps that need it, undo: Allow the app again, verify: self }
@@ -82,7 +82,7 @@ entries:
 
   - key: manual.permissions.files
     name: Only the apps you choose see your files
-    explanation: Switch off access to your files and folders for apps that don't need it.
+    explanation: Switch off access to your files and folders for apps that don't open or save documents.
     presets: [maximum]
     impact: low
     manual: { path: [Privacy & Security, Files & Folders], set: Only apps that need it, undo: Allow the app again, verify: self }

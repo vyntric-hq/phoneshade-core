@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentHash": "aa3706539201fddacf2b8b00793c40f654c1ee99973b9a9976edf1f9d5af98cd",
+  "contentHash": "7eb9c613a9f3720f11051063189f4cd2a737d41beb890e50fd5f49bbe20f87e3",
   "appleSchema": {
     "source": "https://github.com/apple/device-management",
     "commit": "9e7fdbe23990b2551c4b29b39bc8b0de956805eb"
@@ -8,7 +8,7 @@
   "areas": [
     {
       "id": "accessories-and-printing",
-      "title": "Accessories, drives, and printing"
+      "title": "Accessories, drives and printing"
     },
     {
       "id": "analytics",
@@ -52,7 +52,7 @@
     },
     {
       "id": "messages-and-calls",
-      "title": "Messages, Mail, and calls"
+      "title": "Messages, Mail and calls"
     },
     {
       "id": "network",
@@ -91,8 +91,8 @@
     {
       "key": "restrictions.allowAirPrintiBeaconDiscovery",
       "area": "accessories-and-printing",
-      "name": "Printers can't announce themselves by beacon",
-      "explanation": "Your phone ignores Bluetooth beacons that advertise printers.",
+      "name": "Your phone ignores printer beacons",
+      "explanation": "Your phone stops listening for the Bluetooth signals some printers send out to say hello, and printers on your Wi-Fi still show up.",
       "presets": [
         "enhanced",
         "maximum"
@@ -122,7 +122,7 @@
       "key": "restrictions.allowFilesUSBDriveAccess",
       "area": "accessories-and-printing",
       "name": "Plugged-in drives can't be opened",
-      "explanation": "The Files app can't open drives plugged into the phone.",
+      "explanation": "The Files app won't open a thumb drive or hard drive you plug into the phone.",
       "presets": [
         "maximum"
       ],
@@ -209,7 +209,7 @@
       "key": "restrictions.allowAirPrintCredentialsStorage",
       "area": "accessories-and-printing",
       "name": "Printer passwords aren't saved",
-      "explanation": "Your phone forgets the names and passwords used for printers.",
+      "explanation": "Your phone stops saving the usernames and passwords you type in for printers.",
       "presets": [
         "maximum"
       ],
@@ -238,7 +238,7 @@
       "key": "restrictions.allowNFC",
       "area": "accessories-and-printing",
       "name": "Tap features are off",
-      "explanation": "Tap to pay, transit cards, and tags you tap with the phone stop working.",
+      "explanation": "Tap to pay, transit cards and tags you tap with the phone all stop working, so bring a wallet.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -265,7 +265,7 @@
       "key": "restrictions.allowDiagnosticSubmission",
       "area": "analytics",
       "name": "Usage reports stay on your phone",
-      "explanation": "Your phone stops sending Apple and app makers reports about how you use it.",
+      "explanation": "Your phone stops sending Apple and app makers reports on how you use it, so they'll have to improve your experience some other way.",
       "presets": [
         "basic",
         "enhanced",
@@ -376,7 +376,7 @@
       "key": "manual.analytics.improveHealth",
       "area": "analytics",
       "name": "Health data isn't shared",
-      "explanation": "Apple stops collecting your health and activity data to improve its features.",
+      "explanation": "Your health and activity data stops going to Apple to improve its features.",
       "presets": [
         "basic",
         "enhanced",
@@ -456,7 +456,7 @@
       "key": "manual.analytics.improveWheelchair",
       "area": "analytics",
       "name": "Wheelchair data isn't shared",
-      "explanation": "Apple stops collecting activity data from Wheelchair Mode.",
+      "explanation": "Activity data from Wheelchair Mode stops going to Apple.",
       "presets": [
         "basic",
         "enhanced",
@@ -576,7 +576,7 @@
       "key": "manual.analytics.improveSearch",
       "area": "analytics",
       "name": "Your searches don't train Apple's search",
-      "explanation": "Apple stops using what you search for to improve its search results.",
+      "explanation": "What you search for stops being used to tune Apple's search results.",
       "presets": [
         "basic",
         "enhanced",
@@ -614,7 +614,7 @@
       "key": "manual.permissions.contacts",
       "area": "app-permissions",
       "name": "Only the apps you choose see your contacts",
-      "explanation": "Switch off any app in the list that doesn't need your contacts.",
+      "explanation": "Apps with contacts access can read every name, number and address you've saved, so switch off any that don't need them.",
       "presets": [
         "enhanced",
         "maximum"
@@ -651,7 +651,7 @@
       "key": "manual.permissions.photos",
       "area": "app-permissions",
       "name": "Only the apps you choose see your photos",
-      "explanation": "Set apps to Limited Access or None unless they really need your whole library.",
+      "explanation": "Most apps only need the photo you're posting, so set them to Limited Access or None and keep the rest of the library to yourself.",
       "presets": [
         "enhanced",
         "maximum"
@@ -688,7 +688,7 @@
       "key": "manual.permissions.microphone",
       "area": "app-permissions",
       "name": "Only the apps you choose can listen",
-      "explanation": "Switch off microphone access for any app that doesn't need to hear you.",
+      "explanation": "Switch off the microphone for any app that has no reason to hear you.",
       "presets": [
         "enhanced",
         "maximum"
@@ -725,7 +725,7 @@
       "key": "manual.permissions.camera",
       "area": "app-permissions",
       "name": "Only the apps you choose see your camera",
-      "explanation": "Switch off camera access for any app that doesn't need it.",
+      "explanation": "Switch off the camera for any app you don't take photos, scan codes or make video calls with.",
       "presets": [
         "enhanced",
         "maximum"
@@ -836,7 +836,7 @@
       "key": "manual.permissions.calendars",
       "area": "app-permissions",
       "name": "Only the apps you choose see your calendar",
-      "explanation": "Switch off calendar access for any app that doesn't need it.",
+      "explanation": "Switch off calendar access for any app that doesn't need to know where you'll be and who with.",
       "presets": [
         "enhanced",
         "maximum"
@@ -873,7 +873,7 @@
       "key": "manual.permissions.reminders",
       "area": "app-permissions",
       "name": "Only the apps you choose see your reminders",
-      "explanation": "Switch off reminders access for any app that doesn't need it.",
+      "explanation": "Switch off reminders access for any app that doesn't manage your to-dos.",
       "presets": [
         "maximum"
       ],
@@ -1017,7 +1017,7 @@
       "key": "manual.permissions.files",
       "area": "app-permissions",
       "name": "Only the apps you choose see your files",
-      "explanation": "Switch off access to your files and folders for apps that don't need it.",
+      "explanation": "Switch off access to your files and folders for apps that don't open or save documents.",
       "presets": [
         "maximum"
       ],
@@ -1399,9 +1399,18 @@
         "settingsPath": [
           "Your name",
           "iCloud",
-          "Access iCloud Data on the Web"
+          "iCloud.com"
         ],
-        "earlierSettingsPaths": [],
+        "earlierSettingsPaths": [
+          {
+            "beforeIOS": 27,
+            "settingsPath": [
+              "Your name",
+              "iCloud",
+              "Access iCloud Data on the Web"
+            ]
+          }
+        ],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -1412,9 +1421,18 @@
         "settingsPath": [
           "Your name",
           "iCloud",
-          "Access iCloud Data on the Web"
+          "iCloud.com"
         ],
-        "earlierSettingsPaths": [],
+        "earlierSettingsPaths": [
+          {
+            "beforeIOS": 27,
+            "settingsPath": [
+              "Your name",
+              "iCloud",
+              "Access iCloud Data on the Web"
+            ]
+          }
+        ],
         "set": "On"
       }
     },
@@ -1422,7 +1440,7 @@
       "key": "manual.account.signInWithApple",
       "area": "apple-account-and-icloud",
       "name": "Old app sign-ins are removed",
-      "explanation": "Apps you no longer use lose their link to your Apple Account.",
+      "explanation": "Apps you stopped using long ago lose their sign-in link to your Apple Account.",
       "presets": [
         "maximum"
       ],
@@ -1436,7 +1454,6 @@
         "kind": "manual",
         "settingsPath": [
           "Your name",
-          "Sign-In & Security",
           "Sign in with Apple"
         ],
         "earlierSettingsPaths": [],
@@ -1449,7 +1466,6 @@
         "kind": "manual",
         "settingsPath": [
           "Your name",
-          "Sign-In & Security",
           "Sign in with Apple"
         ],
         "earlierSettingsPaths": [],
@@ -1568,7 +1584,7 @@
       "key": "manual.account.communicationPreferences",
       "area": "apple-account-and-icloud",
       "name": "Apple's marketing emails are off",
-      "explanation": "Apple stops sending you announcements, offers and recommendations by email.",
+      "explanation": "Apple stops emailing you announcements, offers and recommendations, and you'll still hear about the new iPhone somehow.",
       "presets": [
         "basic",
         "enhanced",
@@ -1608,7 +1624,7 @@
       "key": "manual.protection.lockdownMode",
       "area": "apple-protections",
       "name": "Lockdown Mode",
-      "explanation": "Turns on Apple's strictest mode, which switches off rarely used features, like some message attachments, to make the phone much harder to get into.",
+      "explanation": "Apple's strictest mode switches off features most people rarely use, like some message attachments, to make the phone much harder to get into.",
       "presets": [
         "maximum"
       ],
@@ -1682,7 +1698,7 @@
       "key": "manual.protection.stolenDeviceProtection",
       "area": "apple-protections",
       "name": "Stolen Device Protection",
-      "explanation": "Asks for Face ID, not just your passcode, before big changes when your phone is away from places you know.",
+      "explanation": "Away from places you know, your phone asks for Face ID before big changes, and your passcode alone won't do.",
       "presets": [
         "enhanced",
         "maximum"
@@ -1797,7 +1813,7 @@
       "key": "manual.protection.findMy",
       "area": "apple-protections",
       "name": "Find My iPhone",
-      "explanation": "You can find, lock, or erase your phone from another device if you lose it.",
+      "explanation": "You can find, lock or erase your phone from another device if you lose it.",
       "presets": [
         "basic",
         "enhanced",
@@ -1959,7 +1975,7 @@
       "key": "manual.protection.latestIos",
       "area": "apple-protections",
       "name": "The newest iOS",
-      "explanation": "Your phone runs the newest version of iOS, which fixes problems faster than anything else can.",
+      "explanation": "Your phone runs the newest version of iOS, which carries Apple's latest security fixes.",
       "presets": [
         "basic",
         "enhanced",
@@ -2037,7 +2053,7 @@
       "key": "manual.protection.faceIdAttention",
       "area": "apple-protections",
       "name": "Face ID needs you to look",
-      "explanation": "Face ID only unlocks the phone when you are looking at it.",
+      "explanation": "Face ID only unlocks the phone when you're looking at it.",
       "presets": [
         "basic",
         "enhanced",
@@ -2075,7 +2091,7 @@
       "key": "manual.protection.autoLock",
       "area": "apple-protections",
       "name": "Screen locks itself quickly",
-      "explanation": "Your screen locks after a minute without use, so nobody can pick up an open phone.",
+      "explanation": "Your screen locks itself after a minute without use.",
       "presets": [
         "enhanced",
         "maximum"
@@ -2127,10 +2143,19 @@
         "settingsPath": [
           "Your name",
           "Sign-In & Security",
-          "Account Recovery",
-          "Add Recovery Contact"
+          "Recovery Contacts"
         ],
-        "earlierSettingsPaths": [],
+        "earlierSettingsPaths": [
+          {
+            "beforeIOS": 27,
+            "settingsPath": [
+              "Your name",
+              "Sign-In & Security",
+              "Account Recovery",
+              "Add Recovery Contact"
+            ]
+          }
+        ],
         "set": "Added",
         "verify": "self",
         "readsFrom": null,
@@ -2141,10 +2166,19 @@
         "settingsPath": [
           "Your name",
           "Sign-In & Security",
-          "Account Recovery",
-          "Add Recovery Contact"
+          "Recovery Contacts"
         ],
-        "earlierSettingsPaths": [],
+        "earlierSettingsPaths": [
+          {
+            "beforeIOS": 27,
+            "settingsPath": [
+              "Your name",
+              "Sign-In & Security",
+              "Account Recovery",
+              "Add Recovery Contact"
+            ]
+          }
+        ],
         "set": "Remove the contact"
       }
     },
@@ -2152,7 +2186,7 @@
       "key": "manual.protection.securityKeys",
       "area": "apple-protections",
       "name": "Physical security keys",
-      "explanation": "Signing in to your Apple Account needs a small physical key you carry, not just a code.",
+      "explanation": "Signing in to your Apple Account takes a small physical key you carry, instead of a code sent to your devices.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -2165,6 +2199,7 @@
         "settingsPath": [
           "Your name",
           "Sign-In & Security",
+          "Two-Factor Authentication",
           "Security Keys"
         ],
         "earlierSettingsPaths": [],
@@ -2178,6 +2213,7 @@
         "settingsPath": [
           "Your name",
           "Sign-In & Security",
+          "Two-Factor Authentication",
           "Security Keys"
         ],
         "earlierSettingsPaths": [],
@@ -2313,8 +2349,7 @@
       "enforcement": {
         "kind": "manual",
         "settingsPath": [
-          "Your name",
-          "Devices"
+          "Your name"
         ],
         "earlierSettingsPaths": [],
         "set": "Remove devices you don't use",
@@ -2325,8 +2360,7 @@
       "reversal": {
         "kind": "manual",
         "settingsPath": [
-          "Your name",
-          "Devices"
+          "Your name"
         ],
         "earlierSettingsPaths": [],
         "set": "Sign in again on that device"
@@ -2646,7 +2680,7 @@
       "key": "restrictions.allowAppClips",
       "area": "apps-and-installs",
       "name": "App Clips are off",
-      "explanation": "Small instant apps opened from codes and tags won't run, and any you have are removed.",
+      "explanation": "App Clips, the mini apps that pop up from a code or tag, won't run, and any already on your phone are removed.",
       "presets": [
         "maximum"
       ],
@@ -2699,7 +2733,7 @@
     {
       "key": "filter.privateLookups",
       "area": "filtering",
-      "name": "Your browsing lookups stay private",
+      "name": "Website lookups stay private",
       "explanation": "Your phone looks up website addresses through Quad9, a privacy nonprofit, over an encrypted connection.",
       "presets": [
         "basic",
@@ -2750,7 +2784,7 @@
       "key": "filter.cryptomining",
       "area": "filtering",
       "name": "Hidden crypto mining is blocked",
-      "explanation": "Websites can't secretly use your phone's battery to mine cryptocurrency.",
+      "explanation": "Sites that mine cryptocurrency on their visitors' phones don't load, so your battery only works for you.",
       "presets": [
         "basic",
         "enhanced",
@@ -2775,7 +2809,7 @@
       "key": "filter.ads",
       "area": "filtering",
       "name": "Ads are blocked",
-      "explanation": "Ads inside apps and websites are blocked before they load.",
+      "explanation": "Ads in apps and on websites are blocked before they load, which leaves the odd blank spot where one used to be.",
       "presets": [
         "enhanced",
         "maximum"
@@ -2798,7 +2832,7 @@
     {
       "key": "filter.appMakers",
       "area": "filtering",
-      "name": "Apps share less with their makers",
+      "name": "Apps send fewer reports to their makers",
       "explanation": "Apps can't send detailed usage reports back to the companies that made them.",
       "presets": [
         "enhanced",
@@ -2847,7 +2881,7 @@
       "key": "filter.socialTrackers",
       "area": "filtering",
       "name": "Social media can't follow you elsewhere",
-      "explanation": "Facebook, TikTok, and similar companies can't track you through other apps and sites, which can break signing in with them.",
+      "explanation": "Facebook, TikTok and similar companies can't follow you into other apps and sites, which can break signing in with them.",
       "presets": [
         "maximum"
       ],
@@ -2893,7 +2927,7 @@
       "key": "manual.games.nearbyPlayers",
       "area": "games",
       "name": "Nearby players can't find you",
-      "explanation": "Players near you can't find you in Game Center.",
+      "explanation": "Game Center stops letting players near you find you and invite you to a game.",
       "presets": [
         "enhanced",
         "maximum"
@@ -2930,7 +2964,7 @@
       "key": "manual.games.privateActivity",
       "area": "games",
       "name": "Your game activity stays private",
-      "explanation": "Only you can see your Game Center name, friends, and achievements.",
+      "explanation": "Only you can see your Game Center name, friends and achievements.",
       "presets": [
         "maximum"
       ],
@@ -3096,7 +3130,7 @@
       "key": "restrictions.allowDictation",
       "area": "keyboard-and-dictation",
       "name": "Dictation is off",
-      "explanation": "The microphone button on the keyboard goes away.",
+      "explanation": "The microphone button on the keyboard goes away, and it's back to thumbs.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -3123,7 +3157,7 @@
       "key": "restrictions.allowPredictiveKeyboard",
       "area": "keyboard-and-dictation",
       "name": "No word predictions",
-      "explanation": "The keyboard stops suggesting your next word.",
+      "explanation": "The keyboard stops suggesting your next word, and you get to finish your own sentences.",
       "presets": [],
       "impact": "low",
       "customizable": true,
@@ -3177,7 +3211,7 @@
       "key": "manual.location.reviewApps",
       "area": "location",
       "name": "Only the apps you choose see your location",
-      "explanation": "Set each app to While Using, Ask Next Time, or Never, so none follow you in the background.",
+      "explanation": "Set each app to While Using, Ask Next Time or Never, so none follow you in the background.",
       "presets": [
         "enhanced",
         "maximum"
@@ -3821,7 +3855,7 @@
       "key": "manual.maps.ratingsAndPhotos",
       "area": "location",
       "name": "Maps doesn't ask for ratings and photos",
-      "explanation": "Maps stops asking you to rate places and add photos of them.",
+      "explanation": "Maps stops nudging you to rate places and add photos, so you can leave a restaurant without filing a report.",
       "presets": [
         "maximum"
       ],
@@ -3889,7 +3923,7 @@
       "key": "restrictions.allowPassbookWhileLocked",
       "area": "lock-screen",
       "name": "Wallet alerts wait for an unlock",
-      "explanation": "Alerts from Wallet passes don't appear until you unlock the phone.",
+      "explanation": "Passes in Wallet, like tickets and boarding passes, don't pop up on the Lock Screen until you unlock the phone.",
       "presets": [
         "enhanced",
         "maximum"
@@ -3948,7 +3982,7 @@
       "key": "restrictions.allowLockScreenControlCenter",
       "area": "lock-screen",
       "name": "Control Center needs an unlock",
-      "explanation": "Control Center only opens after you unlock, so nobody can switch on airplane mode on a locked phone.",
+      "explanation": "Control Center only opens once the phone is unlocked, so Wi-Fi, airplane mode and the rest wait for you.",
       "presets": [
         "maximum"
       ],
@@ -4041,7 +4075,7 @@
       "key": "manual.lockScreen.replyWithMessage",
       "area": "lock-screen",
       "name": "Replies need an unlock",
-      "explanation": "Nobody can answer your messages from the Lock Screen.",
+      "explanation": "Replying to a message from the Lock Screen takes an unlock first.",
       "presets": [
         "maximum"
       ],
@@ -4077,7 +4111,7 @@
       "key": "manual.lockScreen.homeControl",
       "area": "lock-screen",
       "name": "Home controls need an unlock",
-      "explanation": "Your smart lights, locks, and cameras can't be controlled from the Lock Screen.",
+      "explanation": "Your smart lights, locks and cameras only respond once the phone is unlocked.",
       "presets": [
         "enhanced",
         "maximum"
@@ -4152,7 +4186,7 @@
       "key": "manual.lockScreen.wiredAccessories",
       "area": "lock-screen",
       "name": "New accessories ask before they connect",
-      "explanation": "Your phone asks before a cable or accessory it has not seen before can connect.",
+      "explanation": "Your phone asks before a cable or accessory it hasn't seen before can connect.",
       "presets": [
         "enhanced",
         "maximum"
@@ -4226,7 +4260,7 @@
       "key": "manual.lockScreen.standBy",
       "area": "lock-screen",
       "name": "StandBy is off",
-      "explanation": "Your phone stops showing a clock, photos and widgets while it charges on its side.",
+      "explanation": "Your phone stops turning into a bedside clock with photos and widgets while it charges on its side.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -4258,7 +4292,7 @@
       "key": "manual.messages.readReceipts",
       "area": "messages-and-calls",
       "name": "Read receipts are off",
-      "explanation": "People can't see when you've read their messages.",
+      "explanation": "People can't see when you've read their messages, so you can reply on your own schedule.",
       "presets": [
         "enhanced",
         "maximum"
@@ -4377,7 +4411,7 @@
       "key": "manual.messages.sharedWithYou",
       "area": "messages-and-calls",
       "name": "Shared links stay in Messages",
-      "explanation": "Links and photos from your chats stop appearing in other apps.",
+      "explanation": "Links and photos people send you stop turning up in Safari, Photos and other apps.",
       "presets": [
         "maximum"
       ],
@@ -4858,7 +4892,7 @@
       "key": "manual.network.forgetOldNetworks",
       "area": "network",
       "name": "Old public Wi-Fi is forgotten",
-      "explanation": "Your phone stops joining public networks you no longer use, like old hotels and airports.",
+      "explanation": "Your phone stops rejoining public networks you no longer use, like the hotel Wi-Fi from a trip three years ago.",
       "presets": [
         "maximum"
       ],
@@ -4894,7 +4928,7 @@
       "key": "manual.network.backgroundAppRefresh",
       "area": "network",
       "name": "Apps don't refresh in the background",
-      "explanation": "Apps stop fetching new content while you are not using them.",
+      "explanation": "Apps stop fetching new content while you're not using them, so some take a moment to catch up when you open them.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -5016,7 +5050,7 @@
       "key": "manual.passwords.compromised",
       "area": "passwords",
       "name": "Alerts about leaked passwords",
-      "explanation": "Your phone tells you when a saved password appears in a known data leak.",
+      "explanation": "Your phone tells you when one of your saved passwords turns up in a known data leak.",
       "presets": [
         "basic",
         "enhanced",
@@ -5073,9 +5107,19 @@
         "settingsPath": [
           "Apps",
           "Photos",
+          "Albums",
           "Use Face ID"
         ],
-        "earlierSettingsPaths": [],
+        "earlierSettingsPaths": [
+          {
+            "beforeIOS": 27,
+            "settingsPath": [
+              "Apps",
+              "Photos",
+              "Use Face ID"
+            ]
+          }
+        ],
         "set": "On",
         "verify": "self",
         "readsFrom": null,
@@ -5086,9 +5130,19 @@
         "settingsPath": [
           "Apps",
           "Photos",
+          "Albums",
           "Use Face ID"
         ],
-        "earlierSettingsPaths": [],
+        "earlierSettingsPaths": [
+          {
+            "beforeIOS": 27,
+            "settingsPath": [
+              "Apps",
+              "Photos",
+              "Use Face ID"
+            ]
+          }
+        ],
         "set": "Off"
       }
     },
@@ -5111,9 +5165,19 @@
         "settingsPath": [
           "Apps",
           "Photos",
+          "Search",
           "Enhanced Visual Search"
         ],
-        "earlierSettingsPaths": [],
+        "earlierSettingsPaths": [
+          {
+            "beforeIOS": 27,
+            "settingsPath": [
+              "Apps",
+              "Photos",
+              "Enhanced Visual Search"
+            ]
+          }
+        ],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -5124,9 +5188,19 @@
         "settingsPath": [
           "Apps",
           "Photos",
+          "Search",
           "Enhanced Visual Search"
         ],
-        "earlierSettingsPaths": [],
+        "earlierSettingsPaths": [
+          {
+            "beforeIOS": 27,
+            "settingsPath": [
+              "Apps",
+              "Photos",
+              "Enhanced Visual Search"
+            ]
+          }
+        ],
         "set": "On"
       }
     },
@@ -5163,7 +5237,7 @@
       "key": "manual.photos.featuredContent",
       "area": "photos-and-camera",
       "name": "Photos doesn't pick featured memories",
-      "explanation": "Photos stops choosing pictures of yours to feature across your phone.",
+      "explanation": "Photos stops resurfacing pictures of yours in widgets and search, so no surprise throwbacks.",
       "presets": [
         "maximum"
       ],
@@ -5218,9 +5292,19 @@
         "settingsPath": [
           "Apps",
           "Photos",
+          "Albums",
           "Show Recently Viewed & Shared"
         ],
-        "earlierSettingsPaths": [],
+        "earlierSettingsPaths": [
+          {
+            "beforeIOS": 27,
+            "settingsPath": [
+              "Apps",
+              "Photos",
+              "Show Recently Viewed & Shared"
+            ]
+          }
+        ],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -5231,9 +5315,19 @@
         "settingsPath": [
           "Apps",
           "Photos",
+          "Albums",
           "Show Recently Viewed & Shared"
         ],
-        "earlierSettingsPaths": [],
+        "earlierSettingsPaths": [
+          {
+            "beforeIOS": 27,
+            "settingsPath": [
+              "Apps",
+              "Photos",
+              "Show Recently Viewed & Shared"
+            ]
+          }
+        ],
         "set": "On"
       }
     },
@@ -5275,7 +5369,7 @@
       "key": "restrictions.allowCamera",
       "area": "quick-controls",
       "name": "Camera is off",
-      "explanation": "No app can use the camera until you turn it back on.",
+      "explanation": "The Camera app leaves your Home Screen and no app can use the camera until you turn it back on.",
       "presets": [],
       "impact": "noticeable",
       "customizable": false,
@@ -5333,7 +5427,7 @@
       "key": "restrictions.safariAllowPopups",
       "area": "safari",
       "name": "Safari blocks pop-ups",
-      "explanation": "Pop-up windows don't open on their own.",
+      "explanation": "Pop-up windows don't open on their own, and you're unlikely to miss them.",
       "presets": [
         "enhanced",
         "maximum"
@@ -5420,7 +5514,7 @@
       "key": "restrictions.safariAllowAutoFill",
       "area": "safari",
       "name": "Safari doesn't fill in forms",
-      "explanation": "Safari stops filling in passwords, addresses, and card numbers for you.",
+      "explanation": "Safari stops filling in passwords, addresses and card numbers for you.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -5805,7 +5899,7 @@
     {
       "key": "manual.safari.preloadTopHit",
       "area": "safari",
-      "name": "Safari waits for you to choose",
+      "name": "Safari doesn't load pages early",
       "explanation": "Safari doesn't load the top search result until you tap it.",
       "presets": [
         "enhanced",
@@ -6119,7 +6213,7 @@
       "key": "restrictions.allowAirDrop",
       "area": "sharing-and-nearby",
       "name": "AirDrop is off",
-      "explanation": "Nobody nearby can send you files or photos with AirDrop.",
+      "explanation": "AirDrop is switched off, so files and photos have to reach you some other way.",
       "presets": [
         "maximum"
       ],
@@ -6319,8 +6413,8 @@
     {
       "key": "restrictions.allowVideoConferencingRemoteControl",
       "area": "sharing-and-nearby",
-      "name": "Nobody can control your phone on FaceTime",
-      "explanation": "People on a FaceTime call can't ask to take control of your phone.",
+      "name": "FaceTime remote control is off",
+      "explanation": "Requests to control your phone during a FaceTime call are switched off, so it only answers to the person holding it.",
       "presets": [
         "enhanced",
         "maximum"
@@ -6349,8 +6443,8 @@
     {
       "key": "restrictions.allowRemoteScreenObservation",
       "area": "sharing-and-nearby",
-      "name": "Your screen can't be watched remotely",
-      "explanation": "Classroom apps can't view your screen.",
+      "name": "Classroom screen viewing is off",
+      "explanation": "The Classroom app, the one teachers use to see students' screens, can't view yours.",
       "presets": [
         "basic",
         "enhanced",
@@ -6687,7 +6781,7 @@
       "key": "manual.sharing.shortcutsICloudSync",
       "area": "sharing-and-nearby",
       "name": "Shortcuts don't sync to iCloud",
-      "explanation": "Your shortcuts stay on this phone and are not copied to iCloud.",
+      "explanation": "Your shortcuts stay on this phone and aren't copied to iCloud.",
       "presets": [
         "maximum"
       ],
@@ -7013,6 +7107,7 @@
         "kind": "manual",
         "settingsPath": [
           "Siri",
+          "Suggestions",
           "Allow Notifications"
         ],
         "earlierSettingsPaths": [
@@ -7033,6 +7128,7 @@
         "kind": "manual",
         "settingsPath": [
           "Siri",
+          "Suggestions",
           "Allow Notifications"
         ],
         "earlierSettingsPaths": [
@@ -7065,6 +7161,7 @@
         "kind": "manual",
         "settingsPath": [
           "Siri",
+          "Suggestions",
           "Show When Sharing"
         ],
         "earlierSettingsPaths": [
@@ -7085,6 +7182,7 @@
         "kind": "manual",
         "settingsPath": [
           "Siri",
+          "Suggestions",
           "Show When Sharing"
         ],
         "earlierSettingsPaths": [
@@ -7153,7 +7251,7 @@
       "key": "restrictions.allowAssistant",
       "area": "siri-and-intelligence",
       "name": "Siri is off",
-      "explanation": "Siri stops listening and answering.",
+      "explanation": "Siri stops listening and answering, including the times you didn't ask.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -7234,7 +7332,7 @@
       "key": "restrictions.allowGenmoji",
       "area": "siri-and-intelligence",
       "name": "Genmoji is off",
-      "explanation": "You can't make new Genmoji.",
+      "explanation": "You can't make new Genmoji, and the regular emoji will have to do.",
       "presets": [],
       "impact": "low",
       "customizable": true,
@@ -7315,7 +7413,7 @@
       "key": "restrictions.allowMailSummary",
       "area": "siri-and-intelligence",
       "name": "Mail summaries are off",
-      "explanation": "Mail stops summarizing your emails.",
+      "explanation": "Mail stops putting an AI summary above your emails.",
       "presets": [],
       "impact": "low",
       "customizable": true,
@@ -7342,7 +7440,7 @@
       "key": "restrictions.allowMailSmartReplies",
       "area": "siri-and-intelligence",
       "name": "Mail reply suggestions are off",
-      "explanation": "Mail stops suggesting replies to your emails.",
+      "explanation": "Mail stops suggesting replies, so every \"Sounds good\" is typed by hand.",
       "presets": [],
       "impact": "low",
       "customizable": true,
@@ -7607,7 +7705,7 @@
       "key": "restrictions.allowApplePersonalizedAdvertising",
       "area": "tracking-and-ads",
       "name": "Apple's ads aren't personalized",
-      "explanation": "Ads in the App Store, Apple News, and Stocks stop using what Apple knows about you.",
+      "explanation": "Ads in the App Store, Apple News and Stocks stop using what Apple knows about you.",
       "presets": [
         "basic",
         "enhanced",

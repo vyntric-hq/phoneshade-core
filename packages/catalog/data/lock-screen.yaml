@@ -10,7 +10,7 @@ entries:
 
   - key: restrictions.allowPassbookWhileLocked
     name: Wallet alerts wait for an unlock
-    explanation: Alerts from Wallet passes don't appear until you unlock the phone.
+    explanation: Passes in Wallet, like tickets and boarding passes, don't pop up on the Lock Screen until you unlock the phone.
     presets: [enhanced, maximum]
     impact: low
     profile: { key: allowPassbookWhileLocked, value: false }
@@ -24,7 +24,7 @@ entries:
 
   - key: restrictions.allowLockScreenControlCenter
     name: Control Center needs an unlock
-    explanation: Control Center only opens after you unlock, so nobody can switch on airplane mode on a locked phone.
+    explanation: Control Center only opens once the phone is unlocked, so Wi-Fi, airplane mode and the rest wait for you.
     presets: [maximum]
     impact: noticeable
     profile: { key: allowLockScreenControlCenter, value: false }
@@ -50,7 +50,7 @@ entries:
 
   - key: manual.lockScreen.replyWithMessage
     name: Replies need an unlock
-    explanation: Nobody can answer your messages from the Lock Screen.
+    explanation: Replying to a message from the Lock Screen takes an unlock first.
     presets: [maximum]
     impact: low
     manual:
@@ -61,7 +61,7 @@ entries:
 
   - key: manual.lockScreen.homeControl
     name: Home controls need an unlock
-    explanation: Your smart lights, locks, and cameras can't be controlled from the Lock Screen.
+    explanation: Your smart lights, locks and cameras only respond once the phone is unlocked.
     presets: [enhanced, maximum]
     impact: low
     manual:
@@ -83,7 +83,7 @@ entries:
 
   - key: manual.lockScreen.wiredAccessories
     name: New accessories ask before they connect
-    explanation: Your phone asks before a cable or accessory it has not seen before can connect.
+    explanation: Your phone asks before a cable or accessory it hasn't seen before can connect.
     presets: [enhanced, maximum]
     impact: low
     manual:
@@ -106,7 +106,7 @@ entries:
 
   - key: manual.lockScreen.standBy
     name: StandBy is off
-    explanation: Your phone stops showing a clock, photos and widgets while it charges on its side.
+    explanation: Your phone stops turning into a bedside clock with photos and widgets while it charges on its side.
     presets: []
     impact: noticeable
     manual:

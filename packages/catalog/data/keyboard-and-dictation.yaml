@@ -28,14 +28,14 @@ entries:
 
   - key: restrictions.allowDictation
     name: Dictation is off
-    explanation: The microphone button on the keyboard goes away.
+    explanation: The microphone button on the keyboard goes away, and it's back to thumbs.
     presets: []
     impact: noticeable
     profile: { key: allowDictation, value: false }
 
   - key: restrictions.allowPredictiveKeyboard
     name: No word predictions
-    explanation: The keyboard stops suggesting your next word.
+    explanation: The keyboard stops suggesting your next word, and you get to finish your own sentences.
     presets: []
     impact: low
     profile: { key: allowPredictiveKeyboard, value: false }

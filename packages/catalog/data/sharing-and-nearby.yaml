@@ -3,7 +3,7 @@ title: Sharing with people nearby
 entries:
   - key: restrictions.allowAirDrop
     name: AirDrop is off
-    explanation: Nobody nearby can send you files or photos with AirDrop.
+    explanation: AirDrop is switched off, so files and photos have to reach you some other way.
     presets: [maximum]
     impact: noticeable
     profile: { key: allowAirDrop, value: false }
@@ -51,15 +51,15 @@ entries:
     profile: { key: forceAirPlayOutgoingRequestsPairingPassword, value: true }
 
   - key: restrictions.allowVideoConferencingRemoteControl
-    name: Nobody can control your phone on FaceTime
-    explanation: People on a FaceTime call can't ask to take control of your phone.
+    name: FaceTime remote control is off
+    explanation: Requests to control your phone during a FaceTime call are switched off, so it only answers to the person holding it.
     presets: [enhanced, maximum]
     impact: low
     profile: { key: allowVideoConferencingRemoteControl, value: false }
 
   - key: restrictions.allowRemoteScreenObservation
-    name: Your screen can't be watched remotely
-    explanation: Classroom apps can't view your screen.
+    name: Classroom screen viewing is off
+    explanation: The Classroom app, the one teachers use to see students' screens, can't view yours.
     presets: [basic, enhanced, maximum]
     impact: none
     profile: { key: allowRemoteScreenObservation, value: false }
@@ -154,7 +154,7 @@ entries:
 
   - key: manual.sharing.shortcutsICloudSync
     name: Shortcuts don't sync to iCloud
-    explanation: Your shortcuts stay on this phone and are not copied to iCloud.
+    explanation: Your shortcuts stay on this phone and aren't copied to iCloud.
     presets: [maximum]
     impact: low
     manual:

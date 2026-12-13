@@ -24,7 +24,7 @@ entries:
 
   - key: restrictions.allowAppClips
     name: App Clips are off
-    explanation: Small instant apps opened from codes and tags won't run, and any you have are removed.
+    explanation: App Clips, the mini apps that pop up from a code or tag, won't run, and any already on your phone are removed.
     presets: [maximum]
     impact: low
     profile: { key: allowAppClips, value: false }

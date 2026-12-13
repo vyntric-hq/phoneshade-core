@@ -12,7 +12,7 @@ entries:
     filter: { feature: trackers }
 
   - key: filter.privateLookups
-    name: Your browsing lookups stay private
+    name: Website lookups stay private
     explanation: Your phone looks up website addresses through Quad9, a privacy nonprofit, over an encrypted connection.
     presets: [basic, enhanced, maximum]
     impact: none
@@ -27,20 +27,20 @@ entries:
 
   - key: filter.cryptomining
     name: Hidden crypto mining is blocked
-    explanation: Websites can't secretly use your phone's battery to mine cryptocurrency.
+    explanation: Sites that mine cryptocurrency on their visitors' phones don't load, so your battery only works for you.
     presets: [basic, enhanced, maximum]
     impact: none
     filter: { feature: cryptomining }
 
   - key: filter.ads
     name: Ads are blocked
-    explanation: Ads inside apps and websites are blocked before they load.
+    explanation: Ads in apps and on websites are blocked before they load, which leaves the odd blank spot where one used to be.
     presets: [enhanced, maximum]
     impact: low
     filter: { feature: ads }
 
   - key: filter.appMakers
-    name: Apps share less with their makers
+    name: Apps send fewer reports to their makers
     explanation: Apps can't send detailed usage reports back to the companies that made them.
     presets: [enhanced, maximum]
     impact: low
@@ -55,7 +55,7 @@ entries:
 
   - key: filter.socialTrackers
     name: Social media can't follow you elsewhere
-    explanation: Facebook, TikTok, and similar companies can't track you through other apps and sites, which can break signing in with them.
+    explanation: Facebook, TikTok and similar companies can't follow you into other apps and sites, which can break signing in with them.
     presets: [maximum]
     impact: noticeable
     filter: { feature: social-trackers }

@@ -3,7 +3,7 @@ title: Sharing with Apple and app makers
 entries:
   - key: restrictions.allowDiagnosticSubmission
     name: Usage reports stay on your phone
-    explanation: Your phone stops sending Apple and app makers reports about how you use it.
+    explanation: Your phone stops sending Apple and app makers reports on how you use it, so they'll have to improve your experience some other way.
     presets: [basic, enhanced, maximum]
     impact: none
     profile: { key: allowDiagnosticSubmission, value: false }
@@ -32,7 +32,7 @@ entries:
 
   - key: manual.analytics.improveHealth
     name: Health data isn't shared
-    explanation: Apple stops collecting your health and activity data to improve its features.
+    explanation: Your health and activity data stops going to Apple to improve its features.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -54,7 +54,7 @@ entries:
 
   - key: manual.analytics.improveWheelchair
     name: Wheelchair data isn't shared
-    explanation: Apple stops collecting activity data from Wheelchair Mode.
+    explanation: Activity data from Wheelchair Mode stops going to Apple.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -87,7 +87,7 @@ entries:
 
   - key: manual.analytics.improveSearch
     name: Your searches don't train Apple's search
-    explanation: Apple stops using what you search for to improve its search results.
+    explanation: What you search for stops being used to tune Apple's search results.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:

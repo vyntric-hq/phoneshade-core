@@ -10,7 +10,7 @@ entries:
 
   - key: restrictions.allowApplePersonalizedAdvertising
     name: Apple's ads aren't personalized
-    explanation: Ads in the App Store, Apple News, and Stocks stop using what Apple knows about you.
+    explanation: Ads in the App Store, Apple News and Stocks stop using what Apple knows about you.
     presets: [basic, enhanced, maximum]
     impact: none
     profile: { key: allowApplePersonalizedAdvertising, value: false }

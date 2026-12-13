@@ -143,28 +143,28 @@ public struct Content: Equatable, Sendable {
             }
 
         case .welcome:
-            title = "The strongest protection an iPhone can have"
+            title = "The settings Apple keeps on the top shelf"
             paragraphs = [
-                "Apple lets a mobile device management server apply its most powerful privacy settings only on an iPhone that was prepared for it from a fresh start. Full setup takes yours through that, once, and opens up 40 more settings. Here’s what that buys you:",
+                "Apple saves its strongest privacy settings for iPhones that were set up fresh with a mobile device management server. Full setup gets yours there, once, and opens up 40 more settings. A few of them:",
             ]
             points = [
-                "**Only App Store apps.** Nothing installs from a website or a link, however convincing it looks.",
-                "**Your passwords stay yours.** They can’t be passed to another device, and Face ID is asked before one is filled in.",
-                "**Nobody takes over your screen.** Not on a FaceTime call, and not from a Mac.",
-                "**Phone Shade does more for you.** It switches Bluetooth off and on itself, and Apple’s AI features become yours to turn off one by one.",
+                "**Only App Store apps.** On your iPhone, apps come from the App Store and nowhere else.",
+                "**Your passwords stay put.** They can’t be passed to another device, and Face ID checks it’s you before one is filled in.",
+                "**Only the person holding it controls it.** Remote control is off, on FaceTime calls and from a Mac.",
+                "**Phone Shade does more for you.** It switches Bluetooth off and on by itself, and Apple’s AI features become yours to turn off one by one.",
             ]
             notes = ["Your level decides how many of these are on. Maximum uses the most."]
             primary = Button(label: "See how it works", action: .showPlan)
             secondary = Button(label: "Not now", action: .quit)
 
         case .plan(let copy):
-            title = "Your iPhone comes back the same, only safer"
-            paragraphs = ["Same photos, messages and apps, with protections Apple offers no other way. This Mac does the work, in four steps."]
+            title = "Your iPhone comes back the way you left it"
+            paragraphs = ["Same photos, messages and apps, plus the protections Apple offers no other way. This Mac does the work, in four steps."]
             steps = [
                 copy == .thisMac
                     ? "**Back up.** This Mac makes a complete backup of your iPhone and checks it."
                     : "**Back up.** Your iPhone makes a fresh iCloud backup, and this Mac checks it’s there.",
-                "**Protect.** Your iPhone is erased and, as it starts fresh, prepared for Phone Shade’s mobile device management server. That’s what makes the strongest protections possible: App Store apps only, passwords that can’t leave it, a screen nobody else can take over.",
+                "**Protect.** Your iPhone is erased and, as it starts fresh, prepared for Phone Shade’s mobile device management server. Apple requires the fresh start for its strongest settings: App Store apps only, passwords that can’t leave it, and remote control switched off.",
                 copy == .thisMac
                     ? "**Restore.** Photos, messages, apps and settings all come back from the backup."
                     : "**Restore.** You pick that backup on your iPhone and everything comes back.",
@@ -214,7 +214,7 @@ public struct Content: Equatable, Sendable {
                 shade = 0.3
             case .erasing:
                 title = "Erasing your iPhone"
-                paragraphs = ["It restarts by itself. Keep it plugged in."]
+                paragraphs = ["Your backup is safe. Your iPhone restarts by itself, so keep it plugged in."]
                 stage = .protect
                 shade = 0.5
             case .settingUp:
@@ -248,8 +248,8 @@ public struct Content: Equatable, Sendable {
                 copy == .thisMac
                     ? "Your backup is complete and checked. Anything new since then is added to it first."
                     : "Your iCloud backup is less than an hour old. This Mac checked a moment ago.",
-                "Phone Shade’s protections reach your iPhone through its mobile device management server, the system Apple provides for applying them. We don’t manage your iPhone the way a company manages work phones. You do, from the Phone Shade app and website, and you can leave whenever you like.",
-                "Apple lets that server apply its strongest protections only on an iPhone that has been erased and prepared for it from a fresh start. That’s what the backup is for: everything is restored from it straight afterwards.",
+                "Phone Shade’s settings reach your iPhone through our mobile device management server, the system Apple provides for this. We run the server. We don’t manage your iPhone the way a company manages work phones. You do, from the Phone Shade app and website, and you can leave whenever you like.",
+                "Apple allows its strongest settings only on an iPhone that has been erased and prepared for that server from a fresh start. So your iPhone is erased once, and everything is restored from the backup straight afterwards.",
             ]
             if let backupFolder {
                 reveal = Reveal(label: "Show the backup in Finder", folder: backupFolder)
@@ -314,7 +314,7 @@ public struct Content: Equatable, Sendable {
             case .fullSetupOn:
                 title = "Full setup is on"
                 // Said here, where they are needed, and not left to be remembered from earlier.
-                paragraphs = ["Three things left, all on your iPhone."]
+                paragraphs = ["That was the big one, and your iPhone took it well. Three things left, all on your iPhone."]
                 steps = [
                     "Open **Phone Shade** to finish.",
                     "Switch Find My back on in **Settings › your name › Find My**.",
@@ -329,7 +329,7 @@ public struct Content: Equatable, Sendable {
             case .didNotStay:
                 title = "Everything is back, but full setup didn’t stay on"
                 paragraphs = [
-                    "Your iPhone is just as it was before you started. Putting your things back undid the setup.",
+                    "Putting your things back from the backup undid the setup.",
                     "Phone Shade keeps working the way it did. Tell us at [support@phoneshade.app](mailto:support@phoneshade.app) and we’ll look into it.",
                 ]
                 notes = ["Find My is off for now, and Wallet cards and Face ID need adding again. Switch Find My back on in **Settings › your name › Find My**."]

@@ -30,7 +30,10 @@ entries:
     presets: [maximum]
     impact: low
     manual:
-      path: [Your name, iCloud, Access iCloud Data on the Web]
+      path: [Your name, iCloud, iCloud.com]
+      earlier:
+        - before: 27
+          path: [Your name, iCloud, Access iCloud Data on the Web]
       set: "Off"
       undo: "On"
       verify: self
@@ -38,11 +41,11 @@ entries:
 
   - key: manual.account.signInWithApple
     name: Old app sign-ins are removed
-    explanation: Apps you no longer use lose their link to your Apple Account.
+    explanation: Apps you stopped using long ago lose their sign-in link to your Apple Account.
     presets: [maximum]
     impact: none
     manual:
-      path: [Your name, Sign-In & Security, Sign in with Apple]
+      path: [Your name, Sign in with Apple]
       set: Stop using it for apps you no longer use
       undo: Sign in to the app again
       verify: self
@@ -77,7 +80,7 @@ entries:
 
   - key: manual.account.communicationPreferences
     name: Apple's marketing emails are off
-    explanation: Apple stops sending you announcements, offers and recommendations by email.
+    explanation: Apple stops emailing you announcements, offers and recommendations, and you'll still hear about the new iPhone somehow.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:

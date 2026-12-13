@@ -4,7 +4,7 @@ title: Location
 entries:
   - key: manual.location.reviewApps
     name: Only the apps you choose see your location
-    explanation: Set each app to While Using, Ask Next Time, or Never, so none follow you in the background.
+    explanation: Set each app to While Using, Ask Next Time or Never, so none follow you in the background.
     presets: [enhanced, maximum]
     impact: low
     manual:
@@ -180,7 +180,7 @@ entries:
 
   - key: manual.maps.ratingsAndPhotos
     name: Maps doesn't ask for ratings and photos
-    explanation: Maps stops asking you to rate places and add photos of them.
+    explanation: Maps stops nudging you to rate places and add photos, so you can leave a restaurant without filing a report.
     presets: [maximum]
     impact: none
     manual:

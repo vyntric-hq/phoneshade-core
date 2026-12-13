@@ -3,7 +3,7 @@ title: Games
 entries:
   - key: manual.games.nearbyPlayers
     name: Nearby players can't find you
-    explanation: Players near you can't find you in Game Center.
+    explanation: Game Center stops letting players near you find you and invite you to a game.
     presets: [enhanced, maximum]
     impact: none
     manual:
@@ -14,7 +14,7 @@ entries:
 
   - key: manual.games.privateActivity
     name: Your game activity stays private
-    explanation: Only you can see your Game Center name, friends, and achievements.
+    explanation: Only you can see your Game Center name, friends and achievements.
     presets: [maximum]
     impact: low
     manual:

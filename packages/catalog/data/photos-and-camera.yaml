@@ -7,7 +7,10 @@ entries:
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
-      path: [Apps, Photos, Use Face ID]
+      path: [Apps, Photos, Albums, Use Face ID]
+      earlier:
+        - before: 27
+          path: [Apps, Photos, Use Face ID]
       set: "On"
       undo: "Off"
       verify: self
@@ -18,7 +21,10 @@ entries:
     presets: [maximum]
     impact: low
     manual:
-      path: [Apps, Photos, Enhanced Visual Search]
+      path: [Apps, Photos, Search, Enhanced Visual Search]
+      earlier:
+        - before: 27
+          path: [Apps, Photos, Enhanced Visual Search]
       set: "Off"
       undo: "On"
       verify: self
@@ -32,7 +38,7 @@ entries:
 
   - key: manual.photos.featuredContent
     name: Photos doesn't pick featured memories
-    explanation: Photos stops choosing pictures of yours to feature across your phone.
+    explanation: Photos stops resurfacing pictures of yours in widgets and search, so no surprise throwbacks.
     presets: [maximum]
     impact: low
     manual:
@@ -47,7 +53,10 @@ entries:
     presets: [maximum]
     impact: low
     manual:
-      path: [Apps, Photos, Show Recently Viewed & Shared]
+      path: [Apps, Photos, Albums, Show Recently Viewed & Shared]
+      earlier:
+        - before: 27
+          path: [Apps, Photos, Show Recently Viewed & Shared]
       set: "Off"
       undo: "On"
       verify: self
