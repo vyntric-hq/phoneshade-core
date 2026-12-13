@@ -122,18 +122,20 @@ function toEntry(area: string, src: EntrySource, apple: Map<string, AppleKey>): 
       reversal: { kind: "automatic", how: automaticReversal(src) },
     };
   }
+  const earlierSettingsPaths = (src.manual.earlier ?? []).map((e) => ({ beforeIOS: e.before, settingsPath: e.path }));
   return {
     ...base,
     needsSupervision: false,
     enforcement: {
       kind: "manual",
       settingsPath: src.manual.path,
+      earlierSettingsPaths,
       set: src.manual.set,
       verify: src.manual.verify,
       readsFrom: src.manual.readsFrom ?? null,
       touch: src.manual.touch ?? null,
     },
-    reversal: { kind: "manual", settingsPath: src.manual.path, set: src.manual.undo },
+    reversal: { kind: "manual", settingsPath: src.manual.path, earlierSettingsPaths, set: src.manual.undo },
   };
 }
 
@@ -226,6 +228,11 @@ export function validateCatalog(catalog: Catalog, apple: AppleSnapshot): string[
     }
 
     if (e.enforcement.kind === "manual") {
+      const newest = e.enforcement.settingsPath.join("/");
+      const versions = e.enforcement.earlierSettingsPaths.map((p) => p.beforeIOS);
+      if (new Set(versions).size !== versions.length) problems.push(`${where}: two earlier paths for the same iOS version`);
+      if (e.enforcement.earlierSettingsPaths.some((p) => p.settingsPath.join("/") === newest))
+        problems.push(`${where}: an earlier path is the same as the current one`);
       if (e.reversal.kind !== "manual") problems.push(`${where}: manual items need a manual reversal`);
       else if (e.reversal.set === e.enforcement.set) problems.push(`${where}: "set" and "undo" are the same`);
       if (e.enforcement.verify !== "self" && !e.enforcement.readsFrom) {

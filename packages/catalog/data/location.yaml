@@ -43,6 +43,9 @@ entries:
     impact: noticeable
     manual:
       path: [Privacy & Security, Location Services, System Services, Significant Locations & Routes]
+      earlier:
+        - before: 27
+          path: [Privacy & Security, Location Services, System Services, Significant Locations]
       set: "Off"
       undo: "On"
       verify: self

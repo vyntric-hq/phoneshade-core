@@ -101,10 +101,25 @@ public struct ProfileEnforcement: Codable, Sendable, Equatable {
     public let deprecated: String?
 }
 
+/// Where a setting sat in Settings on iOS versions below `beforeIOS`, when Apple has since
+/// moved or renamed it.
+public struct EarlierSettingsPath: Codable, Sendable, Equatable {
+    public let beforeIOS: Int
+    public let settingsPath: [String]
+
+    /// The path for a phone on `iosMajor`: the earlier one with the lowest `beforeIOS`
+    /// still above that version, otherwise `newest`.
+    static func path(in earlier: [EarlierSettingsPath], newest: [String], iosMajor: Int) -> [String] {
+        earlier.filter { iosMajor < $0.beforeIOS }.min { $0.beforeIOS < $1.beforeIOS }?.settingsPath ?? newest
+    }
+}
+
 /// A step only a person can do in Settings, walked through by the checklist.
 public struct ManualStep: Codable, Sendable, Equatable {
-    /// Screens or rows tapped under the Settings app, in the words iOS shows.
+    /// Screens or rows tapped under the Settings app, in the words iOS shows. As decoded
+    /// this is the newest iOS; `Catalog.forIOS(major:)` swaps in the phone's own.
     public let settingsPath: [String]
+    public let earlierSettingsPaths: [EarlierSettingsPath]
     /// The state to set, in the words iOS shows.
     public let set: String
     public let verify: Verification
@@ -116,6 +131,41 @@ public struct ManualStep: Codable, Sendable, Equatable {
     /// "Settings › Privacy & Security › Analytics & Improvements".
     public var settingsPathText: String {
         (["Settings"] + settingsPath).joined(separator: " › ")
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case settingsPath, earlierSettingsPaths, set, verify, readsFrom, touch
+    }
+
+    init(
+        settingsPath: [String], earlierSettingsPaths: [EarlierSettingsPath], set: String,
+        verify: Verification, readsFrom: String?, touch: Int?
+    ) {
+        self.settingsPath = settingsPath
+        self.earlierSettingsPaths = earlierSettingsPaths
+        self.set = set
+        self.verify = verify
+        self.readsFrom = readsFrom
+        self.touch = touch
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            settingsPath: try container.decode([String].self, forKey: .settingsPath),
+            // Absent in catalogs built before paths were kept per iOS version.
+            earlierSettingsPaths: try container.decodeIfPresent([EarlierSettingsPath].self, forKey: .earlierSettingsPaths) ?? [],
+            set: try container.decode(String.self, forKey: .set),
+            verify: try container.decode(Verification.self, forKey: .verify),
+            readsFrom: try container.decodeIfPresent(String.self, forKey: .readsFrom),
+            touch: try container.decodeIfPresent(Int.self, forKey: .touch)
+        )
+    }
+
+    func forIOS(major: Int) -> ManualStep {
+        ManualStep(
+            settingsPath: EarlierSettingsPath.path(in: earlierSettingsPaths, newest: settingsPath, iosMajor: major),
+            earlierSettingsPaths: [], set: set, verify: verify, readsFrom: readsFrom, touch: touch)
     }
 }
 
@@ -156,9 +206,9 @@ public enum Enforcement: Codable, Sendable, Equatable {
 /// How an entry is undone.
 public enum Reversal: Codable, Sendable, Equatable {
     case automatic(how: String)
-    case manual(settingsPath: [String], set: String)
+    case manual(settingsPath: [String], earlierSettingsPaths: [EarlierSettingsPath] = [], set: String)
 
-    private enum CodingKeys: String, CodingKey { case kind, how, settingsPath, set }
+    private enum CodingKeys: String, CodingKey { case kind, how, settingsPath, earlierSettingsPaths, set }
     private enum Kind: String, Codable { case automatic, manual }
 
     public init(from decoder: any Decoder) throws {
@@ -169,6 +219,7 @@ public enum Reversal: Codable, Sendable, Equatable {
         case .manual:
             self = .manual(
                 settingsPath: try container.decode([String].self, forKey: .settingsPath),
+                earlierSettingsPaths: try container.decodeIfPresent([EarlierSettingsPath].self, forKey: .earlierSettingsPaths) ?? [],
                 set: try container.decode(String.self, forKey: .set)
             )
         }
@@ -180,11 +231,17 @@ public enum Reversal: Codable, Sendable, Equatable {
         case .automatic(let how):
             try container.encode(Kind.automatic, forKey: .kind)
             try container.encode(how, forKey: .how)
-        case .manual(let settingsPath, let set):
+        case .manual(let settingsPath, let earlier, let set):
             try container.encode(Kind.manual, forKey: .kind)
             try container.encode(settingsPath, forKey: .settingsPath)
+            try container.encode(earlier, forKey: .earlierSettingsPaths)
             try container.encode(set, forKey: .set)
         }
+    }
+
+    func forIOS(major: Int) -> Reversal {
+        guard case .manual(let newest, let earlier, let set) = self else { return self }
+        return .manual(settingsPath: EarlierSettingsPath.path(in: earlier, newest: newest, iosMajor: major), set: set)
     }
 }
 
@@ -211,6 +268,15 @@ public struct CatalogEntry: Codable, Sendable, Equatable, Identifiable {
     public var manualStep: ManualStep? {
         if case .manual(let step) = enforcement { return step }
         return nil
+    }
+
+    func forIOS(major: Int) -> CatalogEntry {
+        guard case .manual(let step) = enforcement else { return self }
+        return CatalogEntry(
+            key: key, area: area, name: name, explanation: explanation, presets: presets, impact: impact,
+            customizable: customizable, appleProtection: appleProtection, irreversible: irreversible,
+            quickControl: quickControl, needsSupervision: needsSupervision,
+            enforcement: .manual(step.forIOS(major: major)), reversal: reversal.forIOS(major: major))
     }
 }
 

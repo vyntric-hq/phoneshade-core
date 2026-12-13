@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentHash": "faa7eff883faed505110a9dee5cec635c2052fc2e82852a42fe89a4b7a480f0a",
+  "contentHash": "aa3706539201fddacf2b8b00793c40f654c1ee99973b9a9976edf1f9d5af98cd",
   "appleSchema": {
     "source": "https://github.com/apple/device-management",
     "commit": "9e7fdbe23990b2551c4b29b39bc8b0de956805eb"
@@ -315,6 +315,7 @@
           "Analytics & Improvements",
           "Improve Siri & Dictation"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -327,6 +328,7 @@
           "Analytics & Improvements",
           "Improve Siri & Dictation"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -353,6 +355,7 @@
           "Analytics & Improvements",
           "Share iCloud Analytics"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -365,6 +368,7 @@
           "Analytics & Improvements",
           "Share iCloud Analytics"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -391,6 +395,7 @@
           "Analytics & Improvements",
           "Improve Health & Activity"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -403,6 +408,7 @@
           "Analytics & Improvements",
           "Improve Health & Activity"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -429,6 +435,7 @@
           "Analytics & Improvements",
           "Improve Fitness+"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -441,6 +448,7 @@
           "Analytics & Improvements",
           "Improve Fitness+"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -467,6 +475,7 @@
           "Analytics & Improvements",
           "Improve Wheelchair Mode"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -479,6 +488,7 @@
           "Analytics & Improvements",
           "Improve Wheelchair Mode"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -505,6 +515,7 @@
           "Analytics & Improvements",
           "Improve Safety Features"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -517,6 +528,7 @@
           "Analytics & Improvements",
           "Improve Safety Features"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -543,6 +555,7 @@
           "Analytics & Improvements",
           "Improve AssistiveTouch"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -555,6 +568,7 @@
           "Analytics & Improvements",
           "Improve AssistiveTouch"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -580,6 +594,7 @@
           "Search",
           "Help Apple Improve Search"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -591,6 +606,7 @@
           "Search",
           "Help Apple Improve Search"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -615,6 +631,7 @@
           "Privacy & Security",
           "Contacts"
         ],
+        "earlierSettingsPaths": [],
         "set": "Only apps that need it",
         "verify": "self",
         "readsFrom": null,
@@ -626,6 +643,7 @@
           "Privacy & Security",
           "Contacts"
         ],
+        "earlierSettingsPaths": [],
         "set": "Allow the app again"
       }
     },
@@ -650,6 +668,7 @@
           "Privacy & Security",
           "Photos"
         ],
+        "earlierSettingsPaths": [],
         "set": "Limited Access or None",
         "verify": "self",
         "readsFrom": null,
@@ -661,6 +680,7 @@
           "Privacy & Security",
           "Photos"
         ],
+        "earlierSettingsPaths": [],
         "set": "Full Access"
       }
     },
@@ -685,6 +705,7 @@
           "Privacy & Security",
           "Microphone"
         ],
+        "earlierSettingsPaths": [],
         "set": "Only apps that need it",
         "verify": "self",
         "readsFrom": null,
@@ -696,6 +717,7 @@
           "Privacy & Security",
           "Microphone"
         ],
+        "earlierSettingsPaths": [],
         "set": "Allow the app again"
       }
     },
@@ -720,6 +742,7 @@
           "Privacy & Security",
           "Camera"
         ],
+        "earlierSettingsPaths": [],
         "set": "Only apps that need it",
         "verify": "self",
         "readsFrom": null,
@@ -731,6 +754,7 @@
           "Privacy & Security",
           "Camera"
         ],
+        "earlierSettingsPaths": [],
         "set": "Allow the app again"
       }
     },
@@ -755,6 +779,7 @@
           "Privacy & Security",
           "Bluetooth"
         ],
+        "earlierSettingsPaths": [],
         "set": "Only apps that need it",
         "verify": "self",
         "readsFrom": null,
@@ -766,6 +791,7 @@
           "Privacy & Security",
           "Bluetooth"
         ],
+        "earlierSettingsPaths": [],
         "set": "Allow the app again"
       }
     },
@@ -790,6 +816,7 @@
           "Privacy & Security",
           "Local Network"
         ],
+        "earlierSettingsPaths": [],
         "set": "Only apps that need it",
         "verify": "self",
         "readsFrom": null,
@@ -801,6 +828,7 @@
           "Privacy & Security",
           "Local Network"
         ],
+        "earlierSettingsPaths": [],
         "set": "Allow the app again"
       }
     },
@@ -825,6 +853,7 @@
           "Privacy & Security",
           "Calendars"
         ],
+        "earlierSettingsPaths": [],
         "set": "Only apps that need it",
         "verify": "self",
         "readsFrom": null,
@@ -836,6 +865,7 @@
           "Privacy & Security",
           "Calendars"
         ],
+        "earlierSettingsPaths": [],
         "set": "Allow the app again"
       }
     },
@@ -859,6 +889,7 @@
           "Privacy & Security",
           "Reminders"
         ],
+        "earlierSettingsPaths": [],
         "set": "Only apps that need it",
         "verify": "self",
         "readsFrom": null,
@@ -870,6 +901,7 @@
           "Privacy & Security",
           "Reminders"
         ],
+        "earlierSettingsPaths": [],
         "set": "Allow the app again"
       }
     },
@@ -893,6 +925,7 @@
           "Privacy & Security",
           "Health"
         ],
+        "earlierSettingsPaths": [],
         "set": "Only data each app needs",
         "verify": "self",
         "readsFrom": null,
@@ -904,6 +937,7 @@
           "Privacy & Security",
           "Health"
         ],
+        "earlierSettingsPaths": [],
         "set": "Allow the data again"
       }
     },
@@ -927,6 +961,7 @@
           "Privacy & Security",
           "Motion & Fitness"
         ],
+        "earlierSettingsPaths": [],
         "set": "Only apps that need it",
         "verify": "self",
         "readsFrom": null,
@@ -938,6 +973,7 @@
           "Privacy & Security",
           "Motion & Fitness"
         ],
+        "earlierSettingsPaths": [],
         "set": "Allow the app again"
       }
     },
@@ -961,6 +997,7 @@
           "Privacy & Security",
           "Media & Apple Music"
         ],
+        "earlierSettingsPaths": [],
         "set": "Only apps that need it",
         "verify": "self",
         "readsFrom": null,
@@ -972,6 +1009,7 @@
           "Privacy & Security",
           "Media & Apple Music"
         ],
+        "earlierSettingsPaths": [],
         "set": "Allow the app again"
       }
     },
@@ -995,6 +1033,7 @@
           "Privacy & Security",
           "Files & Folders"
         ],
+        "earlierSettingsPaths": [],
         "set": "Only apps that need it",
         "verify": "self",
         "readsFrom": null,
@@ -1006,6 +1045,7 @@
           "Privacy & Security",
           "Files & Folders"
         ],
+        "earlierSettingsPaths": [],
         "set": "Allow the app again"
       }
     },
@@ -1029,6 +1069,7 @@
           "Privacy & Security",
           "Focus"
         ],
+        "earlierSettingsPaths": [],
         "set": "Only apps that need it",
         "verify": "self",
         "readsFrom": null,
@@ -1040,6 +1081,7 @@
           "Privacy & Security",
           "Focus"
         ],
+        "earlierSettingsPaths": [],
         "set": "Allow the app again"
       }
     },
@@ -1063,6 +1105,7 @@
           "Privacy & Security",
           "Speech Recognition"
         ],
+        "earlierSettingsPaths": [],
         "set": "Only apps that need it",
         "verify": "self",
         "readsFrom": null,
@@ -1074,6 +1117,7 @@
           "Privacy & Security",
           "Speech Recognition"
         ],
+        "earlierSettingsPaths": [],
         "set": "Allow the app again"
       }
     },
@@ -1097,6 +1141,7 @@
           "Privacy & Security",
           "Home"
         ],
+        "earlierSettingsPaths": [],
         "set": "Only apps that need it",
         "verify": "self",
         "readsFrom": null,
@@ -1108,6 +1153,7 @@
           "Privacy & Security",
           "Home"
         ],
+        "earlierSettingsPaths": [],
         "set": "Allow the app again"
       }
     },
@@ -1131,6 +1177,7 @@
           "Privacy & Security",
           "Nearby Interactions"
         ],
+        "earlierSettingsPaths": [],
         "set": "Only apps that need it",
         "verify": "self",
         "readsFrom": null,
@@ -1142,6 +1189,7 @@
           "Privacy & Security",
           "Nearby Interactions"
         ],
+        "earlierSettingsPaths": [],
         "set": "Allow the app again"
       }
     },
@@ -1165,6 +1213,7 @@
           "Privacy & Security",
           "Research Sensor & Usage Data"
         ],
+        "earlierSettingsPaths": [],
         "set": "Only studies you're in",
         "verify": "self",
         "readsFrom": null,
@@ -1176,6 +1225,7 @@
           "Privacy & Security",
           "Research Sensor & Usage Data"
         ],
+        "earlierSettingsPaths": [],
         "set": "Allow the study again"
       }
     },
@@ -1199,6 +1249,7 @@
           "Privacy & Security",
           "Accessories"
         ],
+        "earlierSettingsPaths": [],
         "set": "Only apps that need it",
         "verify": "self",
         "readsFrom": null,
@@ -1210,6 +1261,7 @@
           "Privacy & Security",
           "Accessories"
         ],
+        "earlierSettingsPaths": [],
         "set": "Allow the app again"
       }
     },
@@ -1233,6 +1285,7 @@
           "Privacy & Security",
           "Passkeys Access for Web Browsers"
         ],
+        "earlierSettingsPaths": [],
         "set": "Only browsers you use",
         "verify": "self",
         "readsFrom": null,
@@ -1244,6 +1297,7 @@
           "Privacy & Security",
           "Passkeys Access for Web Browsers"
         ],
+        "earlierSettingsPaths": [],
         "set": "Allow the browser again"
       }
     },
@@ -1269,6 +1323,7 @@
           "iCloud",
           "Private Relay"
         ],
+        "earlierSettingsPaths": [],
         "set": "On",
         "verify": "self",
         "readsFrom": null,
@@ -1281,6 +1336,7 @@
           "iCloud",
           "Private Relay"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off"
       }
     },
@@ -1306,6 +1362,7 @@
           "Private Relay",
           "IP Address Location"
         ],
+        "earlierSettingsPaths": [],
         "set": "Use Country and Time Zone",
         "verify": "self",
         "readsFrom": null,
@@ -1319,6 +1376,7 @@
           "Private Relay",
           "IP Address Location"
         ],
+        "earlierSettingsPaths": [],
         "set": "Maintain General Location"
       }
     },
@@ -1343,6 +1401,7 @@
           "iCloud",
           "Access iCloud Data on the Web"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -1355,6 +1414,7 @@
           "iCloud",
           "Access iCloud Data on the Web"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -1379,6 +1439,7 @@
           "Sign-In & Security",
           "Sign in with Apple"
         ],
+        "earlierSettingsPaths": [],
         "set": "Stop using it for apps you no longer use",
         "verify": "self",
         "readsFrom": null,
@@ -1391,6 +1452,7 @@
           "Sign-In & Security",
           "Sign in with Apple"
         ],
+        "earlierSettingsPaths": [],
         "set": "Sign in to the app again"
       }
     },
@@ -1525,6 +1587,7 @@
           "Personal Information",
           "Communication Preferences"
         ],
+        "earlierSettingsPaths": [],
         "set": "All switches off",
         "verify": "self",
         "readsFrom": null,
@@ -1537,6 +1600,7 @@
           "Personal Information",
           "Communication Preferences"
         ],
+        "earlierSettingsPaths": [],
         "set": "On for the emails you want"
       }
     },
@@ -1560,6 +1624,7 @@
           "Privacy & Security",
           "Lockdown Mode"
         ],
+        "earlierSettingsPaths": [],
         "set": "Turn On Lockdown Mode",
         "verify": "self",
         "readsFrom": null,
@@ -1571,6 +1636,7 @@
           "Privacy & Security",
           "Lockdown Mode"
         ],
+        "earlierSettingsPaths": [],
         "set": "Turn Off Lockdown Mode"
       }
     },
@@ -1595,6 +1661,7 @@
           "iCloud",
           "Advanced Data Protection"
         ],
+        "earlierSettingsPaths": [],
         "set": "On",
         "verify": "self",
         "readsFrom": null,
@@ -1607,6 +1674,7 @@
           "iCloud",
           "Advanced Data Protection"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off"
       }
     },
@@ -1631,6 +1699,7 @@
           "Face ID & Passcode",
           "Stolen Device Protection"
         ],
+        "earlierSettingsPaths": [],
         "set": "On",
         "verify": "self",
         "readsFrom": null,
@@ -1642,6 +1711,7 @@
           "Face ID & Passcode",
           "Stolen Device Protection"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off"
       }
     },
@@ -1666,6 +1736,7 @@
           "Change Passcode",
           "Passcode Options"
         ],
+        "earlierSettingsPaths": [],
         "set": "Custom Alphanumeric Code",
         "verify": "self",
         "readsFrom": null,
@@ -1678,6 +1749,7 @@
           "Change Passcode",
           "Passcode Options"
         ],
+        "earlierSettingsPaths": [],
         "set": "6-Digit Numeric Code"
       }
     },
@@ -1704,6 +1776,7 @@
           "Software Update",
           "Automatic Updates"
         ],
+        "earlierSettingsPaths": [],
         "set": "All switches on",
         "verify": "self",
         "readsFrom": null,
@@ -1716,6 +1789,7 @@
           "Software Update",
           "Automatic Updates"
         ],
+        "earlierSettingsPaths": [],
         "set": "Switches off"
       }
     },
@@ -1742,6 +1816,7 @@
           "Find My",
           "Find My iPhone"
         ],
+        "earlierSettingsPaths": [],
         "set": "On",
         "verify": "server",
         "readsFrom": "DeviceInformation query: IsActivationLockEnabled",
@@ -1754,6 +1829,7 @@
           "Find My",
           "Find My iPhone"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off"
       }
     },
@@ -1781,6 +1857,7 @@
           "Find My iPhone",
           "Find My network"
         ],
+        "earlierSettingsPaths": [],
         "set": "On",
         "verify": "self",
         "readsFrom": null,
@@ -1794,6 +1871,7 @@
           "Find My iPhone",
           "Find My network"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off"
       }
     },
@@ -1821,6 +1899,7 @@
           "Find My iPhone",
           "Send Last Location"
         ],
+        "earlierSettingsPaths": [],
         "set": "On",
         "verify": "self",
         "readsFrom": null,
@@ -1834,6 +1913,7 @@
           "Find My iPhone",
           "Send Last Location"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off"
       }
     },
@@ -1859,6 +1939,7 @@
           "Face ID & Passcode",
           "Turn Passcode On"
         ],
+        "earlierSettingsPaths": [],
         "set": "On",
         "verify": "server",
         "readsFrom": "SecurityInfo query: PasscodePresent",
@@ -1870,6 +1951,7 @@
           "Face ID & Passcode",
           "Turn Passcode On"
         ],
+        "earlierSettingsPaths": [],
         "set": "Turn Passcode Off"
       }
     },
@@ -1895,6 +1977,7 @@
           "General",
           "Software Update"
         ],
+        "earlierSettingsPaths": [],
         "set": "Update Now",
         "verify": "server",
         "readsFrom": "DeviceInformation query: OSVersion, compared with Apple's newest release for the model",
@@ -1906,6 +1989,7 @@
           "General",
           "Software Update"
         ],
+        "earlierSettingsPaths": [],
         "set": "Nothing to undo"
       }
     },
@@ -1932,6 +2016,7 @@
           "Sign-In & Security",
           "Two-Factor Authentication"
         ],
+        "earlierSettingsPaths": [],
         "set": "On",
         "verify": "self",
         "readsFrom": null,
@@ -1944,6 +2029,7 @@
           "Sign-In & Security",
           "Two-Factor Authentication"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off where Apple allows it"
       }
     },
@@ -1969,6 +2055,7 @@
           "Face ID & Passcode",
           "Require Attention for Face ID"
         ],
+        "earlierSettingsPaths": [],
         "set": "On",
         "verify": "self",
         "readsFrom": null,
@@ -1980,6 +2067,7 @@
           "Face ID & Passcode",
           "Require Attention for Face ID"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off"
       }
     },
@@ -2004,6 +2092,7 @@
           "Display & Brightness",
           "Auto-Lock"
         ],
+        "earlierSettingsPaths": [],
         "set": "1 Minute",
         "verify": "self",
         "readsFrom": null,
@@ -2015,6 +2104,7 @@
           "Display & Brightness",
           "Auto-Lock"
         ],
+        "earlierSettingsPaths": [],
         "set": "Your previous time"
       }
     },
@@ -2040,6 +2130,7 @@
           "Account Recovery",
           "Add Recovery Contact"
         ],
+        "earlierSettingsPaths": [],
         "set": "Added",
         "verify": "self",
         "readsFrom": null,
@@ -2053,6 +2144,7 @@
           "Account Recovery",
           "Add Recovery Contact"
         ],
+        "earlierSettingsPaths": [],
         "set": "Remove the contact"
       }
     },
@@ -2075,6 +2167,7 @@
           "Sign-In & Security",
           "Security Keys"
         ],
+        "earlierSettingsPaths": [],
         "set": "Add Security Keys",
         "verify": "self",
         "readsFrom": null,
@@ -2087,6 +2180,7 @@
           "Sign-In & Security",
           "Security Keys"
         ],
+        "earlierSettingsPaths": [],
         "set": "Remove All Security Keys"
       }
     },
@@ -2108,6 +2202,7 @@
           "Face ID & Passcode",
           "Erase Data"
         ],
+        "earlierSettingsPaths": [],
         "set": "On",
         "verify": "self",
         "readsFrom": null,
@@ -2119,6 +2214,7 @@
           "Face ID & Passcode",
           "Erase Data"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off"
       }
     },
@@ -2144,6 +2240,7 @@
           "Privacy & Security",
           "Developer Mode"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -2155,6 +2252,7 @@
           "Privacy & Security",
           "Developer Mode"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -2180,6 +2278,7 @@
           "Safety Check",
           "Manage Sharing & Access"
         ],
+        "earlierSettingsPaths": [],
         "set": "Reviewed",
         "verify": "self",
         "readsFrom": null,
@@ -2192,6 +2291,7 @@
           "Safety Check",
           "Manage Sharing & Access"
         ],
+        "earlierSettingsPaths": [],
         "set": "Share again with anyone you removed"
       }
     },
@@ -2216,6 +2316,7 @@
           "Your name",
           "Devices"
         ],
+        "earlierSettingsPaths": [],
         "set": "Remove devices you don't use",
         "verify": "self",
         "readsFrom": null,
@@ -2227,6 +2328,7 @@
           "Your name",
           "Devices"
         ],
+        "earlierSettingsPaths": [],
         "set": "Sign in again on that device"
       }
     },
@@ -2251,6 +2353,7 @@
           "General",
           "VPN & Device Management"
         ],
+        "earlierSettingsPaths": [],
         "set": "Remove anything you don't recognize",
         "verify": "self",
         "readsFrom": null,
@@ -2262,6 +2365,7 @@
           "General",
           "VPN & Device Management"
         ],
+        "earlierSettingsPaths": [],
         "set": "Install it again from its source"
       }
     },
@@ -2433,6 +2537,7 @@
           "Stolen Device Protection",
           "Require Face ID"
         ],
+        "earlierSettingsPaths": [],
         "set": "Always",
         "verify": "self",
         "readsFrom": null,
@@ -2445,6 +2550,7 @@
           "Stolen Device Protection",
           "Require Face ID"
         ],
+        "earlierSettingsPaths": [],
         "set": "Away from Familiar Locations"
       }
     },
@@ -2804,6 +2910,7 @@
           "Game Center",
           "Nearby Players"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -2815,6 +2922,7 @@
           "Game Center",
           "Nearby Players"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -2838,6 +2946,7 @@
           "Game Center",
           "Profile Privacy"
         ],
+        "earlierSettingsPaths": [],
         "set": "Only You",
         "verify": "self",
         "readsFrom": null,
@@ -2849,6 +2958,7 @@
           "Game Center",
           "Profile Privacy"
         ],
+        "earlierSettingsPaths": [],
         "set": "Everyone"
       }
     },
@@ -2963,6 +3073,7 @@
           "Each keyboard",
           "Allow Full Access"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -2977,6 +3088,7 @@
           "Each keyboard",
           "Allow Full Access"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -3082,6 +3194,7 @@
           "Privacy & Security",
           "Location Services"
         ],
+        "earlierSettingsPaths": [],
         "set": "While Using, Ask, or Never for each app",
         "verify": "self",
         "readsFrom": null,
@@ -3093,6 +3206,7 @@
           "Privacy & Security",
           "Location Services"
         ],
+        "earlierSettingsPaths": [],
         "set": "Choose Always for an app again"
       }
     },
@@ -3119,6 +3233,7 @@
           "Each app",
           "Precise Location"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -3132,6 +3247,7 @@
           "Each app",
           "Precise Location"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -3159,6 +3275,7 @@
           "System Services",
           "Status Bar Icon"
         ],
+        "earlierSettingsPaths": [],
         "set": "On",
         "verify": "self",
         "readsFrom": null,
@@ -3172,6 +3289,7 @@
           "System Services",
           "Status Bar Icon"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off"
       }
     },
@@ -3195,6 +3313,17 @@
           "System Services",
           "Significant Locations & Routes"
         ],
+        "earlierSettingsPaths": [
+          {
+            "beforeIOS": 27,
+            "settingsPath": [
+              "Privacy & Security",
+              "Location Services",
+              "System Services",
+              "Significant Locations"
+            ]
+          }
+        ],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -3207,6 +3336,17 @@
           "Location Services",
           "System Services",
           "Significant Locations & Routes"
+        ],
+        "earlierSettingsPaths": [
+          {
+            "beforeIOS": 27,
+            "settingsPath": [
+              "Privacy & Security",
+              "Location Services",
+              "System Services",
+              "Significant Locations"
+            ]
+          }
         ],
         "set": "On"
       }
@@ -3234,6 +3374,7 @@
           "System Services",
           "Suggestions & Search"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -3247,6 +3388,7 @@
           "System Services",
           "Suggestions & Search"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -3272,6 +3414,7 @@
           "System Services",
           "Alerts & Shortcuts Automations"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -3285,6 +3428,7 @@
           "System Services",
           "Alerts & Shortcuts Automations"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -3312,6 +3456,7 @@
           "System Services",
           "iPhone Analytics"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -3325,6 +3470,7 @@
           "System Services",
           "iPhone Analytics"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -3352,6 +3498,7 @@
           "System Services",
           "Routing & Traffic"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -3365,6 +3512,7 @@
           "System Services",
           "Routing & Traffic"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -3392,6 +3540,7 @@
           "System Services",
           "Improve Maps"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -3405,6 +3554,7 @@
           "System Services",
           "Improve Maps"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -3430,6 +3580,7 @@
           "System Services",
           "Apple Pay Merchant Identification"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -3443,6 +3594,7 @@
           "System Services",
           "Apple Pay Merchant Identification"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -3468,6 +3620,7 @@
           "System Services",
           "Networking & Wireless"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -3481,6 +3634,7 @@
           "System Services",
           "Networking & Wireless"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -3506,6 +3660,7 @@
           "System Services",
           "System Customization"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -3519,6 +3674,7 @@
           "System Services",
           "System Customization"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -3543,6 +3699,7 @@
           "Location Services",
           "Camera"
         ],
+        "earlierSettingsPaths": [],
         "set": "Never",
         "verify": "self",
         "readsFrom": null,
@@ -3555,6 +3712,7 @@
           "Location Services",
           "Camera"
         ],
+        "earlierSettingsPaths": [],
         "set": "While Using the App"
       }
     },
@@ -3577,6 +3735,7 @@
           "Location Services",
           "Share My Location"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -3589,6 +3748,7 @@
           "Location Services",
           "Share My Location"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -3640,6 +3800,7 @@
           "Maps",
           "Share ETA"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -3652,6 +3813,7 @@
           "Maps",
           "Share ETA"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -3676,6 +3838,7 @@
           "Maps",
           "Ratings and Photos"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -3688,6 +3851,7 @@
           "Maps",
           "Ratings and Photos"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -3857,6 +4021,7 @@
           "Notifications",
           "Show Previews"
         ],
+        "earlierSettingsPaths": [],
         "set": "When Unlocked",
         "verify": "self",
         "readsFrom": null,
@@ -3868,6 +4033,7 @@
           "Notifications",
           "Show Previews"
         ],
+        "earlierSettingsPaths": [],
         "set": "Always"
       }
     },
@@ -3891,6 +4057,7 @@
           "Face ID & Passcode",
           "Reply with Message"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -3902,6 +4069,7 @@
           "Face ID & Passcode",
           "Reply with Message"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -3926,6 +4094,7 @@
           "Face ID & Passcode",
           "Home Control"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -3937,6 +4106,7 @@
           "Face ID & Passcode",
           "Home Control"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -3962,6 +4132,7 @@
           "Face ID & Passcode",
           "Accessories"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -3973,6 +4144,7 @@
           "Face ID & Passcode",
           "Accessories"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -3997,6 +4169,7 @@
           "Privacy & Security",
           "Wired Accessories"
         ],
+        "earlierSettingsPaths": [],
         "set": "Ask for New Accessories",
         "verify": "self",
         "readsFrom": null,
@@ -4008,6 +4181,7 @@
           "Privacy & Security",
           "Wired Accessories"
         ],
+        "earlierSettingsPaths": [],
         "set": "Automatically Allow When Unlocked"
       }
     },
@@ -4032,6 +4206,7 @@
           "Notifications",
           "Screen Sharing"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -4043,6 +4218,7 @@
           "Notifications",
           "Screen Sharing"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -4063,6 +4239,7 @@
         "settingsPath": [
           "StandBy"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -4073,6 +4250,7 @@
         "settingsPath": [
           "StandBy"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -4098,6 +4276,7 @@
           "Messages",
           "Send Read Receipts"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -4110,6 +4289,7 @@
           "Messages",
           "Send Read Receipts"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -4135,6 +4315,7 @@
           "Messages",
           "Screen Unknown Senders"
         ],
+        "earlierSettingsPaths": [],
         "set": "On",
         "verify": "self",
         "readsFrom": null,
@@ -4147,6 +4328,7 @@
           "Messages",
           "Screen Unknown Senders"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off"
       }
     },
@@ -4173,6 +4355,7 @@
           "Share Name and Photo",
           "Share Automatically"
         ],
+        "earlierSettingsPaths": [],
         "set": "Contacts Only",
         "verify": "self",
         "readsFrom": null,
@@ -4186,6 +4369,7 @@
           "Share Name and Photo",
           "Share Automatically"
         ],
+        "earlierSettingsPaths": [],
         "set": "Always Ask"
       }
     },
@@ -4210,6 +4394,7 @@
           "Messages",
           "Shared with You"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -4222,6 +4407,7 @@
           "Messages",
           "Shared with You"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -4246,6 +4432,7 @@
           "Contact Key Verification",
           "Verification in iMessage"
         ],
+        "earlierSettingsPaths": [],
         "set": "On",
         "verify": "self",
         "readsFrom": null,
@@ -4258,6 +4445,7 @@
           "Contact Key Verification",
           "Verification in iMessage"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off"
       }
     },
@@ -4280,6 +4468,7 @@
           "Messages",
           "Keep Messages"
         ],
+        "earlierSettingsPaths": [],
         "set": "1 Year",
         "verify": "self",
         "readsFrom": null,
@@ -4292,6 +4481,7 @@
           "Messages",
           "Keep Messages"
         ],
+        "earlierSettingsPaths": [],
         "set": "Forever"
       }
     },
@@ -4319,6 +4509,7 @@
           "Privacy Protection",
           "Protect Mail Activity"
         ],
+        "earlierSettingsPaths": [],
         "set": "On",
         "verify": "self",
         "readsFrom": null,
@@ -4332,6 +4523,7 @@
           "Privacy Protection",
           "Protect Mail Activity"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off"
       }
     },
@@ -4357,6 +4549,7 @@
           "FaceTime",
           "FaceTime Live Photos"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -4369,6 +4562,7 @@
           "FaceTime",
           "FaceTime Live Photos"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -4391,6 +4585,7 @@
           "Phone",
           "Screen Unknown Callers"
         ],
+        "earlierSettingsPaths": [],
         "set": "Silence",
         "verify": "self",
         "readsFrom": null,
@@ -4403,6 +4598,7 @@
           "Phone",
           "Screen Unknown Callers"
         ],
+        "earlierSettingsPaths": [],
         "set": "Never"
       }
     },
@@ -4486,6 +4682,7 @@
           "Each network",
           "Private Wi-Fi Address"
         ],
+        "earlierSettingsPaths": [],
         "set": "Fixed or Rotating",
         "verify": "self",
         "readsFrom": null,
@@ -4498,6 +4695,7 @@
           "Each network",
           "Private Wi-Fi Address"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off"
       }
     },
@@ -4522,6 +4720,7 @@
           "Each network",
           "Private Wi-Fi Address"
         ],
+        "earlierSettingsPaths": [],
         "set": "Rotating",
         "verify": "self",
         "readsFrom": null,
@@ -4534,6 +4733,7 @@
           "Each network",
           "Private Wi-Fi Address"
         ],
+        "earlierSettingsPaths": [],
         "set": "Fixed"
       }
     },
@@ -4560,6 +4760,7 @@
           "Each network",
           "Limit IP Address Tracking"
         ],
+        "earlierSettingsPaths": [],
         "set": "On",
         "verify": "self",
         "readsFrom": null,
@@ -4572,6 +4773,7 @@
           "Each network",
           "Limit IP Address Tracking"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off"
       }
     },
@@ -4598,6 +4800,7 @@
           "Cellular Data Options",
           "Limit IP Address Tracking"
         ],
+        "earlierSettingsPaths": [],
         "set": "On",
         "verify": "self",
         "readsFrom": null,
@@ -4610,6 +4813,7 @@
           "Cellular Data Options",
           "Limit IP Address Tracking"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off"
       }
     },
@@ -4634,6 +4838,7 @@
           "Wi-Fi",
           "Auto-Join Hotspot"
         ],
+        "earlierSettingsPaths": [],
         "set": "Ask to Join",
         "verify": "self",
         "readsFrom": null,
@@ -4645,6 +4850,7 @@
           "Wi-Fi",
           "Auto-Join Hotspot"
         ],
+        "earlierSettingsPaths": [],
         "set": "Automatic"
       }
     },
@@ -4668,6 +4874,7 @@
           "Wi-Fi",
           "Edit"
         ],
+        "earlierSettingsPaths": [],
         "set": "Forget networks you no longer use",
         "verify": "self",
         "readsFrom": null,
@@ -4679,6 +4886,7 @@
           "Wi-Fi",
           "Edit"
         ],
+        "earlierSettingsPaths": [],
         "set": "Join the network again"
       }
     },
@@ -4700,6 +4908,7 @@
           "General",
           "Background App Refresh"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -4711,6 +4920,7 @@
           "General",
           "Background App Refresh"
         ],
+        "earlierSettingsPaths": [],
         "set": "Wi-Fi & Cellular Data"
       }
     },
@@ -4825,6 +5035,7 @@
           "Passwords",
           "Detect Compromised Passwords"
         ],
+        "earlierSettingsPaths": [],
         "set": "On",
         "verify": "self",
         "readsFrom": null,
@@ -4837,6 +5048,7 @@
           "Passwords",
           "Detect Compromised Passwords"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off"
       }
     },
@@ -4863,6 +5075,7 @@
           "Photos",
           "Use Face ID"
         ],
+        "earlierSettingsPaths": [],
         "set": "On",
         "verify": "self",
         "readsFrom": null,
@@ -4875,6 +5088,7 @@
           "Photos",
           "Use Face ID"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off"
       }
     },
@@ -4899,6 +5113,7 @@
           "Photos",
           "Enhanced Visual Search"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -4911,6 +5126,7 @@
           "Photos",
           "Enhanced Visual Search"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -4965,6 +5181,7 @@
           "Featured Content",
           "Show Featured Content"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -4978,6 +5195,7 @@
           "Featured Content",
           "Show Featured Content"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -5002,6 +5220,7 @@
           "Photos",
           "Show Recently Viewed & Shared"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -5014,6 +5233,7 @@
           "Photos",
           "Show Recently Viewed & Shared"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -5035,6 +5255,7 @@
           "Camera",
           "Scan QR Codes"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -5046,6 +5267,7 @@
           "Camera",
           "Scan QR Codes"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -5244,6 +5466,7 @@
           "Safari",
           "Prevent Cross-Site Tracking"
         ],
+        "earlierSettingsPaths": [],
         "set": "On",
         "verify": "self",
         "readsFrom": null,
@@ -5256,6 +5479,7 @@
           "Safari",
           "Prevent Cross-Site Tracking"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off"
       }
     },
@@ -5281,6 +5505,7 @@
           "Safari",
           "Hide IP Address"
         ],
+        "earlierSettingsPaths": [],
         "set": "Trackers and Websites",
         "verify": "self",
         "readsFrom": null,
@@ -5293,6 +5518,7 @@
           "Safari",
           "Hide IP Address"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off"
       }
     },
@@ -5320,6 +5546,7 @@
           "Advanced",
           "Privacy Preserving Ad Measurement"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -5333,6 +5560,7 @@
           "Advanced",
           "Privacy Preserving Ad Measurement"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -5359,6 +5587,7 @@
           "Advanced",
           "Check for Apple Pay"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -5372,6 +5601,7 @@
           "Advanced",
           "Check for Apple Pay"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -5398,6 +5628,7 @@
           "Advanced",
           "Advanced Tracking and Fingerprinting Protection"
         ],
+        "earlierSettingsPaths": [],
         "set": "All Browsing",
         "verify": "self",
         "readsFrom": null,
@@ -5411,6 +5642,7 @@
           "Advanced",
           "Advanced Tracking and Fingerprinting Protection"
         ],
+        "earlierSettingsPaths": [],
         "set": "Private Browsing"
       }
     },
@@ -5437,6 +5669,7 @@
           "Safari",
           "Require Face ID to Unlock Private Browsing"
         ],
+        "earlierSettingsPaths": [],
         "set": "On",
         "verify": "self",
         "readsFrom": null,
@@ -5449,6 +5682,7 @@
           "Safari",
           "Require Face ID to Unlock Private Browsing"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off"
       }
     },
@@ -5473,6 +5707,7 @@
           "Safari",
           "Search Engine"
         ],
+        "earlierSettingsPaths": [],
         "set": "DuckDuckGo",
         "verify": "self",
         "readsFrom": null,
@@ -5485,6 +5720,7 @@
           "Safari",
           "Search Engine"
         ],
+        "earlierSettingsPaths": [],
         "set": "Your previous search engine"
       }
     },
@@ -5510,6 +5746,7 @@
           "Safari",
           "Search Engine Suggestions"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -5522,6 +5759,7 @@
           "Safari",
           "Search Engine Suggestions"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -5547,6 +5785,7 @@
           "Safari",
           "Safari Suggestions"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -5559,6 +5798,7 @@
           "Safari",
           "Safari Suggestions"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -5584,6 +5824,7 @@
           "Safari",
           "Preload Top Hit"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -5596,6 +5837,7 @@
           "Safari",
           "Preload Top Hit"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -5622,6 +5864,7 @@
           "Safari",
           "Not Secure Connection Warning"
         ],
+        "earlierSettingsPaths": [],
         "set": "On",
         "verify": "self",
         "readsFrom": null,
@@ -5634,6 +5877,7 @@
           "Safari",
           "Not Secure Connection Warning"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off"
       }
     },
@@ -5660,6 +5904,7 @@
           "Safari",
           "Camera"
         ],
+        "earlierSettingsPaths": [],
         "set": "Ask",
         "verify": "self",
         "readsFrom": null,
@@ -5672,6 +5917,7 @@
           "Safari",
           "Camera"
         ],
+        "earlierSettingsPaths": [],
         "set": "Allow"
       }
     },
@@ -5698,6 +5944,7 @@
           "Safari",
           "Microphone"
         ],
+        "earlierSettingsPaths": [],
         "set": "Ask",
         "verify": "self",
         "readsFrom": null,
@@ -5710,6 +5957,7 @@
           "Safari",
           "Microphone"
         ],
+        "earlierSettingsPaths": [],
         "set": "Allow"
       }
     },
@@ -5736,6 +5984,7 @@
           "Safari",
           "Location"
         ],
+        "earlierSettingsPaths": [],
         "set": "Ask",
         "verify": "self",
         "readsFrom": null,
@@ -5748,6 +5997,7 @@
           "Safari",
           "Location"
         ],
+        "earlierSettingsPaths": [],
         "set": "Allow"
       }
     },
@@ -5771,6 +6021,7 @@
           "Advanced",
           "Block All Cookies"
         ],
+        "earlierSettingsPaths": [],
         "set": "On",
         "verify": "self",
         "readsFrom": null,
@@ -5784,6 +6035,7 @@
           "Advanced",
           "Block All Cookies"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off"
       }
     },
@@ -5808,6 +6060,7 @@
           "Safari",
           "Quick Website Search"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -5820,6 +6073,7 @@
           "Safari",
           "Quick Website Search"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -5844,6 +6098,7 @@
           "Safari",
           "Highlights in Reader"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -5856,6 +6111,7 @@
           "Safari",
           "Highlights in Reader"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -6143,6 +6399,7 @@
           "General",
           "AirDrop"
         ],
+        "earlierSettingsPaths": [],
         "set": "Contacts Only",
         "verify": "self",
         "readsFrom": null,
@@ -6154,6 +6411,7 @@
           "General",
           "AirDrop"
         ],
+        "earlierSettingsPaths": [],
         "set": "Everyone for 10 Minutes"
       }
     },
@@ -6179,6 +6437,7 @@
           "AirDrop",
           "Bringing Devices Together"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -6191,6 +6450,7 @@
           "AirDrop",
           "Bringing Devices Together"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -6216,6 +6476,7 @@
           "AirPlay & Continuity",
           "Automatically AirPlay"
         ],
+        "earlierSettingsPaths": [],
         "set": "Never",
         "verify": "self",
         "readsFrom": null,
@@ -6228,6 +6489,7 @@
           "AirPlay & Continuity",
           "Automatically AirPlay"
         ],
+        "earlierSettingsPaths": [],
         "set": "Automatic"
       }
     },
@@ -6253,6 +6515,7 @@
           "About",
           "Name"
         ],
+        "earlierSettingsPaths": [],
         "set": "A name without your own name",
         "verify": "self",
         "readsFrom": null,
@@ -6265,6 +6528,7 @@
           "About",
           "Name"
         ],
+        "earlierSettingsPaths": [],
         "set": "Your previous name"
       }
     },
@@ -6289,6 +6553,7 @@
           "Focus",
           "Focus Status"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -6300,6 +6565,7 @@
           "Focus",
           "Focus Status"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -6325,6 +6591,7 @@
           "Journaling Suggestions",
           "Discoverable by Others"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -6337,6 +6604,7 @@
           "Journaling Suggestions",
           "Discoverable by Others"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -6360,6 +6628,7 @@
           "Personal Hotspot",
           "Wi-Fi Password"
         ],
+        "earlierSettingsPaths": [],
         "set": "At least 12 characters",
         "verify": "self",
         "readsFrom": null,
@@ -6371,6 +6640,7 @@
           "Personal Hotspot",
           "Wi-Fi Password"
         ],
+        "earlierSettingsPaths": [],
         "set": "Your previous password"
       }
     },
@@ -6396,6 +6666,7 @@
           "AirDrop",
           "Use Cellular Data"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -6408,6 +6679,7 @@
           "AirDrop",
           "Use Cellular Data"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -6432,6 +6704,7 @@
           "Shortcuts",
           "iCloud Sync"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -6444,6 +6717,7 @@
           "Shortcuts",
           "iCloud Sync"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -6468,6 +6742,7 @@
           "Shortcuts",
           "Private Sharing"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -6480,6 +6755,7 @@
           "Shortcuts",
           "Private Sharing"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -6624,6 +6900,16 @@
           "Siri & Dictation History",
           "Delete Siri & Dictation History"
         ],
+        "earlierSettingsPaths": [
+          {
+            "beforeIOS": 27,
+            "settingsPath": [
+              "Apple Intelligence & Siri",
+              "Siri & Dictation History",
+              "Delete Siri & Dictation History"
+            ]
+          }
+        ],
         "set": "Deleted",
         "verify": "self",
         "readsFrom": null,
@@ -6635,6 +6921,16 @@
           "Siri",
           "Siri & Dictation History",
           "Delete Siri & Dictation History"
+        ],
+        "earlierSettingsPaths": [
+          {
+            "beforeIOS": 27,
+            "settingsPath": [
+              "Apple Intelligence & Siri",
+              "Siri & Dictation History",
+              "Delete Siri & Dictation History"
+            ]
+          }
         ],
         "set": "History builds up again on its own"
       }
@@ -6661,6 +6957,17 @@
           "Each app",
           "Learn from this App"
         ],
+        "earlierSettingsPaths": [
+          {
+            "beforeIOS": 27,
+            "settingsPath": [
+              "Apple Intelligence & Siri",
+              "Apps",
+              "Each app",
+              "Learn from this App"
+            ]
+          }
+        ],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -6673,6 +6980,17 @@
           "Apps",
           "Each app",
           "Learn from this App"
+        ],
+        "earlierSettingsPaths": [
+          {
+            "beforeIOS": 27,
+            "settingsPath": [
+              "Apple Intelligence & Siri",
+              "Apps",
+              "Each app",
+              "Learn from this App"
+            ]
+          }
         ],
         "set": "On"
       }
@@ -6697,6 +7015,15 @@
           "Siri",
           "Allow Notifications"
         ],
+        "earlierSettingsPaths": [
+          {
+            "beforeIOS": 27,
+            "settingsPath": [
+              "Apple Intelligence & Siri",
+              "Allow Notifications"
+            ]
+          }
+        ],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -6707,6 +7034,15 @@
         "settingsPath": [
           "Siri",
           "Allow Notifications"
+        ],
+        "earlierSettingsPaths": [
+          {
+            "beforeIOS": 27,
+            "settingsPath": [
+              "Apple Intelligence & Siri",
+              "Allow Notifications"
+            ]
+          }
         ],
         "set": "On"
       }
@@ -6731,6 +7067,15 @@
           "Siri",
           "Show When Sharing"
         ],
+        "earlierSettingsPaths": [
+          {
+            "beforeIOS": 27,
+            "settingsPath": [
+              "Apple Intelligence & Siri",
+              "Show When Sharing"
+            ]
+          }
+        ],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -6741,6 +7086,15 @@
         "settingsPath": [
           "Siri",
           "Show When Sharing"
+        ],
+        "earlierSettingsPaths": [
+          {
+            "beforeIOS": 27,
+            "settingsPath": [
+              "Apple Intelligence & Siri",
+              "Show When Sharing"
+            ]
+          }
         ],
         "set": "On"
       }
@@ -6763,6 +7117,15 @@
           "Siri",
           "Talk to Siri"
         ],
+        "earlierSettingsPaths": [
+          {
+            "beforeIOS": 27,
+            "settingsPath": [
+              "Apple Intelligence & Siri",
+              "Talk to Siri"
+            ]
+          }
+        ],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -6773,6 +7136,15 @@
         "settingsPath": [
           "Siri",
           "Talk to Siri"
+        ],
+        "earlierSettingsPaths": [
+          {
+            "beforeIOS": 27,
+            "settingsPath": [
+              "Apple Intelligence & Siri",
+              "Talk to Siri"
+            ]
+          }
         ],
         "set": "\"Siri\" or \"Hey Siri\""
       }
@@ -7148,6 +7520,7 @@
           "Search",
           "Show Recent Searches"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -7159,6 +7532,7 @@
           "Search",
           "Show Recent Searches"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -7182,6 +7556,7 @@
           "Search",
           "Show Related Content"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -7193,6 +7568,7 @@
           "Search",
           "Show Related Content"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -7280,6 +7656,7 @@
           "Privacy & Security",
           "App Privacy Report"
         ],
+        "earlierSettingsPaths": [],
         "set": "Turn On App Privacy Report",
         "verify": "self",
         "readsFrom": null,
@@ -7291,6 +7668,7 @@
           "Privacy & Security",
           "App Privacy Report"
         ],
+        "earlierSettingsPaths": [],
         "set": "Turn Off App Privacy Report"
       }
     },
@@ -7316,6 +7694,7 @@
           "View Account",
           "Personalized Recommendations"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off",
         "verify": "self",
         "readsFrom": null,
@@ -7329,6 +7708,7 @@
           "View Account",
           "Personalized Recommendations"
         ],
+        "earlierSettingsPaths": [],
         "set": "On"
       }
     },
@@ -7352,6 +7732,7 @@
           "Privacy & Security",
           "Apple Intelligence Report"
         ],
+        "earlierSettingsPaths": [],
         "set": "Last 7 Days",
         "verify": "self",
         "readsFrom": null,
@@ -7363,6 +7744,7 @@
           "Privacy & Security",
           "Apple Intelligence Report"
         ],
+        "earlierSettingsPaths": [],
         "set": "Off"
       }
     }

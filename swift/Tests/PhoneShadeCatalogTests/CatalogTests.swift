@@ -54,6 +54,36 @@ struct CatalogTests {
         #expect(step.verify == .person)
     }
 
+    @Test func showsThePathEachIOSVersionHas() throws {
+        let key = "manual.siri.suggestionNotifications"
+        let older = try #require(catalog.forIOS(major: 26).entry(forKey: key))
+        let newer = try #require(catalog.forIOS(major: 27).entry(forKey: key))
+        #expect(older.manualStep?.settingsPath.first == "Apple Intelligence & Siri")
+        #expect(newer.manualStep?.settingsPath.first == "Siri")
+        // A version newer than any the catalog names reads the newest path.
+        #expect(catalog.forIOS(major: 31).entry(forKey: key) == newer)
+        // The way back moves with it.
+        guard case .manual(let undoPath, _, _) = older.reversal else { Issue.record("expected a manual reversal"); return }
+        #expect(undoPath == older.manualStep?.settingsPath)
+        #expect(catalog.forIOS(major: 26).contentHash == catalog.contentHash)
+    }
+
+    @Test func readsCatalogsBuiltBeforePathsWerePerVersion() throws {
+        var object = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(catalog)) as? [String: Any])
+        let entries = try #require(object["entries"] as? [[String: Any]])
+        object["entries"] = entries.map { entry -> [String: Any] in
+            var entry = entry
+            for part in ["enforcement", "reversal"] {
+                guard var inner = entry[part] as? [String: Any] else { continue }
+                inner["earlierSettingsPaths"] = nil
+                entry[part] = inner
+            }
+            return entry
+        }
+        let old = try Catalog.decode(JSONSerialization.data(withJSONObject: object))
+        #expect(old.forIOS(major: 26) == catalog.forIOS(major: 27))
+    }
+
     @Test func decodesEveryEnforcementAndReversalKind() {
         let kinds = Set(catalog.entries.map { entry -> String in
             switch entry.enforcement {

@@ -38,6 +38,9 @@ entries:
     impact: none
     manual:
       path: [Siri, Siri & Dictation History, Delete Siri & Dictation History]
+      earlier:
+        - before: 27
+          path: [Apple Intelligence & Siri, Siri & Dictation History, Delete Siri & Dictation History]
       set: Deleted
       undo: History builds up again on its own
       verify: self
@@ -49,6 +52,9 @@ entries:
     impact: low
     manual:
       path: [Siri, Apps, Each app, Learn from this App]
+      earlier:
+        - before: 27
+          path: [Apple Intelligence & Siri, Apps, Each app, Learn from this App]
       set: "Off"
       undo: "On"
       verify: self
@@ -60,6 +66,9 @@ entries:
     impact: low
     manual:
       path: [Siri, Allow Notifications]
+      earlier:
+        - before: 27
+          path: [Apple Intelligence & Siri, Allow Notifications]
       set: "Off"
       undo: "On"
       verify: self
@@ -71,6 +80,9 @@ entries:
     impact: low
     manual:
       path: [Siri, Show When Sharing]
+      earlier:
+        - before: 27
+          path: [Apple Intelligence & Siri, Show When Sharing]
       set: "Off"
       undo: "On"
       verify: self
@@ -82,6 +94,9 @@ entries:
     impact: low
     manual:
       path: [Siri, Talk to Siri]
+      earlier:
+        - before: 27
+          path: [Apple Intelligence & Siri, Talk to Siri]
       set: "Off"
       undo: "\"Siri\" or \"Hey Siri\""
       verify: self

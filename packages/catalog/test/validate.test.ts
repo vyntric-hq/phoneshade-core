@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildCatalog, validateCatalog, type AppleSnapshot, type CatalogSources } from "../src/build.js";
-import type { EntrySource } from "../src/schema.js";
+import { settingsPathFor, type EntrySource } from "../src/schema.js";
 
 const apple: AppleSnapshot = {
   source: "fixture",
@@ -164,6 +164,41 @@ describe("validateCatalog", () => {
     expect(
       problems([entry({ key: "manual.x.y", manual: { path: ["Wi-Fi"], set: "Off", undo: "Off", verify: "self" } })]),
     ).toContainEqual(expect.stringContaining('"set" and "undo" are the same'));
+  });
+
+  it("keeps the path a setting had on older iOS versions, and picks by version", () => {
+    const source = entry({
+      key: "manual.x.y",
+      manual: {
+        path: ["Siri", "Allow Notifications"],
+        earlier: [{ before: 27, path: ["Apple Intelligence & Siri", "Allow Notifications"] }],
+        set: "Off",
+        undo: "On",
+        verify: "self",
+      },
+    });
+    const built = buildCatalog({ areas: [{ area: "a", title: "An area", entries: [source] }], exclusions, rawFiles: [] }, apple);
+    const step = built.entries[0]!.enforcement;
+    if (step.kind !== "manual") throw new Error("expected a manual step");
+    expect(settingsPathFor(step, 26)).toEqual(["Apple Intelligence & Siri", "Allow Notifications"]);
+    expect(settingsPathFor(step, 27)).toEqual(["Siri", "Allow Notifications"]);
+    expect(settingsPathFor(step, 28)).toEqual(["Siri", "Allow Notifications"]);
+    expect(built.entries[0]!.reversal).toMatchObject({ earlierSettingsPaths: step.earlierSettingsPaths });
+  });
+
+  it("rejects an earlier path that says nothing new", () => {
+    const manual = { path: ["Wi-Fi"], set: "Off", undo: "On", verify: "self" };
+    expect(
+      problems([entry({ key: "manual.x.y", manual: { ...manual, earlier: [{ before: 27, path: ["Wi-Fi"] }] } })]),
+    ).toContainEqual(expect.stringContaining("an earlier path is the same as the current one"));
+    expect(
+      problems([
+        entry({
+          key: "manual.x.y",
+          manual: { ...manual, earlier: [{ before: 27, path: ["WLAN"] }, { before: 27, path: ["Wi-Fi Networks"] }] },
+        }),
+      ]),
+    ).toContainEqual(expect.stringContaining("two earlier paths for the same iOS version"));
   });
 
   it("requires a stated source for anything that claims to be verified", () => {

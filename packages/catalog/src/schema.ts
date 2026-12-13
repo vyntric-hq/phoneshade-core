@@ -66,12 +66,22 @@ export const filterSource = z.object({
   filter: z.object({ feature: z.string().regex(/^[a-z][a-z0-9-]*$/) }),
 });
 
+const settingsPath = z.array(z.string().min(1)).min(1);
+
 /** A step Apple only lets a person do, walked through by the guided checklist. */
 export const manualSource = z.object({
   ...commonFields,
   manual: z.object({
     /** Path under the Settings app, one entry per screen or row tapped. */
-    path: z.array(z.string().min(1)).min(1),
+    path: settingsPath,
+    /**
+     * Where the same setting sits on older iOS versions, when Apple has since moved or
+     * renamed it. `path` is always the newest iOS; each of these applies below `before`.
+     */
+    earlier: z
+      .array(z.object({ before: z.number().int().min(27), path: settingsPath }).strict())
+      .min(1)
+      .optional(),
     /** The state to set, in the words iOS shows. */
     set: z.string().min(1),
     /** The state that undoes it, in the words iOS shows. */
@@ -112,6 +122,26 @@ export type ExclusionSource = z.infer<typeof exclusionSource>;
 
 /* ---------- Built catalog (the artifact every consumer reads) ---------- */
 
+/** The path a setting had on iOS major versions below `beforeIOS`. */
+export interface EarlierSettingsPath {
+  beforeIOS: number;
+  settingsPath: string[];
+}
+
+/**
+ * The path to show on a phone running `iosMajor`: the earlier path with the lowest
+ * `beforeIOS` still above that version, otherwise the newest.
+ */
+export function settingsPathFor(
+  step: { settingsPath: string[]; earlierSettingsPaths: EarlierSettingsPath[] },
+  iosMajor: number,
+): string[] {
+  const earlier = step.earlierSettingsPaths
+    .filter((e) => iosMajor < e.beforeIOS)
+    .sort((a, b) => a.beforeIOS - b.beforeIOS)[0];
+  return earlier?.settingsPath ?? step.settingsPath;
+}
+
 export type Enforcement =
   | {
       kind: "profile";
@@ -126,7 +156,9 @@ export type Enforcement =
   | { kind: "filter"; feature: string }
   | {
       kind: "manual";
+      /** On the newest iOS. */
       settingsPath: string[];
+      earlierSettingsPaths: EarlierSettingsPath[];
       set: string;
       verify: Verification;
       readsFrom: string | null;
@@ -135,7 +167,7 @@ export type Enforcement =
 
 export type Reversal =
   | { kind: "automatic"; how: string }
-  | { kind: "manual"; settingsPath: string[]; set: string };
+  | { kind: "manual"; settingsPath: string[]; earlierSettingsPaths: EarlierSettingsPath[]; set: string };
 
 export interface CatalogEntry {
   key: string;
