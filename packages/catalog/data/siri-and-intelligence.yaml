@@ -42,6 +42,7 @@ entries:
         - before: 27
           path: [Apple Intelligence & Siri, Siri & Dictation History, Delete Siri & Dictation History]
       set: Deleted
+      finish: Confirm the delete.
       undo: History builds up again on its own
       verify: self
 
@@ -66,6 +67,7 @@ entries:
       path: [Siri, Excluded Apps]
       ios: { from: 27 }
       set: Add each app you'd rather Siri left alone
+      finish: Add each app you'd rather Siri left alone.
       undo: Remove the app from the list
       verify: self
 

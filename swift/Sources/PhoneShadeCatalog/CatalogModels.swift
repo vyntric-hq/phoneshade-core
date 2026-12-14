@@ -135,6 +135,9 @@ public struct ManualStep: Codable, Sendable, Equatable {
     public let ios: IOSRange?
     /// The state to set, in the words iOS shows.
     public let set: String
+    /// The last instruction, when the step ends in something to do ("Confirm the delete.")
+    /// rather than a value to pick.
+    public let finish: String?
     public let verify: Verification
     public let readsFrom: String?
     /// Set on the few steps the app puts in front of the person as finishing touches; the
@@ -155,13 +158,14 @@ public struct ManualStep: Codable, Sendable, Equatable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case settingsPath, earlierSettingsPaths, ios, set, verify, readsFrom, touch
+        case settingsPath, earlierSettingsPaths, ios, set, finish, verify, readsFrom, touch
     }
 
     init(
         settingsPath: [String], earlierSettingsPaths: [EarlierSettingsPath], ios: IOSRange?, set: String,
-        verify: Verification, readsFrom: String?, touch: Int?
+        finish: String?, verify: Verification, readsFrom: String?, touch: Int?
     ) {
+        self.finish = finish
         self.settingsPath = settingsPath
         self.earlierSettingsPaths = earlierSettingsPaths
         self.ios = ios
@@ -179,6 +183,7 @@ public struct ManualStep: Codable, Sendable, Equatable {
             earlierSettingsPaths: try container.decodeIfPresent([EarlierSettingsPath].self, forKey: .earlierSettingsPaths) ?? [],
             ios: try container.decodeIfPresent(IOSRange.self, forKey: .ios),
             set: try container.decode(String.self, forKey: .set),
+            finish: try container.decodeIfPresent(String.self, forKey: .finish),
             verify: try container.decode(Verification.self, forKey: .verify),
             readsFrom: try container.decodeIfPresent(String.self, forKey: .readsFrom),
             touch: try container.decodeIfPresent(Int.self, forKey: .touch)
@@ -188,7 +193,7 @@ public struct ManualStep: Codable, Sendable, Equatable {
     func forIOS(major: Int) -> ManualStep {
         ManualStep(
             settingsPath: EarlierSettingsPath.path(in: earlierSettingsPaths, newest: settingsPath, iosMajor: major),
-            earlierSettingsPaths: [], ios: ios, set: set, verify: verify, readsFrom: readsFrom, touch: touch)
+            earlierSettingsPaths: [], ios: ios, set: set, finish: finish, verify: verify, readsFrom: readsFrom, touch: touch)
     }
 }
 

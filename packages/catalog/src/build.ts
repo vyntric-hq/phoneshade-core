@@ -132,6 +132,7 @@ function toEntry(area: string, src: EntrySource, apple: Map<string, AppleKey>): 
       earlierSettingsPaths,
       ios: src.manual.ios ? { from: src.manual.ios.from ?? null, before: src.manual.ios.before ?? null } : null,
       set: src.manual.set,
+      finish: src.manual.finish ?? null,
       verify: src.manual.verify,
       readsFrom: src.manual.readsFrom ?? null,
       touch: src.manual.touch ?? null,

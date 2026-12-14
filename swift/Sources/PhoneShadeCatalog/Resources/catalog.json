@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentHash": "1f490fc47212cc6615f85b0ed829cfea9e66b75220fe3a4984314ffe17547a59",
+  "contentHash": "c9b9b74857c8c32015ae3c68ea758c53e637c454a36b22552e319a59e3cb1475",
   "appleSchema": {
     "source": "https://github.com/apple/device-management",
     "commit": "9e7fdbe23990b2551c4b29b39bc8b0de956805eb"
@@ -318,6 +318,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -359,6 +360,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -400,6 +402,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -441,6 +444,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -482,6 +486,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -519,6 +524,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -556,6 +562,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -593,6 +600,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -630,6 +638,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -667,6 +676,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -707,6 +717,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -745,6 +756,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Only apps that need it",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -783,6 +795,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Limited Access or None",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -821,6 +834,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Only apps that need it",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -859,6 +873,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Only apps that need it",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -897,6 +912,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Only apps that need it",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -935,6 +951,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Only apps that need it",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -973,6 +990,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Only apps that need it",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -1010,6 +1028,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Only apps that need it",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -1047,6 +1066,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Only data each app needs",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -1084,6 +1104,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Only apps that need it",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -1121,6 +1142,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Only apps that need it",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -1158,6 +1180,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Only apps that need it",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -1195,6 +1218,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Only apps that need it",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -1232,6 +1256,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Only apps that need it",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -1269,6 +1294,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Only apps that need it",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -1306,6 +1332,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Only apps that need it",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -1343,6 +1370,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Only studies you're in",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -1380,6 +1408,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Only apps that need it",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -1417,6 +1446,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Only browsers you use",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -1456,6 +1486,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "On",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -1496,6 +1527,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Use Country and Time Zone",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -1546,6 +1578,7 @@
         ],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": 10
@@ -1594,6 +1627,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Stop using it for apps you no longer use",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -1742,6 +1776,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "All switches off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -1780,6 +1815,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Turn On Lockdown Mode",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": 11
@@ -1818,6 +1854,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "On",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": 9
@@ -1857,6 +1894,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "On",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -1895,6 +1933,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Custom Alphanumeric Code",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -1936,6 +1975,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "All switches on",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": 7
@@ -1977,6 +2017,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "On",
+        "finish": null,
         "verify": "server",
         "readsFrom": "DeviceInformation query: IsActivationLockEnabled",
         "touch": 2
@@ -2019,6 +2060,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "On",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -2062,6 +2104,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "On",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -2103,6 +2146,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "On",
+        "finish": null,
         "verify": "server",
         "readsFrom": "SecurityInfo query: PasscodePresent",
         "touch": 1
@@ -2142,6 +2186,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Update Now",
+        "finish": null,
         "verify": "server",
         "readsFrom": "DeviceInformation query: OSVersion, compared with Apple's newest release for the model",
         "touch": 3
@@ -2182,6 +2227,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "On",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -2222,6 +2268,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "On",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -2260,6 +2307,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "1 Minute",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -2308,6 +2356,7 @@
         ],
         "ios": null,
         "set": "Added",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -2356,6 +2405,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Add Security Keys",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -2393,6 +2443,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "On",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -2432,6 +2483,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -2471,6 +2523,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Reviewed",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -2509,6 +2562,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Remove devices you don't use",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -2546,6 +2600,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Remove anything you don't recognize",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -2730,6 +2785,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Always",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -3103,6 +3159,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -3140,6 +3197,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Only You",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -3268,6 +3326,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -3390,6 +3449,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "While Using, Ask, or Never for each app",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -3430,6 +3490,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -3473,6 +3534,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "On",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -3522,6 +3584,7 @@
         ],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -3574,6 +3637,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -3615,6 +3679,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -3658,6 +3723,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -3701,6 +3767,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -3744,6 +3811,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -3785,6 +3853,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -3826,6 +3895,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -3867,6 +3937,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -3907,6 +3978,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Never",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -3944,6 +4016,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -4010,6 +4083,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -4049,6 +4123,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -4233,6 +4308,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "When Unlocked",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -4270,6 +4346,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -4308,6 +4385,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -4350,6 +4428,7 @@
           "before": 27
         },
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -4388,6 +4467,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Ask for New Accessories",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": 4
@@ -4426,6 +4506,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -4460,6 +4541,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -4498,6 +4580,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -4538,6 +4621,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "On",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": 6
@@ -4579,6 +4663,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Contacts Only",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -4619,6 +4704,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -4658,6 +4744,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "On",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -4695,6 +4782,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "1 Year",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -4737,6 +4825,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "On",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -4778,6 +4867,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -4815,6 +4905,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Silence",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -4913,6 +5004,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Fixed or Rotating",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -4952,6 +5044,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Rotating",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -4993,6 +5086,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "On",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -5034,6 +5128,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "On",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -5073,6 +5168,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Ask to Join",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -5110,6 +5206,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Forget networks you no longer use",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -5145,6 +5242,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -5273,6 +5371,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "On",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -5324,6 +5423,7 @@
         ],
         "ios": null,
         "set": "On",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -5383,6 +5483,7 @@
         ],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -5462,6 +5563,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -5512,6 +5614,7 @@
         ],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -5558,6 +5661,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -5770,6 +5874,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "On",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -5810,6 +5915,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Trackers and Websites",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -5852,6 +5958,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -5894,6 +6001,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -5936,6 +6044,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "All Browsing",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": 5
@@ -5978,6 +6087,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "On",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -6017,6 +6127,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "DuckDuckGo",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": 8
@@ -6057,6 +6168,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -6097,6 +6209,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -6137,6 +6250,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -6178,6 +6292,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "On",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -6219,6 +6334,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Ask",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -6260,6 +6376,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Ask",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -6301,6 +6418,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Ask",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -6339,6 +6457,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "On",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -6379,6 +6498,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -6418,6 +6538,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -6720,6 +6841,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Contacts Only",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -6759,6 +6881,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -6799,6 +6922,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Never",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -6839,6 +6963,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "A name without your own name",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -6878,6 +7003,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -6917,6 +7043,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -6955,6 +7082,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "At least 12 characters",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -6994,6 +7122,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -7033,6 +7162,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -7072,6 +7202,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -7239,6 +7370,7 @@
         ],
         "ios": null,
         "set": "Deleted",
+        "finish": "Confirm the delete.",
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -7290,6 +7422,7 @@
           "before": 27
         },
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -7332,6 +7465,7 @@
           "before": null
         },
         "set": "Add each app you'd rather Siri left alone",
+        "finish": "Add each app you'd rather Siri left alone.",
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -7378,6 +7512,7 @@
         ],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -7433,6 +7568,7 @@
         ],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -7486,6 +7622,7 @@
         ],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -7883,6 +8020,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -7920,6 +8058,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -8021,6 +8160,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Turn On App Privacy Report",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -8060,6 +8200,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Off",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null
@@ -8099,6 +8240,7 @@
         "earlierSettingsPaths": [],
         "ios": null,
         "set": "Last 7 Days",
+        "finish": null,
         "verify": "self",
         "readsFrom": null,
         "touch": null

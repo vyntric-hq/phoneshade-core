@@ -94,6 +94,12 @@ export const manualSource = z.object({
       .optional(),
     /** The state to set, in the words iOS shows. */
     set: z.string().min(1),
+    /**
+     * For a step that ends in something to do rather than a value to pick ("Confirm the
+     * delete."): the last instruction, as a sentence. The guide then taps through every
+     * part of `path` and ends on this, instead of asking the person to choose `set`.
+     */
+    finish: z.string().min(1).optional(),
     /** The state that undoes it, in the words iOS shows. */
     undo: z.string().min(1),
     verify: z.enum(VERIFICATIONS),
@@ -185,6 +191,8 @@ export type Enforcement =
       /** Null when every iOS version has it. */
       ios: IOSRange | null;
       set: string;
+      /** The last instruction, when the step ends in something to do; otherwise null. */
+      finish: string | null;
       verify: Verification;
       readsFrom: string | null;
       touch: number | null;
