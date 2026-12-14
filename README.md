@@ -1,6 +1,6 @@
 # Phone Shade core
 
-[Phone Shade](https://phoneshade.app) changes the privacy settings on your iPhone for you. That's a lot of trust to ask for, so the parts that touch your phone are here in the open: the full list of settings, the code that decides what gets sent to a phone, the server that sends it, and the Mac app that does full setup.
+[Phone Shade](https://phoneshade.app) changes the privacy settings on your iPhone for you. That's a lot of trust to ask for, so the parts that touch your phone are here in the open: the full list of settings, the code that decides what gets sent to a phone, the server that sends it, and the Mac app that does advanced setup.
 
 It's AGPL. Read it, run it, or point an AI at it and ask awkward questions. There's [a prompt for that](#check-it-yourself) below.
 
@@ -13,7 +13,7 @@ It's AGPL. Read it, run it, or point an AI at it and ask awkward questions. Ther
 | [`packages/server`](packages/server) | The management server: the API the iPhone app talks to, in front of [NanoMDM](https://github.com/micromdm/nanomdm). |
 | [`packages/filter-lists`](packages/filter-lists) | Builds the block lists that ship inside the iPhone app's filter. |
 | [`swift/`](swift) | Swift packages the iPhone app uses: the catalog reader and the filtering rules. |
-| [`helper/`](helper) | Phone Shade Setup, the Mac app for full setup. |
+| [`helper/`](helper) | Phone Shade Setup, the Mac app for advanced setup. |
 | [`canary/`](canary) | Our signed warrant canary statements. |
 
 ## The Mac app

@@ -15,7 +15,7 @@ public enum Action: Equatable, Sendable {
     case quit
 }
 
-/// The four parts of full setup, in order. The window shows which one the person is in.
+/// The four parts of advanced setup, in order. The window shows which one the person is in.
 public enum Stage: Int, CaseIterable, Equatable, Sendable {
     case backUp, protect, restore, finish
 
@@ -72,7 +72,7 @@ public struct Content: Equatable, Sendable {
     public var reveal: Reveal?
     /// Good to know, but not what the screen is about: set smaller, below a rule.
     public var notes: [String] = []
-    /// Which part of full setup this screen belongs to; nil before it starts and at a stop.
+    /// Which part of advanced setup this screen belongs to; nil before it starts and at a stop.
     public var stage: Stage?
     public var primary: Button?
     public var secondary: Button?
@@ -100,10 +100,10 @@ public struct Content: Equatable, Sendable {
                 paragraphs = ["If it asks whether to trust this computer, tap **Trust** and type your passcode."]
             case .moreThanOne:
                 title = "One iPhone at a time"
-                paragraphs = ["Unplug the one you’re not setting up. Full setup works on the iPhone that stays connected."]
+                paragraphs = ["Unplug the one you’re not setting up. Advanced setup works on the iPhone that stays connected."]
             case .differentPhone:
                 title = "This isn’t the iPhone you started with"
-                paragraphs = ["Full setup is partway through on another iPhone. Plug that one back in to pick up where you left off."]
+                paragraphs = ["Advanced setup is partway through on another iPhone. Plug that one back in to pick up where you left off."]
             }
 
         case .blocked(let blocker):
@@ -111,14 +111,14 @@ public struct Content: Equatable, Sendable {
             switch blocker {
             case .managedBySomeoneElse(let name):
                 title = name.isEmpty ? "Someone else manages this iPhone" : "\(name) manages this iPhone"
-                paragraphs = ["So Phone Shade leaves it exactly as it is. Full setup is for an iPhone that’s all yours."]
+                paragraphs = ["So Phone Shade leaves it exactly as it is. Advanced setup is for an iPhone that’s all yours."]
                 primary = Button(label: "Quit", action: .quit)
             case .needsUpdate:
                 title = "Your iPhone needs an update first"
-                paragraphs = ["Full setup works with iOS 27 and later. On your iPhone, go to **Settings › General › Software Update**, then come back when it’s finished."]
+                paragraphs = ["Advanced setup works with iOS 27 and later. On your iPhone, go to **Settings › General › Software Update**, then come back when it’s finished."]
             case .notSetUp:
                 title = "Finish setting up your iPhone first"
-                paragraphs = ["Full setup is for an iPhone you’re already using. Get to your Home Screen, then come back."]
+                paragraphs = ["Advanced setup is for an iPhone you’re already using. Get to your Home Screen, then come back."]
             case .findMyOn:
                 title = "Switch off Find My for now"
                 paragraphs = [
@@ -131,7 +131,7 @@ public struct Content: Equatable, Sendable {
                 primary = Button(label: "It’s off", action: .findMyIsOff)
             case .batteryLow:
                 title = "Your iPhone needs a bit more charge"
-                paragraphs = ["Leave it plugged in. Full setup starts by itself once the battery reaches 20%."]
+                paragraphs = ["Leave it plugged in. Advanced setup starts by itself once the battery reaches 20%."]
                 progress = .waiting
             case .iCloudBackupOff:
                 title = "iCloud Backup is off on this iPhone"
@@ -145,7 +145,7 @@ public struct Content: Equatable, Sendable {
         case .welcome:
             title = "Your iPhone’s strongest privacy settings"
             paragraphs = [
-                "Apple saves its strongest privacy settings for iPhones that were set up fresh with a mobile device management server. Full setup gets yours there, once, and opens up 40 more settings. A few of them:",
+                "Apple saves its strongest privacy settings for iPhones that were set up fresh with a mobile device management server. Advanced setup gets yours there, once, and opens up 40 more settings. A few of them:",
             ]
             points = [
                 "**Only App Store apps.** On your iPhone, apps come from the App Store and nowhere else.",
@@ -303,7 +303,7 @@ public struct Content: Equatable, Sendable {
                 title = "That stopped partway"
                 paragraphs = [
                     copy == .thisMac ? "Your things are safe in the backup on this Mac." : "Your things are safe in your iCloud backup.",
-                    "Unlock your iPhone, check the cable, and try again. Full setup picks up where it stopped.",
+                    "Unlock your iPhone, check the cable, and try again. Advanced setup picks up where it stopped.",
                 ]
                 shade = 0.6
             }
@@ -312,7 +312,7 @@ public struct Content: Equatable, Sendable {
             primary = Button(label: "Quit", action: .quit)
             switch ending {
             case .fullSetupOn:
-                title = "Full setup is on"
+                title = "Advanced setup is on"
                 // Said here, where they are needed, and not left to be remembered from earlier.
                 paragraphs = ["That was the big one, and your iPhone took it well. Three things left, all on your iPhone."]
                 steps = [
@@ -323,11 +323,11 @@ public struct Content: Equatable, Sendable {
                 stage = .finish
                 shade = 1
             case .alreadyOn:
-                title = "This iPhone already has full setup"
+                title = "This iPhone already has advanced setup"
                 paragraphs = ["There’s nothing to do here. Open Phone Shade on your iPhone."]
                 shade = 1
             case .didNotStay:
-                title = "Everything is back, but full setup didn’t stay on"
+                title = "Everything is back, but advanced setup didn’t stay on"
                 paragraphs = [
                     "Putting your things back from the backup undid the setup.",
                     "Phone Shade keeps working the way it did. Tell us at [support@phoneshade.app](mailto:support@phoneshade.app) and we’ll look into it.",
@@ -346,7 +346,7 @@ public struct Content: Equatable, Sendable {
                 title = "Phone Shade Setup needs downloading again"
                 paragraphs = ["Part of it is missing. Get a fresh copy from phoneshade.app."]
             case .alreadyRunning:
-                title = "Full setup is already open"
+                title = "Advanced setup is already open"
                 paragraphs = ["Carry on in the other window."]
             case .failed:
                 title = "Something went wrong on this Mac"

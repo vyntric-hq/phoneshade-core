@@ -81,7 +81,22 @@ struct CatalogTests {
             return entry
         }
         let old = try Catalog.decode(JSONSerialization.data(withJSONObject: object))
-        #expect(old.forIOS(major: 26) == catalog.forIOS(major: 27))
+        // With no earlier paths to pick from, the newest path is all such a catalog knows.
+        #expect(old.forIOS(major: 27) == catalog.forIOS(major: 27))
+        #expect(old.forIOS(major: 26).entry(forKey: "manual.siri.suggestionNotifications")?.manualStep?.settingsPath.first == "Siri")
+    }
+
+    @Test func leavesOutASettingThePhonesIOSVersionDoesNotHave() {
+        let older = catalog.forIOS(major: 26), newer = catalog.forIOS(major: 27)
+        // Apple took this row away in iOS 27.
+        #expect(older.entry(forKey: "manual.lockScreen.accessories") != nil)
+        #expect(newer.entry(forKey: "manual.lockScreen.accessories") == nil)
+        // And swapped the per-app Siri switch for a list of excluded apps.
+        #expect(older.entry(forKey: "manual.siri.learnFromApps") != nil && older.entry(forKey: "manual.siri.excludedApps") == nil)
+        #expect(newer.entry(forKey: "manual.siri.learnFromApps") == nil && newer.entry(forKey: "manual.siri.excludedApps") != nil)
+        #expect(catalog.forIOS(major: 31).entry(forKey: "manual.siri.excludedApps") != nil)
+        // A setting with no range is on every version.
+        #expect(older.entry(forKey: "manual.analytics.improveSiri") != nil && newer.entry(forKey: "manual.analytics.improveSiri") != nil)
     }
 
     @Test func decodesEveryEnforcementAndReversalKind() {

@@ -61,11 +61,12 @@ public struct Catalog: Sendable, Equatable {
     }
 
     /// The catalog as a phone on this iOS major version should read it: every Settings path
-    /// is the one that version shows. Everything else, the content hash included, is the same.
+    /// is the one that version shows, and a setting that version doesn't have is left out.
+    /// Everything else, the content hash included, is the same.
     public func forIOS(major: Int) -> Catalog {
         Catalog(
             schemaVersion: schemaVersion, contentHash: contentHash, appleSchema: appleSchema, areas: areas,
-            entries: entries.map { $0.forIOS(major: major) }, exclusions: exclusions)
+            entries: entries.compactMap { $0.forIOS(major: major) }, exclusions: exclusions)
     }
 
     public func area(id: String) -> CatalogArea? {

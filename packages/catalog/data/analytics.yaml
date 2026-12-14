@@ -19,6 +19,39 @@ entries:
       undo: "On"
       verify: self
 
+  - key: manual.analytics.improveApplePay
+    name: Apple Pay use isn't shared
+    explanation: Details about how you set up and use Apple Pay stop going to Apple to improve it.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Privacy & Security, Analytics & Improvements, Improve Apple Pay]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.analytics.improveAssistiveVoice
+    name: Accessibility voice audio isn't shared
+    explanation: Audio from accessibility voice features, such as Voice Control, stops going to Apple to improve them.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Privacy & Security, Analytics & Improvements, Improve Assistive Voice Features]
+      set: "Off"
+      undo: "On"
+      verify: self
+
+  - key: manual.analytics.improveARLocation
+    name: AR location scans aren't shared
+    explanation: What your camera sees while an app works out exactly where you are stops going to Apple to improve that feature.
+    presets: [basic, enhanced, maximum]
+    impact: none
+    manual:
+      path: [Privacy & Security, Analytics & Improvements, Improve AR Location Accuracy]
+      set: "Off"
+      undo: "On"
+      verify: self
+
   - key: manual.analytics.iCloudAnalytics
     name: iCloud usage isn't shared
     explanation: Apple stops collecting information about how you use iCloud.
@@ -33,7 +66,7 @@ entries:
   - key: manual.analytics.improveHealth
     name: Health data isn't shared
     explanation: Your health and activity data stops going to Apple to improve its features.
-    presets: [basic, enhanced, maximum]
+    presets: []
     impact: none
     manual:
       path: [Privacy & Security, Analytics & Improvements, Improve Health & Activity]
@@ -44,7 +77,7 @@ entries:
   - key: manual.analytics.improveFitness
     name: Fitness+ use isn't shared
     explanation: Apple stops collecting how you use Fitness+.
-    presets: [basic, enhanced, maximum]
+    presets: []
     impact: none
     manual:
       path: [Privacy & Security, Analytics & Improvements, Improve Fitness+]
@@ -55,7 +88,7 @@ entries:
   - key: manual.analytics.improveWheelchair
     name: Wheelchair data isn't shared
     explanation: Activity data from Wheelchair Mode stops going to Apple.
-    presets: [basic, enhanced, maximum]
+    presets: []
     impact: none
     manual:
       path: [Privacy & Security, Analytics & Improvements, Improve Wheelchair Mode]
@@ -66,7 +99,7 @@ entries:
   - key: manual.analytics.improveSafety
     name: Crash detection data isn't shared
     explanation: Apple stops collecting data from crash and fall detection, which keep working as before.
-    presets: [basic, enhanced, maximum]
+    presets: []
     impact: none
     manual:
       path: [Privacy & Security, Analytics & Improvements, Improve Safety Features]
@@ -77,7 +110,7 @@ entries:
   - key: manual.analytics.improveAssistiveTouch
     name: AssistiveTouch use isn't shared
     explanation: Apple stops collecting how you use AssistiveTouch.
-    presets: [basic, enhanced, maximum]
+    presets: []
     impact: none
     manual:
       path: [Privacy & Security, Analytics & Improvements, Improve AssistiveTouch]

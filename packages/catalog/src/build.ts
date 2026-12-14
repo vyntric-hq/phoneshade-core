@@ -130,6 +130,7 @@ function toEntry(area: string, src: EntrySource, apple: Map<string, AppleKey>): 
       kind: "manual",
       settingsPath: src.manual.path,
       earlierSettingsPaths,
+      ios: src.manual.ios ? { from: src.manual.ios.from ?? null, before: src.manual.ios.before ?? null } : null,
       set: src.manual.set,
       verify: src.manual.verify,
       readsFrom: src.manual.readsFrom ?? null,
@@ -233,6 +234,10 @@ export function validateCatalog(catalog: Catalog, apple: AppleSnapshot): string[
       if (new Set(versions).size !== versions.length) problems.push(`${where}: two earlier paths for the same iOS version`);
       if (e.enforcement.earlierSettingsPaths.some((p) => p.settingsPath.join("/") === newest))
         problems.push(`${where}: an earlier path is the same as the current one`);
+      const range = e.enforcement.ios;
+      // A path for versions the setting isn't on would never be shown.
+      if (range && e.enforcement.earlierSettingsPaths.some((p) => range.from !== null && p.beforeIOS <= range.from))
+        problems.push(`${where}: an earlier path is for iOS versions that don't have this setting`);
       if (e.reversal.kind !== "manual") problems.push(`${where}: manual items need a manual reversal`);
       else if (e.reversal.set === e.enforcement.set) problems.push(`${where}: "set" and "undo" are the same`);
       if (e.enforcement.verify !== "self" && !e.enforcement.readsFrom) {

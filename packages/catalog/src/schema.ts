@@ -82,6 +82,16 @@ export const manualSource = z.object({
       .array(z.object({ before: z.number().int().min(27), path: settingsPath }).strict())
       .min(1)
       .optional(),
+    /**
+     * The iOS major versions that have this setting at all, when Apple added or removed it:
+     * from `from` up to, but not including, `before`. Left out, every version has it.
+     */
+    ios: z
+      .object({ from: z.number().int().min(27).optional(), before: z.number().int().min(27).optional() })
+      .strict()
+      .refine((r) => r.from !== undefined || r.before !== undefined, "say from, before, or both")
+      .refine((r) => r.from === undefined || r.before === undefined || r.from < r.before, "from must be below before")
+      .optional(),
     /** The state to set, in the words iOS shows. */
     set: z.string().min(1),
     /** The state that undoes it, in the words iOS shows. */
@@ -142,6 +152,19 @@ export function settingsPathFor(
   return earlier?.settingsPath ?? step.settingsPath;
 }
 
+/** The iOS major versions that have a setting: `from` up to, but not including, `before`. */
+export interface IOSRange {
+  from: number | null;
+  before: number | null;
+}
+
+/** Whether a phone on `iosMajor` has the setting. No range means every version does. */
+export function isOnIOS(step: { ios?: IOSRange | null }, iosMajor: number): boolean {
+  const range = step.ios;
+  if (!range) return true;
+  return (range.from === null || iosMajor >= range.from) && (range.before === null || iosMajor < range.before);
+}
+
 export type Enforcement =
   | {
       kind: "profile";
@@ -159,6 +182,8 @@ export type Enforcement =
       /** On the newest iOS. */
       settingsPath: string[];
       earlierSettingsPaths: EarlierSettingsPath[];
+      /** Null when every iOS version has it. */
+      ios: IOSRange | null;
       set: string;
       verify: Verification;
       readsFrom: string | null;

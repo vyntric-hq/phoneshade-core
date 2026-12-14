@@ -114,12 +114,25 @@ public struct EarlierSettingsPath: Codable, Sendable, Equatable {
     }
 }
 
+/// The iOS major versions that have a setting, when Apple added or removed it: `from` up
+/// to, but not including, `before`.
+public struct IOSRange: Codable, Sendable, Equatable {
+    public let from: Int?
+    public let before: Int?
+
+    func contains(_ major: Int) -> Bool {
+        (from.map { major >= $0 } ?? true) && (before.map { major < $0 } ?? true)
+    }
+}
+
 /// A step only a person can do in Settings, walked through by the checklist.
 public struct ManualStep: Codable, Sendable, Equatable {
     /// Screens or rows tapped under the Settings app, in the words iOS shows. As decoded
     /// this is the newest iOS; `Catalog.forIOS(major:)` swaps in the phone's own.
     public let settingsPath: [String]
     public let earlierSettingsPaths: [EarlierSettingsPath]
+    /// Nil when every iOS version has this setting.
+    public let ios: IOSRange?
     /// The state to set, in the words iOS shows.
     public let set: String
     public let verify: Verification
@@ -134,15 +147,16 @@ public struct ManualStep: Codable, Sendable, Equatable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case settingsPath, earlierSettingsPaths, set, verify, readsFrom, touch
+        case settingsPath, earlierSettingsPaths, ios, set, verify, readsFrom, touch
     }
 
     init(
-        settingsPath: [String], earlierSettingsPaths: [EarlierSettingsPath], set: String,
+        settingsPath: [String], earlierSettingsPaths: [EarlierSettingsPath], ios: IOSRange?, set: String,
         verify: Verification, readsFrom: String?, touch: Int?
     ) {
         self.settingsPath = settingsPath
         self.earlierSettingsPaths = earlierSettingsPaths
+        self.ios = ios
         self.set = set
         self.verify = verify
         self.readsFrom = readsFrom
@@ -155,6 +169,7 @@ public struct ManualStep: Codable, Sendable, Equatable {
             settingsPath: try container.decode([String].self, forKey: .settingsPath),
             // Absent in catalogs built before paths were kept per iOS version.
             earlierSettingsPaths: try container.decodeIfPresent([EarlierSettingsPath].self, forKey: .earlierSettingsPaths) ?? [],
+            ios: try container.decodeIfPresent(IOSRange.self, forKey: .ios),
             set: try container.decode(String.self, forKey: .set),
             verify: try container.decode(Verification.self, forKey: .verify),
             readsFrom: try container.decodeIfPresent(String.self, forKey: .readsFrom),
@@ -165,7 +180,7 @@ public struct ManualStep: Codable, Sendable, Equatable {
     func forIOS(major: Int) -> ManualStep {
         ManualStep(
             settingsPath: EarlierSettingsPath.path(in: earlierSettingsPaths, newest: settingsPath, iosMajor: major),
-            earlierSettingsPaths: [], set: set, verify: verify, readsFrom: readsFrom, touch: touch)
+            earlierSettingsPaths: [], ios: ios, set: set, verify: verify, readsFrom: readsFrom, touch: touch)
     }
 }
 
@@ -270,8 +285,10 @@ public struct CatalogEntry: Codable, Sendable, Equatable, Identifiable {
         return nil
     }
 
-    func forIOS(major: Int) -> CatalogEntry {
+    /// Nil when a phone on this iOS version doesn't have the setting at all.
+    func forIOS(major: Int) -> CatalogEntry? {
         guard case .manual(let step) = enforcement else { return self }
+        guard step.ios?.contains(major) ?? true else { return nil }
         return CatalogEntry(
             key: key, area: area, name: name, explanation: explanation, presets: presets, impact: impact,
             customizable: customizable, appleProtection: appleProtection, irreversible: irreversible,

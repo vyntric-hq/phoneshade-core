@@ -80,9 +80,9 @@ private func settle(_ model: SetupModel, until done: @MainActor () -> Bool) asyn
     let screen = reducer.screen(after: SetupEvent(type: "finished", outcome: "supervision_lost", backup: .init(method: "local")))
     #expect(screen == .done(.didNotStay, copyOnThisMac: true))
     let content = Content(for: screen!)
-    #expect(content.title == "Everything is back, but full setup didn’t stay on")
+    #expect(content.title == "Everything is back, but advanced setup didn’t stay on")
     #expect(content.secondary?.action == .removeCopy)
-    #expect(content.shade < 0.5, "the shade must not show full setup as on")
+    #expect(content.shade < 0.5, "the shade must not show advanced setup as on")
 }
 
 @Test func thePasswordNeverAppearsInArguments() {

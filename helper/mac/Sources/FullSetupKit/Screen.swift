@@ -8,7 +8,7 @@ public enum Screen: Equatable, Sendable {
     case starting
     case connect(ConnectIssue)
     case blocked(Blocker)
-    /// What full setup is for, shown once before the plan.
+    /// What advanced setup is for, shown once before the plan.
     case welcome(CopyPlace)
     case plan(CopyPlace)
     case password(PasswordNeed)
@@ -70,7 +70,7 @@ public struct ScreenReducer: Equatable, Sendable {
 
     public init() {}
 
-    /// The person has read what full setup is for and asked how it works.
+    /// The person has read what advanced setup is for and asked how it works.
     public mutating func leaveWelcome() -> Screen {
         welcomed = true
         return .plan(copy)

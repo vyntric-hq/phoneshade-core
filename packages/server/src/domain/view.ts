@@ -1,3 +1,4 @@
+import { isOnIOS } from "@phoneshade/catalog";
 import { CONTROLS_IDENTIFIER, FILTER_IDENTIFIER, type Plan } from "@phoneshade/profile-engine";
 import type { ChecklistState, DeviceProfile, Enrollment, PlanTier } from "../store/enrollments.js";
 import { hasPro } from "./desired.js";
@@ -75,6 +76,16 @@ const SERVER_CHECKS: Record<string, (e: Enrollment, facts: ViewFacts) => boolean
   "manual.protection.latestIos": (_e, facts) => facts.onLatestIos,
 };
 
+/**
+ * The level's checklist as this phone has it: a setting Apple added or removed in another
+ * iOS version is left out. Until the phone has reported its version, nothing is left out.
+ */
+export function checklistOnPhone(checklist: Plan["checklist"], osVersion: string | null): Plan["checklist"] {
+  const major = osVersion === null ? NaN : Number.parseInt(osVersion, 10);
+  if (!Number.isInteger(major)) return checklist;
+  return checklist.filter((item) => item.enforcement.kind !== "manual" || isOnIOS(item.enforcement, major));
+}
+
 export function buildView(args: {
   enrollment: Enrollment;
   plan: Plan;
@@ -130,7 +141,7 @@ export function buildView(args: {
     },
     shadesUp: e.pausedAt ? { since: e.pausedAt.toISOString(), until: e.pauseUntil?.toISOString() ?? null } : null,
     items: { applied, skipped: plan.skipped },
-    checklist: plan.checklist.map((item) => {
+    checklist: checklistOnPhone(plan.checklist, e.osVersion).map((item) => {
       const fact = SERVER_CHECKS[item.key]?.(e, args.facts) ?? null;
       const check = fact === true ? "confirmed" : fact === false ? "notYet" : "selfReported";
       const chosen = states.get(item.key) ?? "todo";

@@ -1,7 +1,7 @@
 // swift-tools-version: 6.0
 import PackageDescription
 
-// The Mac shell for Phone Shade's full setup. All decisions about the phone
+// The Mac shell for Phone Shade's advanced setup. All decisions about the phone
 // are made by the phoneshade-setup command (../core); this package turns its
 // events into screens.
 let package = Package(

@@ -37,7 +37,7 @@ entries:
     presets: [enhanced, maximum]
     impact: none
     manual:
-      path: [Siri, Siri & Dictation History, Delete Siri & Dictation History]
+      path: ["Search: Siri & Dictation History", Delete Siri & Dictation History]
       earlier:
         - before: 27
           path: [Apple Intelligence & Siri, Siri & Dictation History, Delete Siri & Dictation History]
@@ -51,12 +51,22 @@ entries:
     presets: [maximum]
     impact: low
     manual:
-      path: [Siri, Apps, Each app, Learn from this App]
-      earlier:
-        - before: 27
-          path: [Apple Intelligence & Siri, Apps, Each app, Learn from this App]
+      path: [Apple Intelligence & Siri, Apps, Each app, Learn from this App]
+      ios: { before: 27 }
       set: "Off"
       undo: "On"
+      verify: self
+
+  - key: manual.siri.excludedApps
+    name: Siri leaves the apps you choose alone
+    explanation: Apps you add to this list stay out of Siri, search and suggestions.
+    presets: [maximum]
+    impact: low
+    manual:
+      path: [Siri, Excluded Apps]
+      ios: { from: 27 }
+      set: Add each app you'd rather Siri left alone
+      undo: Remove the app from the list
       verify: self
 
   - key: manual.siri.suggestionNotifications
