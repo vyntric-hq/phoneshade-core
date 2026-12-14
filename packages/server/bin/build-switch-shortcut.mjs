@@ -5,20 +5,27 @@
 //
 //   pnpm --filter @phoneshade/server shortcut
 //
+// It also keeps the unsigned shortcut in assets/unsigned, so a Mac without Node can sign it:
+//
+//   shortcuts sign --mode anyone --input "packages/server/assets/unsigned/Phone Shade Switch.shortcut" \
+//     --output packages/server/assets/phone-shade-switch.shortcut
+//
 // Apple signs shared shortcuts with the signed-in iCloud account, so this can't run in CI.
 // The shortcut takes one piece of text as input and does exactly one thing for it: one of
-// six switch words sets or flips that switch; anything else is taken as the name of a
-// Settings page ("WIFI") and opened as "prefs:root=WIFI". It always writes that prefix
-// itself, so it can open a page of Settings and nothing else. It ends on "Nothing", so it
+// six switch words sets or flips that switch; text that begins "settings-navigation://" (the
+// address form only Settings answers) is opened as it stands; anything else is taken as the
+// name of a Settings page ("WIFI") and opened as "prefs:root=WIFI", a prefix the shortcut
+// writes itself. Text with a line break in it opens nothing. It ends on "Nothing", so it
 // hands no output back to whoever ran it.
 // Versions (the app re-offers the shortcut to phones holding an older one):
 //   2 reads the input as text first, and adds the Settings branch.
 //   3 adds "wifi-toggle" and "bluetooth-toggle" (the app can't read either switch well
 //     enough to choose a direction), and the empty ending.
+//   4 opens "settings-navigation://" addresses too: on iOS 27 most pages below the first
+//     level of Settings have only that form.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -120,6 +127,61 @@ const openSettings = `
       </dict>
     </dict>`;
 
+/** The other address form. Only the Settings app answers it, so text that begins with it is opened whole. */
+export const NAVIGATION_PREFIX = "settings-navigation://";
+
+/** "Open <the text>." */
+const openAsWritten = `
+    <dict>
+      <key>WFWorkflowActionIdentifier</key><string>is.workflow.actions.openurl</string>
+      <key>WFWorkflowActionParameters</key>
+      <dict>
+        <key>WFInput</key>
+        <dict>
+          <key>Value</key>
+          <dict>
+            <key>string</key><string>\uFFFC</string>
+            <key>attachmentsByRange</key>
+            <dict>
+              <key>{0, 1}</key>
+              <dict>
+                <key>Type</key><string>ActionOutput</string>
+                <key>OutputName</key><string>Text</string>
+                <key>OutputUUID</key><string>${TEXT_ID}</string>
+              </dict>
+            </dict>
+          </dict>
+          <key>WFSerializationType</key><string>WFTextTokenString</string>
+        </dict>
+      </dict>
+    </dict>`;
+
+/** "If the text begins with settings-navigation://: open it. Otherwise: open prefs:root=<the text>." */
+const openOnePage = marker("settings-navigation", 0, `
+        <key>WFCondition</key><integer>8</integer>
+        <key>WFConditionalActionString</key><string>${NAVIGATION_PREFIX}</string>
+        <key>WFInput</key>
+        <dict>
+          <key>Type</key><string>Variable</string>
+          <key>Variable</key>${inputText}
+        </dict>`) + openAsWritten + marker("settings-navigation", 1) + openSettings + marker("settings-navigation", 2);
+
+/**
+ * "If the text has a line break in it: do nothing. Otherwise: open the page." Open URLs opens
+ * every line it is handed, so a second line could be a link to anywhere.
+ *
+ * This is still the version for finding addresses on a test phone (DECISIONS.md, "The switch
+ * shortcut opens Settings pages"): the release version compares the text to a fixed list.
+ */
+const openPage = marker("one-line", 0, `
+        <key>WFCondition</key><integer>99</integer>
+        <key>WFConditionalActionString</key><string>&#10;</string>
+        <key>WFInput</key>
+        <dict>
+          <key>Type</key><string>Variable</string>
+          <key>Variable</key>${inputText}
+        </dict>`) + marker("one-line", 1) + openOnePage + marker("one-line", 2);
+
 /** "Nothing": the shortcut's result is empty, whatever ran before. */
 const nothing = `
     <dict>
@@ -128,7 +190,7 @@ const nothing = `
     </dict>`;
 
 /** The switches, each tried in turn; what is none of them is a Settings page. */
-const actions = () => readInput + SWITCHES.reduceRight((rest, sw) => branch(sw, rest), openSettings) + nothing;
+const actions = () => readInput + SWITCHES.reduceRight((rest, sw) => branch(sw, rest), openPage) + nothing;
 
 export const shortcutXml = () => `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -158,9 +220,9 @@ export const shortcutXml = () => `<?xml version="1.0" encoding="UTF-8"?>
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const here = dirname(fileURLToPath(import.meta.url));
-  const unsigned = join(mkdtempSync(join(tmpdir(), "phoneshade-shortcut-")), "Phone Shade Switch.shortcut");
+  const unsigned = join(here, "..", "assets", "unsigned", "Phone Shade Switch.shortcut");
   const signed = join(here, "..", "assets", "phone-shade-switch.shortcut");
-  mkdirSync(dirname(signed), { recursive: true });
+  mkdirSync(dirname(unsigned), { recursive: true });
   writeFileSync(unsigned, shortcutXml());
   try {
     execFileSync("shortcuts", ["sign", "--mode", "anyone", "--input", unsigned, "--output", signed], { stdio: ["ignore", "inherit", "pipe"], timeout: 120_000 });
