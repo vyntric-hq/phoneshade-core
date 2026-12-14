@@ -143,7 +143,15 @@ public struct ManualStep: Codable, Sendable, Equatable {
 
     /// "Settings › Privacy & Security › Analytics & Improvements".
     public var settingsPathText: String {
-        (["Settings"] + settingsPath).joined(separator: " › ")
+        (["Settings"] + settingsPath.map { Self.words(for: $0) }).joined(separator: " › ")
+    }
+
+    /// How the catalog writes a screen that is reached through Settings' own search.
+    public static let searchStep = "Search: "
+
+    /// One step of a path in words: "Search: Wi-Fi" reads "search for “Wi-Fi”".
+    public static func words(for step: String) -> String {
+        step.hasPrefix(searchStep) ? "search for “\(step.dropFirst(searchStep.count))”" : step
     }
 
     private enum CodingKeys: String, CodingKey {

@@ -54,6 +54,11 @@ struct CatalogTests {
         #expect(step.verify == .person)
     }
 
+    @Test func writesAScreenReachedThroughSearchInWords() throws {
+        let step = try #require(catalog.entry(forKey: "manual.siri.deleteHistory")?.manualStep)
+        #expect(step.settingsPathText == "Settings › search for “Siri & Dictation History” › Delete Siri & Dictation History")
+    }
+
     @Test func showsThePathEachIOSVersionHas() throws {
         let key = "manual.siri.suggestionNotifications"
         let older = try #require(catalog.forIOS(major: 26).entry(forKey: key))
