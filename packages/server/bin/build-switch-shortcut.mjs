@@ -15,7 +15,7 @@
 // six switch words sets or flips that switch; text that begins "settings-navigation://" (the
 // address form only Settings answers) is opened as it stands; anything else is taken as the
 // name of a Settings page ("WIFI") and opened as "prefs:root=WIFI", a prefix the shortcut
-// writes itself. Text with a line break in it opens nothing. It ends on "Nothing", so it
+// writes itself. Text with a space, tab or line break in it opens nothing. It ends on "Nothing", so it
 // hands no output back to whoever ran it.
 // Versions (the app re-offers the shortcut to phones holding an older one):
 //   2 reads the input as text first, and adds the Settings branch.
@@ -167,20 +167,30 @@ const openOnePage = marker("settings-navigation", 0, `
         </dict>`) + openAsWritten + marker("settings-navigation", 1) + openSettings + marker("settings-navigation", 2);
 
 /**
- * "If the text has a line break in it: do nothing. Otherwise: open the page." Open URLs opens
- * every line it is handed, so a second line could be a link to anywhere.
+ * Characters no Settings address has, each of which could let a second link ride along: Open
+ * URLs opens every address it finds in its text, however they are separated.
+ */
+export const NEVER_IN_AN_ADDRESS = [
+  { name: "line break", xml: "&#10;" },
+  { name: "carriage return", xml: "&#13;" },
+  { name: "space", xml: "&#32;" },
+  { name: "tab", xml: "&#9;" },
+];
+
+/**
+ * "If the text has a line break (space, tab…) in it: do nothing. Otherwise: open the page."
  *
  * This is still the version for finding addresses on a test phone (DECISIONS.md, "The switch
  * shortcut opens Settings pages"): the release version compares the text to a fixed list.
  */
-const openPage = marker("one-line", 0, `
+const openPage = NEVER_IN_AN_ADDRESS.reduceRight((rest, { name, xml }) => marker(`never-${name}`, 0, `
         <key>WFCondition</key><integer>99</integer>
-        <key>WFConditionalActionString</key><string>&#10;</string>
+        <key>WFConditionalActionString</key><string>${xml}</string>
         <key>WFInput</key>
         <dict>
           <key>Type</key><string>Variable</string>
           <key>Variable</key>${inputText}
-        </dict>`) + marker("one-line", 1) + openOnePage + marker("one-line", 2);
+        </dict>`) + marker(`never-${name}`, 1) + rest + marker(`never-${name}`, 2), openOnePage);
 
 /** "Nothing": the shortcut's result is empty, whatever ran before. */
 const nothing = `
