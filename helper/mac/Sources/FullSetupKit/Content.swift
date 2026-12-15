@@ -164,7 +164,7 @@ public struct Content: Equatable, Sendable {
                 copy == .thisMac
                     ? "**Back up.** This Mac makes a complete backup of your iPhone and checks it."
                     : "**Back up.** Your iPhone makes a fresh iCloud backup, and this Mac checks it’s there.",
-                "**Protect.** Your iPhone is erased and, as it starts fresh, prepared for Phone Shade’s mobile device management server. Apple requires the fresh start for its strongest settings: App Store apps only, passwords that can’t leave it, and remote control switched off.",
+                "**Protect.** Your iPhone is erased and, as it starts fresh, prepared for Phone Shade’s mobile device management server. Apple keeps 40 of its strongest settings for an iPhone that starts this way. App Store apps only, passwords that can’t leave it and remote control switched off are three of them.",
                 copy == .thisMac
                     ? "**Restore.** Photos, messages, apps and settings all come back from the backup."
                     : "**Restore.** You pick that backup on your iPhone and everything comes back.",
@@ -173,8 +173,8 @@ public struct Content: Equatable, Sendable {
             cautions = Cautions(heading: "Worth knowing before you start", items: [
                 "**Apple Wallet and Face ID** need setting up again afterwards.",
                 "**Some banking apps** ask you to sign in again.",
-                "**Find My** still shows where your iPhone is. Activation Lock, the part that ties an erased iPhone to your Apple Account, is off after advanced setup.",
-            ] + (copy == .thisMac ? ["**It takes a while.** A full iPhone can take a few hours, mostly unattended."] : []) + [
+                "**Find My** still shows where your iPhone is. One part changes: Apple turns Activation Lock off on an iPhone set up through a management server, so an erased iPhone is no longer tied to your Apple Account.",
+            ] + (copy == .thisMac ? ["**Set aside some time.** How long depends on how full your iPhone is, and most of it runs without you."] : []) + [
                 "**You’re asked once more** before anything is erased.",
             ])
             if copy == .iCloud { secondary = Button(label: "Keep the backup on this Mac instead", action: .keepCopyOnThisMac) }
