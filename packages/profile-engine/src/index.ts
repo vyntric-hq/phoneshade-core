@@ -17,6 +17,7 @@ export {
   assertCommandSafe,
   UnsafeCommandError,
   ALLOWED_DEVICE_QUERIES,
+  ALLOW_ACTIVATION_LOCK,
   PHONESHADE_PROFILE_IDENTIFIERS,
   type CommandSpec,
   type RequestType,

@@ -44,6 +44,33 @@ export async function hasPendingCommand(tx: Tx, enrollmentId: string, requestTyp
 }
 
 /**
+ * Where a one-off setting recorded under this label stands on this phone: "done" once the
+ * phone has ever accepted it, "refused" when its latest answer was no, otherwise "pending"
+ * (not sent yet, or no answer yet).
+ */
+export async function labelledOutcome(tx: Tx, enrollmentId: string, label: string): Promise<"done" | "refused" | "pending"> {
+  const [row] = await tx<{ done: boolean | null; latest: string | null }[]>`
+    SELECT bool_or(status = 'Acknowledged') AS done, (array_agg(status ORDER BY created_at DESC))[1] AS latest
+    FROM shade.commands WHERE enrollment_id = ${enrollmentId} AND identifier = ${label}`;
+  if (row?.done) return "done";
+  return row?.latest === "Error" || row?.latest === "CommandFormatError" ? "refused" : "pending";
+}
+
+/**
+ * Whether a command recorded under this label has reached the phone, is on its way, or was
+ * tried in the last day: so a one-off setting is sent once, and a refusal is not repeated
+ * every time the phone checks in.
+ */
+export async function hasSettledOrRecentCommand(tx: Tx, enrollmentId: string, label: string): Promise<boolean> {
+  const [row] = await tx`
+    SELECT 1 AS x FROM shade.commands
+    WHERE enrollment_id = ${enrollmentId} AND identifier = ${label}
+      AND (status IN ('queued', 'NotNow', 'Acknowledged') OR created_at > now() - interval '1 day')
+    LIMIT 1`;
+  return row !== undefined;
+}
+
+/**
  * Takes this phone's outbox for sending, oldest first. The advisory lock means only one
  * replica sends a given phone's commands at a time, so they leave in order; another
  * replica that finds it taken simply skips.

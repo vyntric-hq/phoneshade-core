@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import type { Catalog, PresetId } from "@phoneshade/catalog";
 import {
   ALLOWED_DEVICE_QUERIES,
+  ALLOW_ACTIVATION_LOCK,
   assertCommandSafe,
   buildCommand,
   type CommandSpec,
@@ -17,7 +18,7 @@ import { inTx, type Sql } from "../db.js";
 import { desiredState, hasPro, OLDEST_SUPPORTED_IOS } from "../domain/desired.js";
 import { isCurrent, levelKeys } from "../domain/level-update.js";
 import { driftedProfiles, reconcileActions } from "../domain/reconcile.js";
-import { buildView, type DeviceState } from "../domain/view.js";
+import { buildView, type DeviceState, type StepHold } from "../domain/view.js";
 import { type DeviceCa, issueIdentity } from "../mdm/identity.js";
 import type { MdmQueue } from "../mdm/nanomdm.js";
 import { checkinFacts, deviceInfoOf, errorSummary, parseReport, passcodePresentOf, profileListOf } from "../mdm/results.js";
@@ -26,6 +27,8 @@ import {
   enrollmentsWithUnsent,
   findCommand,
   hasPendingCommand,
+  labelledOutcome,
+  hasSettledOrRecentCommand,
   labelCommand,
   lockOutbox,
   markSent,
@@ -633,12 +636,21 @@ export class DeviceService {
         if (info.supervised !== e.supervised || (info.osVersion && info.osVersion !== e.osVersion)) {
           await this.reconcile(tx, (await enrollments.findById(tx, e.id))!);
         }
+        // Apple switches Activation Lock off on a supervised phone until its management
+        // server allows it. Every such phone gets it back, whatever its plan or level.
+        if (info.supervised === true && e.status === "active" && !(await hasSettledOrRecentCommand(tx, e.id, ALLOW_ACTIVATION_LOCK))) {
+          await this.send(tx, e, { type: "AllowActivationLock" });
+        }
         break;
       }
       case "SecurityInfo":
         if (ok) await enrollments.updateEnrollment(tx, e.id, { passcodePresent: passcodePresentOf(report.body) });
         break;
       case "Settings": {
+        if (cmd.identifier === ALLOW_ACTIVATION_LOCK) {
+          await audit(tx, e.id, "phone-shade", ok ? "activation-lock.allowed" : "activation-lock.refused", ok ? {} : { error: errorSummary(report.body) });
+          break;
+        }
         if (ok) break;
         await audit(tx, e.id, "your-phone", "bluetooth.refused", { error: errorSummary(report.body) });
         // The phone kept Bluetooth as it was, so the control goes back to match, unless the
@@ -834,7 +846,19 @@ export class DeviceService {
       recentAudit(tx, e.id, 30),
       savedSetups.list(tx, e.id),
     ]);
-    return buildView({ enrollment: e, savedSetups: saved, plan: desiredState(this.d.catalog, e).plan, profiles, checklist, activity, enrollUrl, setupLinkLive: this.linkCanDownload(e), setupWaitEndsAt: this.waitEndsAt(e), facts: { onLatestIos: this.d.isLatestIos(e.model, e.osVersion), switchShortcutUrl: this.d.switchShortcutUrl, switchShortcutVersion: this.d.switchShortcutVersion } });
+    return buildView({ enrollment: e, holds: await this.holds(tx, e), savedSetups: saved, plan: desiredState(this.d.catalog, e).plan, profiles, checklist, activity, enrollUrl, setupLinkLive: this.linkCanDownload(e), setupWaitEndsAt: this.waitEndsAt(e), facts: { onLatestIos: this.d.isLatestIos(e.model, e.osVersion), switchShortcutUrl: this.d.switchShortcutUrl, switchShortcutVersion: this.d.switchShortcutVersion } });
+  }
+
+  /**
+   * Steps the person shouldn't be asked to do yet. Find My switched on before a supervised
+   * phone has accepted that Activation Lock may be used would come on without it, so that
+   * step is held until the phone has said yes: while it isn't known whether the phone is
+   * supervised, and from then until the command is acknowledged. A refusal is said as one.
+   */
+  private async holds(tx: TxSql, e: Enrollment): Promise<Record<string, StepHold>> {
+    if (e.status !== "active" || e.supervised === false) return {};
+    const outcome = e.supervised === null ? "pending" : await labelledOutcome(tx, e.id, ALLOW_ACTIVATION_LOCK);
+    return outcome === "done" ? {} : { "manual.protection.findMy": outcome === "refused" ? "refused" : "preparing" };
   }
 
   /**

@@ -227,6 +227,57 @@ describe.skipIf(!TEST_DB)("a phone's life with Phone Shade, through the HTTP API
     expect(applied).toContain("filter.trackers");
   });
 
+  it("a phone set up with advanced setup is told once that Activation Lock may be used", async () => {
+    const { token } = await enrolledPhone();
+    const supervised = (c: SafeCommand) =>
+      c.requestType === "DeviceInformation" ? { QueryResponses: { OSVersion: "27.2", IsSupervised: true, IsActivationLockEnabled: false } } : c.requestType === "ProfileList" ? { ProfileList: [] } : {};
+    await ackAll(supervised);
+    // What a supervised phone gets next: its settings again, and the one new command.
+    const next = h.mdm.take();
+    const allow = next.filter((c) => c.identifier === "activation-lock.allow");
+    for (const c of next.filter((c) => c.identifier !== "activation-lock.allow")) await reply(c, "Acknowledged", supervised(c));
+    expect(allow).toHaveLength(1);
+    expect(allow[0]!.xml).toContain("ActivationLockAllowedWhileSupervised");
+    // Find My switched on before the phone has accepted this would come on without
+    // Activation Lock, so that step is held back until the phone has said yes.
+    const findMy = async () => ((await call("GET", "/v1/device", token)).json["checklist"] as { key: string; hold?: string }[]).find((c) => c.key === "manual.protection.findMy")!;
+    expect((await findMy()).hold).toBe("preparing");
+    await reply(allow[0]!, "Acknowledged", {});
+    expect((await findMy()).hold).toBeUndefined();
+
+    // The phone checks in again and says the same: nothing is sent twice.
+    await call("POST", "/v1/device/refresh", token);
+    await ackAll(supervised);
+    await ackAll(supervised);
+    expect(h.mdm.take().filter((c) => c.identifier === "activation-lock.allow")).toHaveLength(0);
+  });
+
+  it("a phone that refuses it is told apart from one still getting ready", async () => {
+    const { token } = await enrolledPhone();
+    const supervised = (c: SafeCommand) =>
+      c.requestType === "DeviceInformation" ? { QueryResponses: { OSVersion: "27.2", IsSupervised: true, IsActivationLockEnabled: false } } : c.requestType === "ProfileList" ? { ProfileList: [] } : {};
+    await ackAll(supervised);
+    const next = h.mdm.take();
+    for (const c of next.filter((c) => c.identifier !== "activation-lock.allow")) await reply(c, "Acknowledged", supervised(c));
+    await reply(next.find((c) => c.identifier === "activation-lock.allow")!, "Error", { ErrorChain: [{ ErrorCode: 1, USEnglishDescription: "No." }] });
+    const state = (await call("GET", "/v1/device", token)).json;
+    expect((state["checklist"] as { key: string; hold?: string }[]).find((c) => c.key === "manual.protection.findMy")!.hold).toBe("refused");
+    expect((state["activity"] as { action: string }[]).some((a) => a.action === "activation-lock.refused")).toBe(true);
+    // Not asked again on the very next check-in.
+    await call("POST", "/v1/device/refresh", token);
+    await ackAll(supervised);
+    expect(h.mdm.take().filter((c) => c.identifier === "activation-lock.allow")).toHaveLength(0);
+  });
+
+  it("a phone that was not set up that way is never sent it, and its Find My step is never held", async () => {
+    const { token } = await enrolledPhone();
+    await ackAll((c) => (c.requestType === "DeviceInformation" ? { QueryResponses: { OSVersion: "27.2", IsSupervised: false } } : c.requestType === "ProfileList" ? { ProfileList: [] } : {}));
+    await ackAll();
+    expect(h.mdm.take().filter((c) => c.identifier === "activation-lock.allow")).toHaveLength(0);
+    const checklist = (await call("GET", "/v1/device", token)).json["checklist"] as { key: string; hold?: string }[];
+    expect(checklist.some((c) => c.hold !== undefined)).toBe(false);
+  });
+
   it("a refused Bluetooth switch puts the control back as the phone left it", async () => {
     const { token } = await enrolledPhone();
     await ackAll((c) =>

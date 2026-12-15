@@ -45,7 +45,18 @@ export type CommandSpec =
   | { type: "DeviceInformation"; queries: string[] }
   | { type: "SecurityInfo" }
   /** Bluetooth on or off. Apple only allows this on supervised phones. */
-  | { type: "SetBluetooth"; enabled: boolean };
+  | { type: "SetBluetooth"; enabled: boolean }
+  /**
+   * Lets the person's own Activation Lock work again. Apple switches it off on a supervised
+   * phone until the management server says it may be used; with this, turning Find My on
+   * ties the phone to their Apple Account as on any other iPhone. The server never asks the
+   * phone for the code that would clear the lock (no such query is on the list above), so
+   * only the person's Apple Account can.
+   */
+  | { type: "AllowActivationLock" };
+
+/** What a command that lets Activation Lock back on is recorded under. */
+export const ALLOW_ACTIVATION_LOCK = "activation-lock.allow";
 
 export type RequestType = "InstallProfile" | "RemoveProfile" | "ProfileList" | "DeviceInformation" | "SecurityInfo" | "Settings";
 
@@ -100,6 +111,10 @@ export function buildCommand(spec: CommandSpec, uuid: string = randomUUID()): Sa
     case "SetBluetooth":
       command["RequestType"] = "Settings";
       command["Settings"] = [{ Item: "Bluetooth", Enabled: spec.enabled }];
+      break;
+    case "AllowActivationLock":
+      command["RequestType"] = "Settings";
+      command["Settings"] = [{ Item: "MDMOptions", MDMOptions: { ActivationLockAllowedWhileSupervised: true } }];
       break;
   }
   const xml = toPlistXml({ Command: command, CommandUUID: uuid });
@@ -181,14 +196,13 @@ export function assertCommandSafe(xml: string): SafeCommand {
     case "Settings": {
       if (!keysAre(cmd, ["RequestType", "Settings"])) throw new UnsafeCommandError("Settings has unexpected keys");
       const items = cmd["Settings"];
-      const ok =
-        Array.isArray(items) &&
-        items.length === 1 &&
-        isDict(items[0]) &&
-        keysAre(items[0], ["Item", "Enabled"]) &&
-        items[0]["Item"] === "Bluetooth" &&
-        typeof items[0]["Enabled"] === "boolean";
-      if (!ok) throw new UnsafeCommandError("Settings may only switch Bluetooth on or off");
+      const item = Array.isArray(items) && items.length === 1 && isDict(items[0]) ? items[0] : null;
+      const bluetooth = item !== null && keysAre(item, ["Item", "Enabled"]) && item["Item"] === "Bluetooth" && typeof item["Enabled"] === "boolean";
+      // Only ever to allow it: the server can give Activation Lock back, never take it away.
+      const options = item !== null && keysAre(item, ["Item", "MDMOptions"]) && item["Item"] === "MDMOptions" ? item["MDMOptions"] : undefined;
+      const allowsActivationLock = isDict(options) && keysAre(options, ["ActivationLockAllowedWhileSupervised"]) && options["ActivationLockAllowedWhileSupervised"] === true;
+      if (!bluetooth && !allowsActivationLock) throw new UnsafeCommandError("Settings may only switch Bluetooth on or off, or allow Activation Lock");
+      if (allowsActivationLock) identifier = ALLOW_ACTIVATION_LOCK;
       break;
     }
     default:

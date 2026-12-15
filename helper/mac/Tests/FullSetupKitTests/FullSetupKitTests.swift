@@ -409,5 +409,11 @@ func fullSetupThroughTheRealCommand() async throws {
     #expect(costs.contains("Find My"))
     // Calmly: what changes is named, with no picture of somebody making off with the phone.
     #expect(costs.contains("Activation Lock") && !costs.contains("someone"))
+    // What to have to hand is said up front, wherever the backup is kept.
+    for place in [CopyPlace.thisMac, .iCloud] {
+        let needs = (Content(for: .plan(place)).cautions?.items ?? []).joined(separator: " ")
+        #expect(needs.contains("USB-C") && needs.contains("some time"))
+        #expect(!needs.contains("hours"))
+    }
     #expect(plan.notes.isEmpty, "nothing on this screen is small print")
 }

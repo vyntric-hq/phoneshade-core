@@ -173,8 +173,9 @@ public struct Content: Equatable, Sendable {
             cautions = Cautions(heading: "Worth knowing before you start", items: [
                 "**Apple Wallet and Face ID** need setting up again afterwards.",
                 "**Some banking apps** ask you to sign in again.",
-                "**Find My** still shows where your iPhone is. One part changes: Apple turns Activation Lock off on an iPhone set up through a management server, so an erased iPhone is no longer tied to your Apple Account.",
-            ] + (copy == .thisMac ? ["**Set aside some time.** How long depends on how full your iPhone is, and most of it runs without you."] : []) + [
+                "**Find My** is switched off for the setup and back on at the end. Activation Lock comes back with it.",
+                "**Have a cable and some time.** You need the USB-C cable that connects your iPhone to this Mac (Lightning for iPhone 14 and earlier). How long it takes depends on how full your iPhone is, and most of it runs without you.",
+            ] + [
                 "**You’re asked once more** before anything is erased.",
             ])
             if copy == .iCloud { secondary = Button(label: "Keep the backup on this Mac instead", action: .keepCopyOnThisMac) }
@@ -316,7 +317,7 @@ public struct Content: Equatable, Sendable {
                 paragraphs = ["That was the big one, and your iPhone took it well. Three things left, all on your iPhone."]
                 steps = [
                     "Open **Phone Shade** to finish.",
-                    "Switch Find My back on in **Settings › your name › Find My**.",
+                    "Switch Find My back on when Phone Shade asks you to, as one of its finishing touches. Activation Lock comes back with it.",
                     "Add your Wallet cards and Face ID again.",
                 ]
                 stage = .finish

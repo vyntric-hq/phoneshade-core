@@ -101,6 +101,24 @@ describe("command gate", () => {
     expect(() => assertCommandSafe(xml)).toThrow(/Bluetooth/);
   });
 
+  it("can allow Activation Lock on a supervised phone, and can never take it away", () => {
+    const allow = buildCommand({ type: "AllowActivationLock" }, UUID);
+    expect(allow.requestType).toBe("Settings");
+    expect(allow.identifier).toBe("activation-lock.allow");
+    expect(allow.xml).toContain("ActivationLockAllowedWhileSupervised");
+
+    const settings = (item: Record<string, unknown>) => toPlistXml({ Command: { RequestType: "Settings", Settings: [item] }, CommandUUID: UUID } as never);
+    expect(() => assertCommandSafe(settings({ Item: "MDMOptions", MDMOptions: { ActivationLockAllowedWhileSupervised: false } }))).toThrow(UnsafeCommandError);
+    // No other option rides along, and no second setting in the same command.
+    expect(() => assertCommandSafe(settings({ Item: "MDMOptions", MDMOptions: { ActivationLockAllowedWhileSupervised: true, PromptUserToAllowBootstrapTokenForAuthentication: true } }))).toThrow(UnsafeCommandError);
+    const two = toPlistXml({ Command: { RequestType: "Settings", Settings: [{ Item: "MDMOptions", MDMOptions: { ActivationLockAllowedWhileSupervised: true } }, { Item: "Bluetooth", Enabled: false }] }, CommandUUID: UUID } as never);
+    expect(() => assertCommandSafe(two)).toThrow(UnsafeCommandError);
+    // The code that clears Activation Lock is not something the server may ask a phone for.
+    expect(() => buildCommand({ type: "DeviceInformation", queries: ["ActivationLockBypassCode"] }, UUID)).toThrow(UnsafeCommandError);
+    const bypass = toPlistXml({ Command: { RequestType: "ActivationLockBypassCode" }, CommandUUID: UUID });
+    expect(() => assertCommandSafe(bypass)).toThrow(UnsafeCommandError);
+  });
+
   it("checks the profile inside InstallProfile at the XML level", () => {
     expect(() => assertCommandSafe(rawInstall(safeProfile))).not.toThrow();
     const cert = { ...safeProfile, PayloadContent: [{ PayloadType: "com.apple.security.root", PayloadVersion: new PlistInteger(1), PayloadIdentifier: "x", PayloadUUID: UUID }] };

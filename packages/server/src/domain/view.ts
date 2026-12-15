@@ -6,6 +6,8 @@ import type { AuditEntry } from "../store/audit.js";
 import type { SavedSetup } from "../store/saved-setups.js";
 
 /** The JSON the app reads. Documented in docs/api.md; change both together. */
+export type StepHold = "preparing" | "refused";
+
 export interface DeviceState {
   enrollment: {
     status: "waiting" | "active" | "removed";
@@ -56,7 +58,11 @@ export interface DeviceState {
   };
   shadesUp: null | { since: string; until: string | null };
   items: { applied: string[]; skipped: { key: string; reason: string }[] };
-  checklist: { key: string; state: ChecklistState; check: "confirmed" | "notYet" | "selfReported" }[];
+  /**
+   * `hold` is set while a step isn't the person's to do yet: "preparing" while Phone Shade
+   * is still getting the phone ready for it, "refused" when the phone said no to that.
+   */
+  checklist: { key: string; state: ChecklistState; check: "confirmed" | "notYet" | "selfReported"; hold?: StepHold }[];
   activity: { at: string; actor: string; action: string; detail: Record<string, unknown> }[];
   catalogHash: string;
 }
@@ -88,6 +94,8 @@ export function checklistOnPhone(checklist: Plan["checklist"], osVersion: string
 
 export function buildView(args: {
   enrollment: Enrollment;
+  /** Steps not yet the person's to do, by checklist key. */
+  holds?: Record<string, StepHold>;
   plan: Plan;
   profiles: DeviceProfile[];
   checklist: { key: string; state: ChecklistState }[];
@@ -147,7 +155,8 @@ export function buildView(args: {
       const chosen = states.get(item.key) ?? "todo";
       // What the phone reports wins over an earlier "done": an item that stopped being true is asked again.
       const state = fact === true ? "done" : fact === false && chosen === "done" ? "todo" : chosen;
-      return { key: item.key, state, check };
+      const hold = fact === true ? undefined : args.holds?.[item.key];
+      return { key: item.key, state, check, ...(hold ? { hold } : {}) };
     }),
     activity: args.activity.map((a) => ({ at: a.at.toISOString(), actor: a.actor, action: a.action, detail: a.detail })),
     catalogHash: plan.catalogHash,
