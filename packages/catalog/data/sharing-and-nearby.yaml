@@ -173,3 +173,14 @@ entries:
       set: "Off"
       undo: "On"
       verify: self
+
+  - key: manual.sharing.liveListenRemoteControl
+    name: Other devices can't start Live Listen
+    explanation: An Apple Watch or other device on your Apple Account can no longer switch on this phone's microphone for Live Listen.
+    presets: [enhanced, maximum]
+    impact: low
+    manual:
+      path: [Accessibility, Audio & Visual, Live Listen, Remote Control]
+      set: "Off"
+      undo: "On"
+      verify: self

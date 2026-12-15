@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentHash": "c9b9b74857c8c32015ae3c68ea758c53e637c454a36b22552e319a59e3cb1475",
+  "contentHash": "46de93cc54e68666b04e17870af4d1edb8d7c7a4913abac344aeaf42defcf4dd",
   "appleSchema": {
     "source": "https://github.com/apple/device-management",
     "commit": "9e7fdbe23990b2551c4b29b39bc8b0de956805eb"
@@ -1904,6 +1904,50 @@
         "settingsPath": [
           "Face ID & Passcode",
           "Stolen Device Protection"
+        ],
+        "earlierSettingsPaths": [],
+        "set": "Off"
+      }
+    },
+    {
+      "key": "manual.protection.impersonationRiskDetection",
+      "area": "apple-protections",
+      "name": "Impersonation Risk Detection",
+      "explanation": "Before a payment or password change, an app can ask your phone how likely it is that a scammer is pressuring you, and gets only a risk level back.",
+      "presets": [
+        "enhanced",
+        "maximum"
+      ],
+      "impact": "none",
+      "customizable": true,
+      "appleProtection": true,
+      "irreversible": false,
+      "quickControl": null,
+      "needsSupervision": false,
+      "enforcement": {
+        "kind": "manual",
+        "settingsPath": [
+          "Privacy & Security",
+          "Impersonation Risk Detection",
+          "Share with App Developers"
+        ],
+        "earlierSettingsPaths": [],
+        "ios": {
+          "from": 27,
+          "before": null
+        },
+        "set": "On",
+        "finish": null,
+        "verify": "self",
+        "readsFrom": null,
+        "touch": null
+      },
+      "reversal": {
+        "kind": "manual",
+        "settingsPath": [
+          "Privacy & Security",
+          "Impersonation Risk Detection",
+          "Share with App Developers"
         ],
         "earlierSettingsPaths": [],
         "set": "Off"
@@ -7213,6 +7257,49 @@
           "Apps",
           "Shortcuts",
           "Private Sharing"
+        ],
+        "earlierSettingsPaths": [],
+        "set": "On"
+      }
+    },
+    {
+      "key": "manual.sharing.liveListenRemoteControl",
+      "area": "sharing-and-nearby",
+      "name": "Other devices can't start Live Listen",
+      "explanation": "An Apple Watch or other device on your Apple Account can no longer switch on this phone's microphone for Live Listen.",
+      "presets": [
+        "enhanced",
+        "maximum"
+      ],
+      "impact": "low",
+      "customizable": true,
+      "appleProtection": false,
+      "irreversible": false,
+      "quickControl": null,
+      "needsSupervision": false,
+      "enforcement": {
+        "kind": "manual",
+        "settingsPath": [
+          "Accessibility",
+          "Audio & Visual",
+          "Live Listen",
+          "Remote Control"
+        ],
+        "earlierSettingsPaths": [],
+        "ios": null,
+        "set": "Off",
+        "finish": null,
+        "verify": "self",
+        "readsFrom": null,
+        "touch": null
+      },
+      "reversal": {
+        "kind": "manual",
+        "settingsPath": [
+          "Accessibility",
+          "Audio & Visual",
+          "Live Listen",
+          "Remote Control"
         ],
         "earlierSettingsPaths": [],
         "set": "On"

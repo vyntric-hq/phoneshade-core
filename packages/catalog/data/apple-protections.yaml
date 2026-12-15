@@ -46,6 +46,19 @@ entries:
       undo: "Off"
       verify: self
 
+  - key: manual.protection.impersonationRiskDetection
+    name: Impersonation Risk Detection
+    explanation: Before a payment or password change, an app can ask your phone how likely it is that a scammer is pressuring you, and gets only a risk level back.
+    presets: [enhanced, maximum]
+    impact: none
+    appleProtection: true
+    manual:
+      path: [Privacy & Security, Impersonation Risk Detection, Share with App Developers]
+      ios: { from: 27 }
+      set: "On"
+      undo: "Off"
+      verify: self
+
   - key: manual.protection.strongPasscode
     name: A passcode with letters and numbers
     explanation: A passcode made of letters and numbers is far harder to guess than six digits.
