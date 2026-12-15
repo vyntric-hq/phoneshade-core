@@ -89,7 +89,8 @@ Authenticated endpoints allow 120 requests a minute per phone.
   },
   "checklist": [
     { "key": "manual.protection.passcodeSet", "state": "todo" | "done" | "skipped" | "later",
-      "check": "confirmed" | "notYet" | "selfReported" }
+      "check": "confirmed" | "notYet" | "selfReported",
+      "hold": "preparing" | "refused" }   // optional
   ],
   "activity": [{ "at": iso, "actor": "you" | "phone-shade" | "your-phone" | "support", "action": "preset.changed", "detail": {} }],
   "catalogHash": "fa6b2e14…"
@@ -130,6 +131,13 @@ on nothing waits, and each addition is recorded in `activity` as `level.updated`
 `check`: `confirmed` means the server read it from the phone (shown as done, can't be unticked);
 `notYet` means the phone reports it isn't done; `selfReported` means only the user's answer is
 the record ("You marked this done. We can't check it from here.").
+
+`hold` is present only while a step isn't the person's to do yet. `preparing`: Phone Shade is
+still getting the phone ready for it, so the app lists the step without asking for it.
+`refused`: the phone turned that preparation down, so the step is asked with a line saying what
+it does without it. Today only `manual.protection.findMy` is ever held, on a supervised phone,
+until the phone has accepted that Activation Lock may be used. Treat an unknown value as
+`preparing`.
 
 Activity actions: `setup.started`, `setup.profileDownloaded`, `setup.finished`,
 `setup.secondPhoneRefused`, `preset.changed` (`from`, `to`), `camera.off`, `camera.on`,
