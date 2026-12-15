@@ -23,6 +23,8 @@
 //     enough to choose a direction), and the empty ending.
 //   4 opens "settings-navigation://" addresses too: on iOS 27 most pages below the first
 //     level of Settings have only that form.
+//   5 opens a page twice, two seconds apart: run from the app, Settings at times stops on
+//     the screen above the page (8 of 23 opens on a phone), and a second ask has always landed.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -156,6 +158,23 @@ const openAsWritten = `
       </dict>
     </dict>`;
 
+/** How long Settings is given to come up before it is asked the second time. */
+export const SECOND_ASK_AFTER_SECONDS = 2;
+
+/** "Wait." */
+const wait = `
+    <dict>
+      <key>WFWorkflowActionIdentifier</key><string>is.workflow.actions.delay</string>
+      <key>WFWorkflowActionParameters</key><dict><key>WFDelayTime</key><real>${SECOND_ASK_AFTER_SECONDS}</real></dict>
+    </dict>`;
+
+/**
+ * Settings is asked twice. Started from the app it sometimes stops on the screen above the
+ * page; asked again once it is up, it goes the rest of the way (DECISIONS.md, version 5).
+ * Already on the page, the second ask changes nothing.
+ */
+const twice = (open) => open + wait + open;
+
 /** "If the text begins with settings-navigation://: open it. Otherwise: open prefs:root=<the text>." */
 const openOnePage = marker("settings-navigation", 0, `
         <key>WFCondition</key><integer>8</integer>
@@ -164,7 +183,7 @@ const openOnePage = marker("settings-navigation", 0, `
         <dict>
           <key>Type</key><string>Variable</string>
           <key>Variable</key>${inputText}
-        </dict>`) + openAsWritten + marker("settings-navigation", 1) + openSettings + marker("settings-navigation", 2);
+        </dict>`) + twice(openAsWritten) + marker("settings-navigation", 1) + twice(openSettings) + marker("settings-navigation", 2);
 
 /**
  * Characters no Settings address has, each of which could let a second link ride along: Open
