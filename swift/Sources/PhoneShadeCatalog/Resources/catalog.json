@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentHash": "46de93cc54e68666b04e17870af4d1edb8d7c7a4913abac344aeaf42defcf4dd",
+  "contentHash": "57a670692a4a5a6eadc6f66f494633f925d97322aee10b6eb7fb5cfd9a37a771",
   "appleSchema": {
     "source": "https://github.com/apple/device-management",
     "commit": "9e7fdbe23990b2551c4b29b39bc8b0de956805eb"
@@ -1913,7 +1913,7 @@
       "key": "manual.protection.impersonationRiskDetection",
       "area": "apple-protections",
       "name": "Impersonation Risk Detection",
-      "explanation": "Before a payment or password change, an app can ask your phone how likely it is that a scammer is pressuring you, and gets only a risk level back.",
+      "explanation": "Before a payment, an app can ask your phone how likely a scam is; the app gets only a risk level, and Apple learns what kind of action it was checking.",
       "presets": [
         "enhanced",
         "maximum"

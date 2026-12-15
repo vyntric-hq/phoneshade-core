@@ -48,7 +48,7 @@ entries:
 
   - key: manual.protection.impersonationRiskDetection
     name: Impersonation Risk Detection
-    explanation: Before a payment or password change, an app can ask your phone how likely it is that a scammer is pressuring you, and gets only a risk level back.
+    explanation: Before a payment, an app can ask your phone how likely a scam is; the app gets only a risk level, and Apple learns what kind of action it was checking.
     presets: [enhanced, maximum]
     impact: none
     appleProtection: true
