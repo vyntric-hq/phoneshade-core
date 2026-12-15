@@ -173,11 +173,10 @@ public struct Content: Equatable, Sendable {
             cautions = Cautions(heading: "Worth knowing before you start", items: [
                 "**Apple Wallet and Face ID** need setting up again afterwards.",
                 "**Some banking apps** ask you to sign in again.",
-                "**Find My** still shows where your iPhone is, but no longer stops someone erasing and reusing it.",
+                "**Find My** still shows where your iPhone is. Activation Lock, the part that ties an erased iPhone to your Apple Account, is off after advanced setup.",
+            ] + (copy == .thisMac ? ["**It takes a while.** A full iPhone can take a few hours, mostly unattended."] : []) + [
+                "**You’re asked once more** before anything is erased.",
             ])
-            notes = [
-                copy == .thisMac ? "A full iPhone can take a few hours, mostly unattended. You’re asked once more before anything is erased." : "You’re asked once more before anything is erased.",
-            ]
             if copy == .iCloud { secondary = Button(label: "Keep the backup on this Mac instead", action: .keepCopyOnThisMac) }
             primary = Button(label: "Start", action: .start)
 

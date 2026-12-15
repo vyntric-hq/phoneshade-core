@@ -54,6 +54,7 @@ public final class SetupModel {
             guard case .welcome = screen else { return }
             screen = reducer.leaveWelcome()
         case .start:
+            reducer.start()
             run { $0.begin = true }
         case .tryAgain:
             run()
@@ -83,6 +84,14 @@ public final class SetupModel {
         case .quit:
             stop()
             wantsToQuit = true
+        }
+    }
+
+    /// True on the two screens the window opens on.
+    private var isOpening: Bool {
+        switch screen {
+        case .welcome, .plan: true
+        default: false
         }
     }
 
@@ -129,7 +138,8 @@ public final class SetupModel {
             }
             // The command is waiting on something it can see for itself:
             // look again after the time it asked for.
-            if let retryAfter, retryAfter > 0 {
+            // Not while the person is still reading the opening: nothing moves on until Start.
+            if let retryAfter, retryAfter > 0, !self.isOpening {
                 do { try await self.pause(.seconds(retryAfter)) } catch { return }
                 guard !Task.isCancelled else { return }
                 self.run()

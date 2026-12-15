@@ -26,7 +26,7 @@ cd helper
 open "build/Phone Shade Setup.app"
 ```
 
-The icon, `mac/AppIcon.icns`, is drawn from the brand's `app-icon-dark.svg` by `mac/make-icon.sh` (needs `rsvg-convert`) and committed; run that again only when the brand icon changes.
+The icon, `mac/AppIcon.icns`, is drawn from `mac/AppIcon.svg` by `mac/make-icon.sh` (needs `rsvg-convert`) and committed; run that again only when the icon changes.
 
 Try the window without a phone:
 

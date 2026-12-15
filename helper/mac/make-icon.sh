@@ -1,18 +1,17 @@
 #!/bin/sh
-# Draws mac/AppIcon.icns from the brand's app icon. The result is committed,
-# so building the app needs no SVG tool; run this again only when the brand
-# icon changes.
+# Draws mac/AppIcon.icns from mac/AppIcon.svg, the app icon. The result is
+# committed, so building the app needs no SVG tool; run this again only when
+# the icon changes.
 #
-#   mac/make-icon.sh [path/to/app-icon-dark.svg]
+#   mac/make-icon.sh [path/to/icon.svg]
 #
-# The brand folder is kept beside this repository, not in it. Needs
-# rsvg-convert (librsvg); sips and iconutil come with macOS.
+# Needs rsvg-convert (librsvg); sips and iconutil come with macOS.
 set -eu
 cd "$(dirname "$0")"
-svg="${1:-../../../brand/app-icon-dark.svg}"
+svg="${1:-AppIcon.svg}"
 
 die() { echo "make-icon: $*" >&2; exit 1; }
-[ -f "$svg" ] || die "no icon at $svg; pass the path to the brand's app-icon-dark.svg"
+[ -f "$svg" ] || die "no icon at $svg"
 command -v rsvg-convert >/dev/null || die "rsvg-convert was not found; it draws the SVG (it is part of librsvg)"
 
 work="$(mktemp -d)"
@@ -21,7 +20,7 @@ set="$work/AppIcon.iconset"
 mkdir "$set"
 
 # A Mac icon is the rounded square at 824 points in a 1024 canvas, the
-# margin left clear. The brand's dark icon is that square edge to edge.
+# margin left clear. The drawing is that square edge to edge.
 rsvg-convert --page-width 1024 --page-height 1024 --width 824 --height 824 --left 100 --top 100 \
   -o "$work/1024.png" "$svg" || die "could not draw $svg"
 

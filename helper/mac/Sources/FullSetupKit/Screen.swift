@@ -65,6 +65,10 @@ public struct ScreenReducer: Equatable, Sendable {
     public private(set) var copy: CopyPlace = .thisMac
     /// True once the person has gone on from the welcome; it is not shown twice.
     public private(set) var welcomed = false
+    /// True once the person has pressed Start in this window. Until then the window opens on
+    /// what advanced setup is and how it goes, even when an earlier run was started and the
+    /// command already has something to ask of the phone.
+    public private(set) var started = false
     /// Where the backup on this Mac is, once there is one.
     public private(set) var backupFolder: String?
 
@@ -75,6 +79,12 @@ public struct ScreenReducer: Equatable, Sendable {
         welcomed = true
         return .plan(copy)
     }
+
+    /// The person has read how it works and pressed Start.
+    public mutating func start() { started = true }
+
+    /// What the window opens on: what advanced setup is for, then how it works.
+    private var opening: Screen { welcomed ? .plan(copy) : .welcome(copy) }
 
     /// The screen to show after `event`, or nil to leave the current one.
     public mutating func screen(after event: SetupEvent) -> Screen? {
@@ -119,6 +129,8 @@ public struct ScreenReducer: Equatable, Sendable {
     private func screen(for pause: SetupEvent.Pause) -> Screen {
         // From "supervise" on, the phone is empty and its copy is what matters.
         let erased = ["supervise", "restore", "verify"].contains(pause.step)
+        // What the person has to do to their phone waits until they have pressed Start here.
+        if !started, ["find_my_on", "find_my_unknown", "battery_low"].contains(pause.reason) { return opening }
         switch pause.reason {
         case "phone_not_connected": return .connect(.notConnected)
         case "phone_not_trusted": return .connect(.locked)
@@ -134,7 +146,7 @@ public struct ScreenReducer: Equatable, Sendable {
         case "computer_storage_low":
             let bytes = Double(pause.needBytes ?? 0)
             return .blocked(.macStorageLow(gigabytes: max(1, Int((bytes / 1_000_000_000).rounded(.up)))))
-        case "ready_to_begin": return welcomed ? .plan(copy) : .welcome(copy)
+        case "ready_to_begin": return opening
         case "backup_not_protected": return .password(.choose)
         case "backup_password_needed": return .password(.enter)
         case "backup_password_wrong": return .password(.wrong(copySafe: erased))

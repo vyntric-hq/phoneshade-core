@@ -244,9 +244,41 @@ private let bannedWords = ["mdm", "profile", "supervis", "dns", "hacker", "attac
 }
 
 @MainActor
+@Test func aSetupStartedBeforeStillOpensOnWhatItIsAndAsksAboutFindMyOnlyAfterStart() async {
+    // The command remembers an earlier Start, so its first word is about Find My.
+    let runner = ScriptedRunner([
+        paused("find_my_on"),
+        paused("find_my_on"),
+        paused("battery_low", retry: 60),
+    ])
+    let model = SetupModel(runner: runner, pause: { _ in })
+    model.begin()
+    await settle(model) { model.screen == .welcome(.thisMac) }
+    #expect(model.screen == .welcome(.thisMac))
+    model.send(.showPlan)
+    #expect(model.screen == .plan(.thisMac))
+    #expect(runner.invocations.count == 1, "nothing runs while the person reads")
+
+    model.send(.start)
+    await settle(model) { model.screen == .blocked(.findMyOn) }
+    #expect(model.screen == .blocked(.findMyOn))
+    #expect(runner.invocations[1].begin)
+
+    // Before Start, a wait the command asks for is not retried behind the opening screens.
+    let waiting = ScriptedRunner([paused("battery_low", retry: 60), paused("confirm_erase", step: "erase")])
+    let reading = SetupModel(runner: waiting, pause: { _ in })
+    reading.begin()
+    await settle(reading) { reading.screen == .welcome(.thisMac) }
+    await settle(reading) { waiting.invocations.count > 1 }
+    #expect(reading.screen == .welcome(.thisMac))
+    #expect(waiting.invocations.count == 1)
+}
+
+@MainActor
 @Test func waitsTheCommandAsksForAreRetriedWithoutEverRepeatingAnAnswer() async {
     let runner = ScriptedRunner([
         paused("phone_not_connected", step: "connect", retry: 3),
+        paused("ready_to_begin"),
         paused("find_my_unknown"),
         paused("backup_not_protected", step: "backup"),
         paused("phone_not_connected", step: "backup", retry: 3),
@@ -254,22 +286,26 @@ private let bannedWords = ["mdm", "profile", "supervis", "dns", "hacker", "attac
     ])
     let model = SetupModel(runner: runner, pause: { _ in })
     model.begin()
-    await settle(model) { model.screen == .blocked(.findMyCannotBeChecked) }
+    await settle(model) { model.screen == .welcome(.thisMac) }
     #expect(runner.invocations.count == 2, "the unplugged pause was retried by itself")
+    model.send(.showPlan)
+    model.send(.start)
+    await settle(model) { model.screen == .blocked(.findMyCannotBeChecked) }
+    #expect(model.screen == .blocked(.findMyCannotBeChecked))
 
     model.send(.findMyIsOff)
     await settle(model) { model.screen == .password(.choose) }
-    #expect(runner.invocations[2].findMyIsOff)
+    #expect(runner.invocations[3].findMyIsOff)
 
     model.send(.submitPassword, typed: "")
-    #expect(runner.invocations.count == 3, "an empty password is not sent")
+    #expect(runner.invocations.count == 4, "an empty password is not sent")
     model.send(.submitPassword, typed: "new pass")
     await settle(model) { model.screen == .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac, backupFolder: nil) }
-    #expect(runner.invocations[3].passwordIsNew && runner.invocations[3].password == "new pass")
+    #expect(runner.invocations[4].passwordIsNew && runner.invocations[4].password == "new pass")
     // The automatic retry carries the password, no longer as new, and never an erase.
-    #expect(runner.invocations[4].password == "new pass")
-    #expect(!runner.invocations[4].passwordIsNew)
-    #expect(!runner.invocations[4].findMyIsOff)
+    #expect(runner.invocations[5].password == "new pass")
+    #expect(!runner.invocations[5].passwordIsNew)
+    #expect(!runner.invocations[5].findMyIsOff)
     #expect(runner.invocations.allSatisfy { $0.erasePhone == nil })
 }
 
@@ -371,4 +407,7 @@ func fullSetupThroughTheRealCommand() async throws {
     #expect(costs.contains("Wallet"))
     #expect(costs.contains("banking"))
     #expect(costs.contains("Find My"))
+    // Calmly: what changes is named, with no picture of somebody making off with the phone.
+    #expect(costs.contains("Activation Lock") && !costs.contains("someone"))
+    #expect(plan.notes.isEmpty, "nothing on this screen is small print")
 }
