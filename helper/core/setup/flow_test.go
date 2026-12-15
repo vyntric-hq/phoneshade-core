@@ -871,3 +871,51 @@ func TestFindMyIsAskedAboutOnlyAfterThePersonChoosesToStart(t *testing.T) {
 	p.Facts.FindMy = setup.No
 	r.wantPause(r.run(setup.Request{BackupPassword: password}), setup.ReasonConfirmErase, setup.StepErase)
 }
+
+func TestTheTemporarySetupProfileIsRemovedEvenWhenARunWasCutOffAfterSupervising(t *testing.T) {
+	r := newRig(t, fakedevice.OrdinaryPhone(phoneA, password))
+	r.toConfirmation()
+	// The phone is supervised, then the run dies before the profile comes off.
+	r.dev.Before(fakedevice.OpRemoveProfile, func() error { return errors.New("killed mid-step") })
+	r.wantPause(r.run(confirm), setup.ReasonStepFailed, setup.StepSupervise)
+	if !r.phone(phoneA).SetupProfile {
+		t.Fatal("the scenario needs the profile left on the phone")
+	}
+
+	// The next run finds the phone already supervised. It must not skip the removal.
+	r.dev.Before(fakedevice.OpRemoveProfile, nil)
+	r.wantOutcome(r.run(setup.Request{BackupPassword: password}), setup.OutcomeSupervised)
+	if r.phone(phoneA).SetupProfile {
+		t.Fatal("the temporary setup profile is still on the phone")
+	}
+	if n := r.dev.Count(fakedevice.OpSupervise); n != 1 {
+		t.Fatalf("supervised %d times, want 1", n)
+	}
+}
+
+func TestAPhoneFoundAlreadySupervisedHasALeftoverSetupProfileRemoved(t *testing.T) {
+	// This computer remembers nothing (its saved progress is gone), the phone is ours.
+	p := fakedevice.OrdinaryPhone(phoneA, password)
+	p.Facts.Supervised, p.Facts.Organization = true, "Phone Shade"
+	p.SetupProfile = true
+	r := newRig(t, p)
+	r.dev.Before(fakedevice.OpRemoveProfile, func() error { return errors.New("phone busy") })
+	r.wantPause(r.run(setup.Request{}), setup.ReasonStepFailed, setup.StepCheck)
+
+	r.dev.Before(fakedevice.OpRemoveProfile, nil)
+	r.wantOutcome(r.run(setup.Request{}), setup.OutcomeAlreadySupervised)
+	if r.phone(phoneA).SetupProfile {
+		t.Fatal("the temporary setup profile is still on the phone")
+	}
+	r.wantUntouched()
+}
+
+func TestAnotherOrganisationsPhoneKeepsItsSettingsFiles(t *testing.T) {
+	p := fakedevice.OrdinaryPhone(phoneA, password)
+	p.Facts.Supervised, p.Facts.Organization = true, "Some Employer"
+	r := newRig(t, p)
+	r.wantPause(r.run(setup.Request{}), setup.ReasonManagedBySomeoneElse, setup.StepCheck)
+	if n := r.dev.Count(fakedevice.OpRemoveProfile); n != 0 {
+		t.Fatalf("removed a profile from someone else's phone %d times", n)
+	}
+}

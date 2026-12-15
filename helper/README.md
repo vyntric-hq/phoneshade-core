@@ -127,7 +127,8 @@ Every call to the phone has a time limit (`setup.Limits`) and a defined result w
 - No management server is written into the phone's setup, nothing is marked mandatory or unremovable. The person installs Phone Shade's management from the app afterwards and can remove it in Settings whenever they like.
 - The private key of the setup certificate is thrown away as soon as it is made, so nobody, Phone Shade included, can later act as the phone's supervisor over a cable.
 - Setup screens hidden: only ones that advertise or that the restored contents answer anyway (`setup.DefaultSkipPanes`). Language, Wi-Fi, Apple Account, passcode, Face ID, location, and the screen that offers to bring apps and data back are all left in.
-- go-ios installs a temporary settings file copied from Apple Configurator that, among defaults, lets accessories connect while the phone is locked. The helper removes it straight after and fails the step if it cannot.
+- go-ios installs a temporary settings file copied from Apple Configurator (`com.apple.configurator.usbrestrictedmode`) that, among defaults, lets accessories connect while the phone is locked. The helper removes it straight after and pauses if it cannot. It also looks for it and removes it every time it finds the phone set up for Phone Shade, so a run that was killed between the two steps cannot leave it behind (found by an outside review of this code; `RemoveSetupProfile`).
+- The phone's time zone is set to this Mac's. go-ios sets the clock while it prepares the phone and writes `Europe/Berlin` as the zone whatever the computer's is; the helper sets the Mac's zone straight after. If the Mac's zone cannot be read or the phone refuses it, Berlin stays until the restore or the phone's automatic time zone corrects it; the step does not fail over it.
 
 ## What is verified and what is not
 
@@ -142,6 +143,7 @@ Every call to the phone has a time limit (`setup.Limits`) and a defined result w
 - The password check's key unwrap against the RFC 3394 test vector.
 - The command against this Mac's real device service with no phone attached (`phone_not_connected`).
 - The release build, ad hoc signed, on the Mac that made it: `codesign --verify --deep --strict` passes, nothing in the app loads from Homebrew, and the bundled `idevicebackup2 --version` runs from the app and from the unpacked zip.
+- Signing with a Developer ID and the hardened runtime, notarising and stapling: the release workflow has done all three for every release since 0.1.1 (Apple's reply was "Accepted" and the staple validated), and it runs the bundled `idevicebackup2 --version` after signing.
 - The close question: asking the window to close, or the app to quit, while a stand-in command reports the erase as running shows the question; "Keep going" leaves the window open and "Close" closes it.
 
 **Not verified: needs a spare iPhone on iOS 27**
@@ -158,16 +160,16 @@ Every call to the phone has a time limit (`setup.Limits`) and a defined result w
 - That the erase keeps an eSIM (go-ios sends `PreserveDataPlan`).
 - Stolen Device Protection cannot be read from a computer. If it is on, the phone itself tells the person to wait an hour before Find My can be turned off; the window explains that.
 
-**Not verified: needs a Developer ID certificate, or another Mac**
+**Not verified: needs another Mac**
 
-- Signing with a Developer ID and the hardened runtime, notarising and stapling. This Mac has no Developer ID certificate, so only the ad hoc path of `release.sh` has run.
-- That the bundled `idevicebackup2` loads its libraries under the hardened runtime. With one Developer ID on every file it should; `release.sh` runs `idevicebackup2 --version` after signing and stops if it does not.
-- The release on a Mac without Homebrew, and on any Mac other than the one that built it.
+- The release on a Mac without Homebrew.
 - The bundled `idevicebackup2` backing up or restoring anything. Only `--version` has run.
 
 **Known gaps**
 
-- No notarised release has been made yet; see the list above.
+- No part of this has run against a real iPhone yet; see the list above.
+- go-ios gives Apple's activation server five seconds to answer. On a slow connection activating fails, the window says to try again, and trying again is safe.
+- A development build looks for `idevicebackup2` beside itself, then in Homebrew's folders, then on `PATH`. A release only ever runs the copy inside the app.
 - A release runs on Apple silicon and macOS 26 or later only, because it bundles Homebrew's build of the backup tool (see [Releasing](#releasing)).
 - The wording of the source offer in `release.sh`, and the address it gives, have not been read by a lawyer.
 - Closing the window while the phone is being erased, set up or restored asks first. Closing it while the copy is being made does not: nothing on the phone has changed yet.

@@ -91,3 +91,17 @@ Reviewer: an independent agent, told to attack, read `helper/` (Go core, Mac she
 ### Checked, holding
 
 Erase guards (serial matched before every action, erase needs the saved ID in the same run after a re-checked copy), crash resume, the local copy's checks, the discarded supervision key, tenancy and Pro gating of saved setups, Ed25519 over the exact manifest text on both sides, no path traversal through list or folder names, atomic install on the phone, and no `pull_request` trigger on the signing workflow.
+
+## Outside review of the Mac helper with the README's own prompt (2026-12-15)
+
+The owner ran the "Check it yourself" prompt from the README through an AI assistant and brought the answer back. What it found, and what was done:
+
+| # | Severity | Finding | Outcome |
+|---|---|---|---|
+| 54 | Medium | The temporary Configurator settings file (`com.apple.configurator.usbrestrictedmode`, which lets accessories connect while the phone is locked) was removed only straight after supervising. A run killed between the two, or a removal that failed, left it on: the next run found the phone supervised and skipped the step. | **Fixed.** `RemoveSetupProfile` is its own call on the device port, succeeds when the file is absent, and the flow makes it every time it finds the phone supervised by Phone Shade (in the supervise step and for a phone found already set up). A failure pauses the flow and the next run tries again. Three tests added. Not yet run against a real phone, like the rest of the helper. |
+| 55 | Low | go-ios writes the time zone `Europe/Berlin` to the freshly erased phone. | **Fixed.** The helper sets this Mac's zone straight after. Test added for reading the zone. |
+| 56 | Low | go-ios gives Apple's activation server five seconds. | **Open, documented.** A slow connection shows "try again", which is safe. Changing it means carrying a patch to go-ios. |
+| 57 | Info | go-ios's `SkipSetup` marker file may hide more setup screens than the list asks for. | **Open.** Already listed in the helper's README as unverified until a real phone run. |
+| 58 | Info | A development build finds `idevicebackup2` on `PATH`. | Noted in the README. A release runs only the copy inside the app. |
+
+The review also read as true: no network calls but Apple's activation, nothing left running, no reading of backup contents, the supervision key discarded. Its statement that no signed release exists was out of date, as was the README it drew on: releases since 0.1.1 are signed with a Developer ID, notarised and stapled by the release workflow. The README now says so.

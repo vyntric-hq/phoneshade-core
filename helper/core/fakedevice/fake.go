@@ -26,6 +26,7 @@ const (
 	OpCheckBackup    Op = "check_backup"
 	OpErase          Op = "erase"
 	OpSupervise      Op = "supervise"
+	OpRemoveProfile  Op = "remove_setup_profile"
 	OpRestore        Op = "restore"
 )
 
@@ -34,6 +35,9 @@ type Phone struct {
 	Facts setup.Facts `json:"facts"`
 	// Contents stands for everything the owner keeps on the phone.
 	Contents string `json:"contents"`
+	// SetupProfile is whether the temporary settings file that supervising
+	// installs is still on the phone.
+	SetupProfile bool `json:"setup_profile,omitempty"`
 	// Trusted is whether the phone trusts this computer.
 	Trusted bool `json:"trusted"`
 	// BackupPassword is the password protecting backups to a computer.
@@ -419,6 +423,22 @@ func (d *Device) Supervise(ctx context.Context, id setup.PhoneID, s setup.Superv
 	}
 	p.Facts.Activated = true
 	p.Facts.Supervised, p.Facts.Organization = true, s.Organization
+	p.SetupProfile = true
+	d.persist()
+	return nil
+}
+
+func (d *Device) RemoveSetupProfile(ctx context.Context, id setup.PhoneID) error {
+	if err := d.begin(ctx, OpRemoveProfile); err != nil {
+		return err
+	}
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	p, err := d.cabled(id)
+	if err != nil {
+		return err
+	}
+	p.SetupProfile = false
 	d.persist()
 	return nil
 }

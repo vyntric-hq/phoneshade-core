@@ -32,13 +32,17 @@ type Device struct {
 	// Locale and Language are given to the freshly erased phone, e.g.
 	// "en_US" and "en".
 	Locale, Language string
+	// TimeZone is given to it too, e.g. "America/Chicago". Empty leaves the
+	// zone go-ios sets.
+	TimeZone string
 }
 
 var _ setup.Device = (*Device)(nil)
 
 // setupProfileID is a settings file go-ios installs while supervising, copied
 // from Apple Configurator. Among harmless defaults it lets accessories connect
-// while the phone is locked. Phone Shade removes it straight afterwards.
+// while the phone is locked. The flow has it removed straight afterwards, and
+// again whenever it finds the phone supervised (RemoveSetupProfile).
 const setupProfileID = "com.apple.configurator.usbrestrictedmode"
 
 // call runs a go-ios function, which takes no context, under ctx. If ctx
@@ -249,16 +253,57 @@ func (d *Device) Supervise(ctx context.Context, id setup.PhoneID, s setup.Superv
 		if err := mcinstall.Prepare(e, s.SkipPanes, cert.CertDER, s.Organization, d.Locale, d.Language); err != nil {
 			return fmt.Errorf("supervise: %w", err)
 		}
-		mc, err := mcinstall.New(e)
-		if err != nil {
-			return fmt.Errorf("tidy up after supervising: %w", err)
-		}
-		defer mc.Close()
-		if err := mc.RemoveProfile(setupProfileID); err != nil {
-			return fmt.Errorf("remove the temporary setup profile: %w", err)
+		// go-ios sets the phone's clock, and with it the time zone "Europe/Berlin"
+		// whatever this computer's is. Set this computer's zone in its place.
+		// A failure here does not fail the step: the phone is supervised by now, so
+		// a retry would skip this call anyway, and the restore brings the person's
+		// own setting back. Until then the phone shows Berlin's time; say so.
+		if d.TimeZone != "" {
+			if err := ios.SetTime(e, d.TimeZone, time.Now().Unix()); err != nil {
+				fmt.Fprintf(os.Stderr, "phoneshade-setup: could not set the phone's time zone to %s, it stays Europe/Berlin until the restore: %v\n", d.TimeZone, err)
+			}
 		}
 		return nil
 	})
+}
+
+// RemoveSetupProfile removes the temporary settings file if the phone has it.
+func (d *Device) RemoveSetupProfile(ctx context.Context, id setup.PhoneID) error {
+	return do(ctx, func() error {
+		e, err := entry(id)
+		if err != nil {
+			return err
+		}
+		mc, err := mcinstall.New(e)
+		if err != nil {
+			return fmt.Errorf("open the phone's settings files: %w", err)
+		}
+		defer mc.Close()
+		profiles, listErr := mc.HandleList()
+		if listErr == nil && !hasProfile(profiles, setupProfileID) {
+			return nil
+		}
+		// When the list cannot be read, removing is tried anyway: leaving the
+		// file on is the worse mistake. If that is refused too, nothing says
+		// whether the file is there, and the step fails rather than guess: the
+		// flow pauses, the backup is safe, and the next run asks the phone again.
+		if err := mc.RemoveProfile(setupProfileID); err != nil {
+			if listErr != nil {
+				return fmt.Errorf("could not read the phone's settings files (%v) or remove %s: %w", listErr, setupProfileID, err)
+			}
+			return fmt.Errorf("remove %s: %w", setupProfileID, err)
+		}
+		return nil
+	})
+}
+
+func hasProfile(profiles []mcinstall.ProfileInfo, id string) bool {
+	for _, p := range profiles {
+		if p.Identifier == id {
+			return true
+		}
+	}
+	return false
 }
 
 // looksActivationLocked guesses from Apple's activation reply whether the
@@ -284,7 +329,21 @@ func New(backupTool string) (*Device, error) {
 		locale = lang
 		language, _, _ = strings.Cut(lang, "_")
 	}
-	return &Device{BackupTool: backupTool, Locale: locale, Language: language}, nil
+	return &Device{BackupTool: backupTool, Locale: locale, Language: language, TimeZone: zoneName(os.Readlink)}, nil
+}
+
+// zoneName is this computer's time zone as iOS names it ("America/Chicago"),
+// read from where macOS keeps it; empty when it cannot be told.
+func zoneName(readlink func(string) (string, error)) string {
+	target, err := readlink("/etc/localtime")
+	if err != nil {
+		return ""
+	}
+	_, name, found := strings.Cut(target, "/zoneinfo/")
+	if !found {
+		return ""
+	}
+	return name
 }
 
 var errNoBackup = errors.New("no finished backup of this phone here")

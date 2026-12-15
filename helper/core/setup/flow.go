@@ -252,6 +252,11 @@ func (f *Flow) check(ctx context.Context, st *State, req Request) (*Pause, error
 		if facts.Organization != f.cfg.Organization {
 			return &Pause{Reason: ReasonManagedBySomeoneElse, Detail: facts.Organization}, nil
 		}
+		// A run that was cut off straight after supervising may have left
+		// the temporary settings file behind, whatever this computer remembers.
+		if pause := f.removeSetupProfile(ctx, facts.ID); pause != nil {
+			return pause, nil
+		}
 		st.Outcome, st.Step = OutcomeAlreadySupervised, StepDone
 		return nil, nil
 	}
@@ -602,9 +607,26 @@ func (f *Flow) supervise(ctx context.Context, st *State) (*Pause, error) {
 			return &Pause{Reason: ReasonStepFailed, Detail: "the phone did not report supervision afterwards"}, nil
 		}
 	}
+	// Every time, not only straight after supervising: a run cut off between
+	// the two would otherwise find the phone supervised and never come back.
+	if pause := f.removeSetupProfile(ctx, st.Phone.ID); pause != nil {
+		return pause, nil
+	}
 	st.SupervisedAt = f.clock.Now()
 	st.Step = StepRestore
 	return nil, nil
+}
+
+// removeSetupProfile takes the temporary settings file off a phone supervised
+// by us. A failure pauses the flow, and the next run tries again.
+func (f *Flow) removeSetupProfile(ctx context.Context, id PhoneID) *Pause {
+	err := f.limited(ctx, f.cfg.Limits.Supervise, func(ctx context.Context) error {
+		return f.device.RemoveSetupProfile(ctx, id)
+	})
+	if err != nil {
+		return f.failed(ctx, fmt.Errorf("remove the temporary setup profile: %w", err))
+	}
+	return nil
 }
 
 func (f *Flow) supervisedByUs(facts Facts) bool {
