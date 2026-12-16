@@ -112,7 +112,7 @@ public final class SetupModel {
                 for try await event in runner.run(invocation) {
                     guard let self, !Task.isCancelled else { return }
                     if event.type == "copies_removed", case .done(let ending, _) = self.screen {
-                        self.screen = .done(ending, copyOnThisMac: false)
+                        self.screen = .done(ending, backupFolder: nil)
                     }
                     if let next = self.reducer.screen(after: event) {
                         self.screen = next

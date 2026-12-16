@@ -1,6 +1,6 @@
 # Phone Shade core
 
-[Phone Shade](https://phoneshade.app) changes the privacy settings on your iPhone for you. That's a lot of trust to ask for, so the parts that touch your phone are here in the open: the full list of settings, the code that decides what gets sent to a phone, the server that sends it, and the Mac app that does advanced setup.
+[Phone Shade](https://phoneshade.app) changes the privacy settings on your iPhone for you. That's a lot of trust to ask for, so the parts that touch your phone are here in the open: the full list of settings, the code that decides what gets sent to a phone, the server that sends it, and the Mac app that sets up advanced protection.
 
 It's AGPL. Read it, run it, or point an AI at it and ask awkward questions. There's [a prompt for that](#check-it-yourself) below.
 
@@ -9,11 +9,11 @@ It's AGPL. Read it, run it, or point an AI at it and ask awkward questions. Ther
 | Where | What it is |
 | --- | --- |
 | [`packages/catalog`](packages/catalog) | Every setting Phone Shade can change: what it does, which levels include it, how it's put in place, and how to undo it. Written as YAML in `data/` and checked against Apple's published schema. |
-| [`packages/profile-engine`](packages/profile-engine) | Takes a level plus a person's own switches and works out the plan: which settings to send, what to filter, what goes on the checklist. Then compiles the settings into an Apple configuration file. It also checks every command before it goes out, and refuses erase, lock, passcode-removal and app-install commands. Beyond its own settings files it can switch Bluetooth and give Activation Lock back to a phone set up with advanced setup, nothing else. |
+| [`packages/profile-engine`](packages/profile-engine) | Takes a level plus a person's own switches and works out the plan: which settings to send, what to filter, what goes on the checklist. Then compiles the settings into an Apple configuration file. It also checks every command before it goes out, and refuses erase, lock, passcode-removal and app-install commands. Beyond its own settings files it can switch Bluetooth and give Activation Lock back to a phone with advanced protection, nothing else. |
 | [`packages/server`](packages/server) | The management server: the API the iPhone app talks to, in front of [NanoMDM](https://github.com/micromdm/nanomdm). |
 | [`packages/filter-lists`](packages/filter-lists) | Builds the block lists that ship inside the iPhone app's filter. |
 | [`swift/`](swift) | Swift packages the iPhone app uses: the catalog reader and the filtering rules. |
-| [`helper/`](helper) | Phone Shade Setup, the Mac app for advanced setup. |
+| [`helper/`](helper) | Phone Shade Setup, the Mac app for advanced protection. |
 | [`canary/`](canary) | Our signed warrant canary statements. |
 
 ## The Mac app

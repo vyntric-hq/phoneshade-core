@@ -227,7 +227,7 @@ describe.skipIf(!TEST_DB)("a phone's life with Phone Shade, through the HTTP API
     expect(applied).toContain("filter.trackers");
   });
 
-  it("a phone set up with advanced setup is told once that Activation Lock may be used", async () => {
+  it("a phone with advanced protection is told once that Activation Lock may be used", async () => {
     const { token } = await enrolledPhone();
     const supervised = (c: SafeCommand) =>
       c.requestType === "DeviceInformation" ? { QueryResponses: { OSVersion: "27.2", IsSupervised: true, IsActivationLockEnabled: false } } : c.requestType === "ProfileList" ? { ProfileList: [] } : {};

@@ -8,7 +8,7 @@ public enum Screen: Equatable, Sendable {
     case starting
     case connect(ConnectIssue)
     case blocked(Blocker)
-    /// What advanced setup is for, shown once before the plan.
+    /// What advanced protection is for, shown once before the plan.
     case welcome(CopyPlace)
     case plan(CopyPlace)
     case password(PasswordNeed)
@@ -19,7 +19,8 @@ public enum Screen: Equatable, Sendable {
     case signInOnPhone
     case restoreOnPhone(askPerson: Bool)
     case problem(Problem)
-    case done(Ending, copyOnThisMac: Bool)
+    /// `backupFolder` is where the backup still sits on this Mac, when it was kept here.
+    case done(Ending, backupFolder: String?)
     case stopped(Stop)
 
     public enum ConnectIssue: Equatable, Sendable { case notConnected, locked, moreThanOne, differentPhone }
@@ -66,7 +67,7 @@ public struct ScreenReducer: Equatable, Sendable {
     /// True once the person has gone on from the welcome; it is not shown twice.
     public private(set) var welcomed = false
     /// True once the person has pressed Start in this window. Until then the window opens on
-    /// what advanced setup is and how it goes, even when an earlier run was started and the
+    /// what advanced protection is and how it goes, even when an earlier run was started and the
     /// command already has something to ask of the phone.
     public private(set) var started = false
     /// Where the backup on this Mac is, once there is one.
@@ -74,7 +75,7 @@ public struct ScreenReducer: Equatable, Sendable {
 
     public init() {}
 
-    /// The person has read what advanced setup is for and asked how it works.
+    /// The person has read what advanced protection is for and asked how it works.
     public mutating func leaveWelcome() -> Screen {
         welcomed = true
         return .plan(copy)
@@ -83,7 +84,7 @@ public struct ScreenReducer: Equatable, Sendable {
     /// The person has read how it works and pressed Start.
     public mutating func start() { started = true }
 
-    /// What the window opens on: what advanced setup is for, then how it works.
+    /// What the window opens on: what advanced protection is for, then how it works.
     private var opening: Screen { welcomed ? .plan(copy) : .welcome(copy) }
 
     /// The screen to show after `event`, or nil to leave the current one.
@@ -104,7 +105,7 @@ public struct ScreenReducer: Equatable, Sendable {
             case "already_supervised": .alreadyOn
             default: .didNotStay
             }
-            return .done(ending, copyOnThisMac: event.backup?.method == CopyPlace.thisMac.rawValue)
+            return .done(ending, backupFolder: event.backup?.method == CopyPlace.thisMac.rawValue ? event.backup?.local?.dir : nil)
         case "copies_removed":
             return nil
         case "error":

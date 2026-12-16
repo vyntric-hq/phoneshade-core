@@ -1,4 +1,4 @@
-# Advanced setup helper
+# Advanced protection helper
 
 Apple lets Phone Shade change 18 more settings, and switch Bluetooth in one tap, only on an iPhone that was erased and set up again while cabled to a computer. This helper does that for the person: it makes sure a copy of the phone exists, erases the phone, sets it up for Phone Shade, gets everything back, and then reads the phone to see whether it worked. The last screen says "Open Phone Shade on your iPhone to finish"; the management server applies the extra settings as soon as the phone reports in.
 
@@ -116,7 +116,7 @@ Two limits come from bundling Homebrew's build of the tool: the release runs onl
 - **erase** is sent only when, in the same run, the phone on the cable is the flow's phone, Find My is still off, `--erase-phone` names that phone, and the copy has just been brought up to date and checked again (a Mac copy is topped up with whatever changed since it was made; an iCloud backup must be under an hour old). The intent is written to disk first, so a run after a crash looks at the phone instead of guessing or erasing twice.
 - **supervise** activates the empty phone and sets it up under the name "Phone Shade".
 - **restore** puts the copy back (from the Mac), or waits while the person chooses their iCloud backup on the phone. A restore only takes effect when the phone restarts, so the flow waits to see the phone go away and come back before reading the result.
-- **verify** reads the phone. If it is no longer set up for Phone Shade the flow ends as `supervision_lost` and the window says so plainly: everything is back, advanced setup did not stay on, Phone Shade keeps working as before.
+- **verify** reads the phone. If it is no longer set up for Phone Shade the flow ends as `supervision_lost` and the window says so plainly: everything is back, advanced protection did not stay on, Phone Shade keeps working as before.
 
 Every call to the phone has a time limit (`setup.Limits`) and a defined result when it runs out.
 

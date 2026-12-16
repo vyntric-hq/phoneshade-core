@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The mark, large: an iPhone used as a window with a low sun in it, and a shade that
-/// lowers as advanced setup moves along. The same drawing as the website's opening picture:
+/// lowers as the setup moves along. The same drawing as the website's opening picture:
 /// the shade runs edge to edge and everything it is made of stays inside the screen, so no
 /// light gets past it. Decorative; the words beside it carry the meaning.
 struct ShadeView: View {

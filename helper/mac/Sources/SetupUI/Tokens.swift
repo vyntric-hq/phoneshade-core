@@ -95,7 +95,7 @@ enum Motion {
 enum Layout {
     static let wallWidth: CGFloat = 280
     static let columnWidth: CGFloat = 660
-    static let windowHeight: CGFloat = 680
+    static let windowHeight: CGFloat = 700
     /// Room above the words for the window's own buttons.
     static let topInset: CGFloat = 40
     static let bottomInset: CGFloat = 28

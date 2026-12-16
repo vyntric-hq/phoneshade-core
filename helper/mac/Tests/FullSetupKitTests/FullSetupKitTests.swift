@@ -55,7 +55,7 @@ private func settle(_ model: SetupModel, until done: @MainActor () -> Bool) asyn
     #expect(screens[0] == nil)
     #expect(screens[1] == .working(.copying, fraction: 0.4))
     #expect(screens[2] == .blocked(.macStorageLow(gigabytes: 31)))
-    #expect(screens[3] == .done(.fullSetupOn, copyOnThisMac: true))
+    #expect(screens[3] == .done(.fullSetupOn, backupFolder: "/x"))
     #expect(screens[4] == .stopped(.alreadyRunning))
 }
 
@@ -77,12 +77,12 @@ private func settle(_ model: SetupModel, until done: @MainActor () -> Bool) asyn
 
 @Test func supervisionLostIsShownAsItIs() {
     var reducer = ScreenReducer()
-    let screen = reducer.screen(after: SetupEvent(type: "finished", outcome: "supervision_lost", backup: .init(method: "local")))
-    #expect(screen == .done(.didNotStay, copyOnThisMac: true))
+    let screen = reducer.screen(after: SetupEvent(type: "finished", outcome: "supervision_lost", backup: .init(method: "local", folder: "/backups/one")))
+    #expect(screen == .done(.didNotStay, backupFolder: "/backups/one"))
     let content = Content(for: screen!)
-    #expect(content.title == "Everything is back, but advanced setup didn’t stay on")
+    #expect(content.title == "Everything is back, but advanced protection didn’t stay on")
     #expect(content.secondary?.action == .removeCopy)
-    #expect(content.shade < 0.5, "the shade must not show advanced setup as on")
+    #expect(content.shade < 0.5, "the shade must not show advanced protection as on")
 }
 
 @Test func thePasswordNeverAppearsInArguments() {
@@ -105,7 +105,7 @@ private let everyScreen: [Screen] = [
     .backUpToICloud, .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac, backupFolder: "/x"), .confirmErase(phoneName: "", copy: .iCloud, backupFolder: nil),
     .signInOnPhone, .restoreOnPhone(askPerson: true), .restoreOnPhone(askPerson: false),
     .problem(.nothingChanged), .problem(.eraseDidNotStart), .problem(.copyIsSafe(.thisMac)), .problem(.copyIsSafe(.iCloud)),
-    .done(.fullSetupOn, copyOnThisMac: true), .done(.alreadyOn, copyOnThisMac: false), .done(.didNotStay, copyOnThisMac: false),
+    .done(.fullSetupOn, backupFolder: "/x"), .done(.alreadyOn, backupFolder: nil), .done(.didNotStay, backupFolder: nil),
     .stopped(.commandMissing), .stopped(.alreadyRunning), .stopped(.failed("x")),
 ]
 
@@ -178,15 +178,15 @@ private let bannedWords = ["mdm", "profile", "supervis", "dns", "hacker", "attac
 @Test func theProtectScreenSaysWhatIsAgreedToAndNeedsATick() {
     let content = Content(for: .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac, backupFolder: "/backups/one"))
     #expect(content.primary?.action == .erase)
-    #expect(content.title == "Ready to protect Sam's iPhone?")
     let said = content.paragraphs.joined(separator: " ")
+    #expect(said.contains("Sam's iPhone"), "the phone about to be erased is named")
     #expect(said.contains("confirmed"))
     // The person is told the backup is brought up to date before the erase.
-    #expect(said.contains("Anything new"))
+    #expect(said.contains("Before the erase, we add anything"))
     // What joining is, who stays in charge, and that it erases the phone.
     #expect(said.contains("mobile device management"))
     #expect(said.contains("We don’t manage your iPhone"))
-    #expect(said.contains("erased"))
+    #expect(said.contains("we erase yours once"))
     // What has to be set up again is set apart, above the box.
     let cautions: String = (content.cautions?.items ?? []).joined(separator: " ")
     #expect(cautions.contains("Wallet"))
@@ -210,7 +210,7 @@ private let bannedWords = ["mdm", "profile", "supervis", "dns", "hacker", "attac
     let runner = ScriptedRunner([
         paused("ready_to_begin", method: "local"),
         paused("confirm_erase", step: "erase", method: "local"),
-        [SetupEvent(type: "finished", outcome: "supervised", backup: .init(method: "local"))],
+        [SetupEvent(type: "finished", outcome: "supervised", backup: .init(method: "local", folder: "/backups/one"))],
         [SetupEvent(type: "copies_removed")],
     ])
     let model = SetupModel(runner: runner, pause: { _ in })
@@ -232,14 +232,20 @@ private let bannedWords = ["mdm", "profile", "supervis", "dns", "hacker", "attac
     #expect(runner.invocations[1].begin)
 
     model.send(.erase)
-    await settle(model) { model.screen == .done(.fullSetupOn, copyOnThisMac: true) }
+    await settle(model) { model.screen == .done(.fullSetupOn, backupFolder: "/backups/one") }
     #expect(runner.invocations[2].erasePhone == "PHONE-1")
     #expect(model.content.steps.first == "Open **Phone Shade** to finish.")
     #expect(model.content.steps.contains { $0.contains("Find My") }, "the end says to switch Find My back on, without relying on memory")
 
+    // The backup that is still here is named, with a way to see it and a way to remove it.
+    #expect(model.content.notes.contains { $0.contains("/backups/one") })
+    #expect(model.content.reveal?.folder == "/backups/one")
+    #expect(model.content.secondary?.action == .removeCopy)
+
     model.send(.removeCopy)
-    await settle(model) { model.screen == .done(.fullSetupOn, copyOnThisMac: false) }
-    #expect(model.screen == .done(.fullSetupOn, copyOnThisMac: false))
+    await settle(model) { model.screen == .done(.fullSetupOn, backupFolder: nil) }
+    #expect(model.screen == .done(.fullSetupOn, backupFolder: nil))
+    #expect(model.content.reveal == nil && model.content.secondary == nil)
     #expect(runner.invocations[3].arguments == ["remove-copies"])
 }
 
@@ -361,9 +367,14 @@ func fullSetupThroughTheRealCommand() async throws {
     for _ in 0..<600 where !atTheProtectScreen() { try await Task.sleep(for: .milliseconds(100)) }
     #expect(atTheProtectScreen())
     model.send(.erase)
-    try await wait(for: .done(.fullSetupOn, copyOnThisMac: true))
+    func doneWithTheBackupHere() -> Bool {
+        if case .done(.fullSetupOn, let folder?) = model.screen { return folder.hasPrefix(dir.path) }
+        return false
+    }
+    for _ in 0..<600 where !doneWithTheBackupHere() { try await Task.sleep(for: .milliseconds(100)) }
+    #expect(doneWithTheBackupHere())
     model.send(.removeCopy)
-    try await wait(for: .done(.fullSetupOn, copyOnThisMac: false))
+    try await wait(for: .done(.fullSetupOn, backupFolder: nil))
 }
 
 @Test func aRunStoppedBeforeItStartsLeavesNoCommandRunning() async throws {
@@ -412,7 +423,7 @@ func fullSetupThroughTheRealCommand() async throws {
     // What to have to hand is said up front, wherever the backup is kept.
     for place in [CopyPlace.thisMac, .iCloud] {
         let needs = (Content(for: .plan(place)).cautions?.items ?? []).joined(separator: " ")
-        #expect(needs.contains("USB-C") && needs.contains("some time"))
+        #expect(needs.contains("cable") && needs.contains("some time"))
         #expect(!needs.contains("hours"))
     }
     #expect(plan.notes.isEmpty, "nothing on this screen is small print")

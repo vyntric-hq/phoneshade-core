@@ -24,7 +24,7 @@ export interface Desired {
   profiles: DesiredProfile[];
 }
 
-/** Tiers that include the Pro features: the person's own switches, their own lookup service, the advanced setup. */
+/** Tiers that include the Pro features: the person's own switches, their own lookup service, advanced protection. */
 export const hasPro = (e: Pick<Enrollment, "planTier">): boolean => e.planTier === "pro" || e.planTier === "trial";
 
 /** What should be on the phone right now, from the user's choices, their plan, and what the phone can do. */
@@ -39,7 +39,7 @@ export function desiredState(catalog: Catalog, e: Enrollment): Desired {
   const plan = resolvePlan(
     catalog,
     { preset: e.preset, cameraOff: e.cameraOff, turnedOn, turnedOff, ownDnsService: dns !== null, heldBack: waitingKeys(catalog, e) },
-    // The advanced setup's extra settings are part of Pro.
+    // Advanced protection's extra settings are part of Pro.
     { supervised: (e.supervised ?? false) && pro, osVersion: e.osVersion ?? OLDEST_SUPPORTED_IOS },
   );
   // Nothing is on the phone while Shades Up is on, or once the plan has ended.

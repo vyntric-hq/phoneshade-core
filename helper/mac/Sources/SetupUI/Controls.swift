@@ -14,7 +14,7 @@ enum Marked {
     }
 }
 
-/// Where the person is in advanced setup: four named parts, the current one marked.
+/// Where the person is in the setup: four named parts, the current one marked.
 struct StageTrail: View {
     let current: Stage?
     let theme: Theme
@@ -35,7 +35,7 @@ struct StageTrail: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        // Before advanced setup starts, and at a stop, there is no place to show.
+        // Before the setup starts, and at a stop, there is no place to show.
         .opacity(current == nil ? 0 : 1)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(current.map { "Part \($0.rawValue + 1) of \(Stage.allCases.count): \($0.label)" } ?? "")

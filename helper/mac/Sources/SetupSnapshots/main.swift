@@ -24,8 +24,8 @@ let screens: [(String, Screen)] = [
     ("restore-on-phone", .restoreOnPhone(askPerson: true)),
     ("finishing", .working(.finishing, fraction: nil)),
     ("problem", .problem(.copyIsSafe(.thisMac))),
-    ("done", .done(.fullSetupOn, copyOnThisMac: true)),
-    ("did-not-stay", .done(.didNotStay, copyOnThisMac: false)),
+    ("done", .done(.fullSetupOn, backupFolder: NSHomeDirectory() + "/Library/Application Support/Phone Shade/Full Setup/Copies/00008140-000A1C2E3F4B801C")),
+    ("did-not-stay", .done(.didNotStay, backupFolder: nil)),
 ]
 
 @MainActor

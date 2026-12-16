@@ -26,8 +26,17 @@ public struct ScreenView: View {
     @State private var agreed = false
     @FocusState private var fieldFocused: Bool
 
+    /// Off only to measure: the words then take the height they ask for, so a test can tell
+    /// whether a screen fits the window without scrolling.
+    private let scrolls: Bool
+
     public init(screen: Screen, send: @escaping (Action, String) -> Void) {
+        self.init(screen: screen, scrolls: true, send: send)
+    }
+
+    init(screen: Screen, scrolls: Bool, send: @escaping (Action, String) -> Void) {
         self.screen = screen
+        self.scrolls = scrolls
         self.send = send
     }
 
@@ -39,11 +48,19 @@ public struct ScreenView: View {
             VStack(alignment: .leading, spacing: 0) {
                 StageTrail(current: content.stage, theme: theme)
                     .frame(height: Layout.trailHeight, alignment: .top)
-                words(content, theme: theme)
-                    // Progress moving along a bar is the same screen, not a new one.
-                    .id(content.title)
-                    .transition(.opacity)
-                Spacer(minLength: Spacing.large)
+                // The buttons never leave the window: the window keeps one height, and words
+                // that outgrow it scroll above them. Every screen is written to fit without.
+                if scrolls {
+                    ScrollView { words(content, theme: theme).frame(maxWidth: .infinity, alignment: .leading) }
+                        .scrollBounceBehavior(.basedOnSize)
+                        // Progress moving along a bar is the same screen, not a new one.
+                        .id(content.title)
+                        .transition(.opacity)
+                        .padding(.bottom, Spacing.large)
+                } else {
+                    words(content, theme: theme)
+                    Spacer(minLength: Spacing.large)
+                }
                 buttons(content, theme: theme)
             }
             .padding(.horizontal, Spacing.column)
@@ -53,7 +70,7 @@ public struct ScreenView: View {
         }
         .foregroundStyle(theme.text)
         .tint(theme.accent)
-        .frame(minHeight: Layout.windowHeight)
+        .frame(minHeight: Layout.windowHeight, maxHeight: scrolls ? Layout.windowHeight : nil)
         .background(theme.ground)
         .animation(Motion.fade, value: content.title)
         .onChange(of: content.title) {
@@ -79,17 +96,6 @@ public struct ScreenView: View {
                     .font(Typography.body)
                     .lineSpacing(Typography.bodyLeading)
             }
-            if let reveal = content.reveal {
-                Button {
-                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: reveal.folder, isDirectory: true)])
-                } label: {
-                    Label(reveal.label, systemImage: "folder").underline()
-                }
-                .buttonStyle(.plain)
-                .font(Typography.bodyStrong)
-                .foregroundStyle(theme.accent)
-                .padding(.top, -Spacing.hair)
-            }
             if !content.points.isEmpty { PointList(points: content.points, theme: theme) }
             if !content.steps.isEmpty { StepList(steps: content.steps, theme: theme) }
             progress(content.progress, theme: theme)
@@ -101,6 +107,17 @@ public struct ScreenView: View {
                     .padding(.top, Spacing.hair)
             }
             if !content.notes.isEmpty { notes(content.notes, theme: theme) }
+            if let reveal = content.reveal {
+                Button {
+                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: reveal.folder, isDirectory: true)])
+                } label: {
+                    Label(reveal.label, systemImage: "folder").underline()
+                }
+                .buttonStyle(.plain)
+                .font(Typography.labelStrong)
+                .foregroundStyle(theme.accent)
+                .padding(.top, -Spacing.hair)
+            }
         }
         .fixedSize(horizontal: false, vertical: true)
         .textSelection(.enabled)
