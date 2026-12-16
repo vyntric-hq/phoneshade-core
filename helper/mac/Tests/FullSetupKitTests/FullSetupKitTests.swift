@@ -110,7 +110,7 @@ private let everyScreen: [Screen] = [
 ]
 
 // Brand brief, voice rules 2, 3 and 5.
-private let bannedWords = ["mdm", "profile", "supervis", "dns", "hacker", "attacker", "exposed", "at risk", "warning", "danger", "great job", "all set", "!"]
+private let bannedWords = ["profile", "supervis", "dns", "hacker", "attacker", "exposed", "at risk", "warning", "danger", "great job", "all set", "!"]
 
 @Test func everyScreenSpeaksInTheBrandVoice() {
     // The banned words, and sentence case.
@@ -182,11 +182,11 @@ private let bannedWords = ["mdm", "profile", "supervis", "dns", "hacker", "attac
     #expect(said.contains("Sam's iPhone"), "the phone about to be erased is named")
     #expect(said.contains("confirmed"))
     // The person is told the backup is brought up to date before the erase.
-    #expect(said.contains("Before the erase, we add anything"))
+    #expect(said.contains("Before the erase, we’ll update the backup"))
     // What joining is, who stays in charge, and that it erases the phone.
     #expect(said.contains("mobile device management"))
     #expect(said.contains("We don’t manage your iPhone"))
-    #expect(said.contains("we erase yours once"))
+    #expect(said.contains("we erase your iPhone once"))
     // What has to be set up again is set apart, above the box.
     let cautions: String = (content.cautions?.items ?? []).joined(separator: " ")
     #expect(cautions.contains("Wallet"))

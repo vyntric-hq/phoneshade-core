@@ -107,17 +107,6 @@ public struct ScreenView: View {
                     .padding(.top, Spacing.hair)
             }
             if !content.notes.isEmpty { notes(content.notes, theme: theme) }
-            if let reveal = content.reveal {
-                Button {
-                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: reveal.folder, isDirectory: true)])
-                } label: {
-                    Label(reveal.label, systemImage: "folder").underline()
-                }
-                .buttonStyle(.plain)
-                .font(Typography.labelStrong)
-                .foregroundStyle(theme.accent)
-                .padding(.top, -Spacing.hair)
-            }
         }
         .fixedSize(horizontal: false, vertical: true)
         .textSelection(.enabled)
@@ -184,7 +173,18 @@ public struct ScreenView: View {
     /// choice beside it.
     private func buttons(_ content: Content, theme: Theme) -> some View {
         HStack(spacing: Spacing.snug) {
-            Spacer(minLength: 0)
+            // Beside the buttons, so it costs the words no room and never scrolls away.
+            if let reveal = content.reveal {
+                Button {
+                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: reveal.folder, isDirectory: true)])
+                } label: {
+                    Label(reveal.label, systemImage: "folder").underline()
+                }
+                .buttonStyle(.plain)
+                .font(Typography.labelStrong)
+                .foregroundStyle(theme.accent)
+            }
+            Spacer(minLength: Spacing.snug)
             if let secondary = content.secondary {
                 Button(secondary.label) { send(secondary.action, typed) }
                     .buttonStyle(ShadeButtonStyle(theme: theme, prominent: false))

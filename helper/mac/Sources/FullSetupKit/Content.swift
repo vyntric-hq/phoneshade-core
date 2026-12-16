@@ -68,7 +68,7 @@ public struct Content: Equatable, Sendable {
     /// What the person has to accept before going on: set apart and at full size, above
     /// the box they tick.
     public var cautions: Cautions?
-    /// A folder on this Mac the person can ask to see, offered under the notes that mention it.
+    /// A folder on this Mac the person can ask to see, offered beside the buttons.
     public var reveal: Reveal?
     /// Good to know, but not what the screen is about: set smaller, below a rule.
     public var notes: [String] = []
@@ -146,10 +146,10 @@ public struct Content: Equatable, Sendable {
             }
 
         case .welcome:
-            title = "Your iPhone’s strongest privacy settings"
+            title = "Phone Shade Advanced Protection"
             paragraphs = [
                 "Apple keeps 40 of its strongest privacy settings for iPhones that are set up for a mobile device management server directly after a clean iOS install. Advanced protection handles this for you.",
-                "It’s made for people with more riding on their iPhone than most: confidential work, say, or a life in the public eye. Some of what you get:",
+                "It’s made for people with more riding on their iPhone than most: confidential work, privacy focus, or a life in the public eye. Some of what you get:",
             ]
             points = [
                 "**Only App Store apps.** Every app has been through Apple’s review. Tampered apps usually come from a link or a website, and those can’t be installed.",
@@ -252,23 +252,19 @@ public struct Content: Equatable, Sendable {
             let phone = phoneName.isEmpty ? "your iPhone" : "**\(phoneName)**"
             paragraphs = [
                 copy == .thisMac
-                    ? "We’ve made a standard backup of \(phone) and confirmed your password opens it. Before the erase, we add anything that’s changed since."
+                    ? "We’ve made a standard backup of \(phone) and confirmed your password opens it. Before the erase, we’ll update the backup with anything that’s changed since it was made."
                     : "The iCloud backup of \(phone) is less than an hour old. We confirmed it a moment ago.",
-                "Phone Shade changes settings through mobile device management. Apple unlocks 40 of them only when an iPhone is set up for it right after a clean iOS install. So we erase yours once, set it up, and restore everything from the backup.",
-                "We run the server. We don’t manage your iPhone: you’re in control, through the Phone Shade app and website, and you can leave whenever you like.",
+                "Phone Shade changes settings through mobile device management (MDM). Apple only unlocks 40 advanced settings when an iPhone is associated with an MDM server right after a clean iOS install. So we erase your iPhone once, set up MDM, and restore everything from the backup.",
+                "We provide you with a hosted MDM server. We don’t manage your iPhone: you’re in control, through the Phone Shade app and website, and you can leave whenever you like.",
             ]
             if let backupFolder {
                 reveal = Reveal(label: "Show the backup in Finder", folder: backupFolder)
             }
-            cautions = Cautions(heading: "What doesn’t come back by itself", items: [
+            cautions = Cautions(heading: "What doesn’t come back by itself after the restore", items: [
                 "**Apple Wallet and Face ID.** You add your cards and set up Face ID again.",
                 "**Banking and sign-in apps.** Some ask you to sign in or set up again.",
             ])
-            notes = [
-                backupFolder == nil
-                    ? "Once it starts, let it run to the end."
-                    : "Finder restores backups kept in **~/Library/Application Support/MobileSync/Backup**.",
-            ]
+            if backupFolder == nil { notes = ["Once it starts, let it run to the end."] }
             agreement = "I understand the above, including the erase, and want to go ahead."
             primary = Button(label: "Protect my iPhone", action: .erase)
             secondary = Button(label: "Not now", action: .quit)
