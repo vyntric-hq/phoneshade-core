@@ -180,7 +180,7 @@ private let bannedWords = ["mdm", "profile", "supervis", "dns", "hacker", "attac
     #expect(content.primary?.action == .erase)
     #expect(content.title == "Ready to protect Sam's iPhone?")
     let said = content.paragraphs.joined(separator: " ")
-    #expect(said.contains("verified"))
+    #expect(said.contains("confirmed"))
     // The person is told the backup is brought up to date before the erase.
     #expect(said.contains("Anything new"))
     // What joining is, who stays in charge, and that it erases the phone.

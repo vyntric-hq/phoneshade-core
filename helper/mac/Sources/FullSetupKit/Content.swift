@@ -163,7 +163,7 @@ public struct Content: Equatable, Sendable {
             paragraphs = ["Same photos, messages and apps, now with privacy settings a standard setup can’t switch on. This Mac does the work, in four steps."]
             steps = [
                 copy == .thisMac
-                    ? "**Back up.** This Mac makes a complete backup of your iPhone and verifies that nothing is missing."
+                    ? "**Back up.** This Mac makes a complete backup of your iPhone, then confirms it finished and opens with your password."
                     : "**Back up.** Your iPhone makes a fresh iCloud backup, and this Mac confirms it’s there.",
                 "**Protect.** Your iPhone is erased and, as it starts fresh, prepared for Phone Shade’s mobile device management server. Apple keeps 40 of its strongest settings for an iPhone that starts this way, such as App Store apps only, passwords that stay on your iPhone, and remote control switched off.",
                 copy == .thisMac
@@ -247,7 +247,7 @@ public struct Content: Equatable, Sendable {
             title = phoneName.isEmpty ? "Ready to protect your iPhone?" : "Ready to protect \(phoneName)?"
             paragraphs = [
                 copy == .thisMac
-                    ? "Your backup is complete and verified. Anything new since then is added to it first."
+                    ? "Your backup finished, and this Mac has confirmed it opens with your password. Anything new since then is added to it first."
                     : "Your iCloud backup is less than an hour old. This Mac confirmed it a moment ago.",
                 "Phone Shade applies its settings through mobile device management, Apple’s own way of sending settings to an iPhone. We run the server. We don’t manage your iPhone: you’re in control, and you manage it through the Phone Shade app and website. You can leave whenever you like.",
                 "Apple makes its strongest settings available only when an iPhone is erased and prepared for mobile device management as it starts up again. So your iPhone is erased once, and everything is restored from the backup straight afterwards.",
