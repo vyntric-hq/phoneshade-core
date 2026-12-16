@@ -125,12 +125,13 @@ public struct Content: Equatable, Sendable {
             case .findMyOn:
                 title = "Switch off Find My for now"
                 paragraphs = [
-                    "An iPhone can’t be erased while Find My is on. On your iPhone, go to **Settings › your name › Find My › Find My iPhone** and switch it off. Don’t worry about switching it back on: Phone Shade walks you through it at the end.",
-                    "If your iPhone shows **Security Delay** and asks you to wait an hour, that’s Stolen Device Protection doing its job. Come back when the hour is up. We’ll remember where you were.",
+                    "An iPhone can’t be erased while Find My is on. On your iPhone, go to **Settings › your name › Find My › Find My iPhone** and switch it off.",
+                    "If it won’t switch off, Stolen Device Protection is on. Switch that off first, in **Settings › Face ID & Passcode › Stolen Device Protection**. Your iPhone may show **Security Delay** and make you wait an hour before it lets you. Come back when the hour is up. We’ll remember where you were.",
+                    "You switch both back on at the end, and Phone Shade walks you through it.",
                 ]
             case .findMyCannotBeChecked:
                 title = "Is Find My switched off?"
-                paragraphs = ["We can’t tell from here. On your iPhone, look in **Settings › your name › Find My › Find My iPhone** and switch it off if it’s on."]
+                paragraphs = ["We can’t tell from here. On your iPhone, look in **Settings › your name › Find My › Find My iPhone** and switch it off if it’s on.", "If it won’t switch off, switch off **Settings › Face ID & Passcode › Stolen Device Protection** first. Your iPhone may make you wait an hour for that."]
                 primary = Button(label: "It’s off", action: .findMyIsOff)
             case .batteryLow:
                 title = "Your iPhone needs a bit more charge"
@@ -177,7 +178,7 @@ public struct Content: Equatable, Sendable {
             cautions = Cautions(heading: "Worth knowing before you start", items: [
                 "**Apple Wallet and Face ID** need setting up again afterwards.",
                 "**Some banking apps** ask you to sign in again.",
-                "**Find My** is switched off for the setup. You switch it back on at the end.",
+                "**Find My** is switched off for the setup, and so is Stolen Device Protection if you use it. You switch them back on at the end.",
                 "**Have a cable and some time.** Your iPhone stays plugged into this Mac throughout. Most of it runs without you.",
             ] + [
                 "**We ask once more** before anything is erased.",
@@ -320,7 +321,7 @@ public struct Content: Equatable, Sendable {
                 steps = [
                     "Open **Phone Shade** to finish.",
                     "Switch Find My back on when Phone Shade asks you to.",
-                    "Add your Wallet cards and Face ID again.",
+                    "Add your Wallet cards and Face ID again, then switch Stolen Device Protection back on if you use it.",
                 ]
                 stage = .finish
                 shade = 1
@@ -334,7 +335,7 @@ public struct Content: Equatable, Sendable {
                     "Restoring from the backup undid it.",
                     "Phone Shade keeps working the way it did. Tell us at [support@phoneshade.app](mailto:support@phoneshade.app) and we’ll look into it.",
                 ]
-                notes = ["Find My is off for now, and Wallet cards and Face ID need adding again. Switch Find My back on in **Settings › your name › Find My**."]
+                notes = ["Find My is off for now, and Wallet cards and Face ID need adding again. Switch Find My back on in **Settings › your name › Find My**, then Stolen Device Protection, if you use it, once Face ID is set up."]
             }
             if let backupFolder {
                 notes.append("The backup of your iPhone is still on this Mac, in **\(Self.shortPath(backupFolder))**.")

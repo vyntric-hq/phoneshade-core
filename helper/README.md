@@ -158,7 +158,7 @@ Every call to the phone has a time limit (`setup.Limits`) and a defined result w
 - The backup keybag layout against a real protected backup (there was none on this Mac).
 - Recognising Activation Lock from Apple's activation reply (`looksActivationLocked` is a guess; a miss shows as a plain "try again").
 - That the erase keeps an eSIM (go-ios sends `PreserveDataPlan`).
-- Stolen Device Protection cannot be read from a computer. If it is on, the phone itself tells the person to wait an hour before Find My can be turned off; the window explains that.
+- Stolen Device Protection cannot be read from a computer. If it is on, Find My cannot be switched off until Stolen Device Protection is (first real phone, 2026-12-16), and away from a familiar place the phone makes the person wait an hour first; the window says both.
 
 **Not verified: needs another Mac**
 
