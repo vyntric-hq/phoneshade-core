@@ -148,13 +148,13 @@ public struct Content: Equatable, Sendable {
         case .welcome:
             title = "Your iPhone’s strongest privacy settings"
             paragraphs = [
-                "Apple keeps 40 of its strongest privacy settings for iPhones that start fresh with a mobile device management server. Advanced protection sets yours up that way.",
+                "Apple keeps 40 of its strongest privacy settings for iPhones that are set up for a mobile device management server directly after a clean iOS install. Advanced protection handles this for you.",
                 "It’s made for people with more riding on their iPhone than most: confidential work, say, or a life in the public eye. Some of what you get:",
             ]
             points = [
                 "**Only App Store apps.** Every app has been through Apple’s review. Tampered apps usually come from a link or a website, and those can’t be installed.",
                 "**Your passwords stay put.** They can’t be shared to another device, and Face ID confirms it’s you before one is filled in.",
-                "**Only the person holding it controls it.** Remote control is off, on FaceTime calls and from a Mac. A caller who asks to take over your screen “to help” has nothing to ask for.",
+                "**No remote control.** It’s off on FaceTime calls and from a Mac. A caller who asks to take over your screen “to help” has nothing to ask for.",
                 "**Phone Shade does more for you.** It switches Bluetooth off when you’re not using it, so beacons in shops can’t pick up your iPhone. You can also turn Apple’s AI features off one by one.",
             ]
             notes = ["Your level decides how many of these are on. Maximum uses the most."]
@@ -163,7 +163,7 @@ public struct Content: Equatable, Sendable {
 
         case .plan(let copy):
             title = "Your iPhone comes back the way you left it"
-            paragraphs = ["Same photos, messages and apps, now with privacy settings a standard setup can’t switch on. We’ll set it up for you from this app, in four steps."]
+            paragraphs = ["Same photos, messages and apps, now with privacy settings a standard Phone Shade setup can’t switch on. We’ll set it up for you from this app, in four steps."]
             steps = [
                 copy == .thisMac
                     ? "**Back up.** We make a complete backup of your iPhone on this Mac."
@@ -254,7 +254,7 @@ public struct Content: Equatable, Sendable {
                 copy == .thisMac
                     ? "We’ve made a standard backup of \(phone) and confirmed your password opens it. Before the erase, we add anything that’s changed since."
                     : "The iCloud backup of \(phone) is less than an hour old. We confirmed it a moment ago.",
-                "Phone Shade changes settings through mobile device management. Apple only allows the strongest ones on an iPhone that starts out prepared for it, so we erase yours once, prepare it, and restore everything from the backup.",
+                "Phone Shade changes settings through mobile device management. Apple unlocks 40 of them only when an iPhone is set up for it right after a clean iOS install. So we erase yours once, set it up, and restore everything from the backup.",
                 "We run the server. We don’t manage your iPhone: you’re in control, through the Phone Shade app and website, and you can leave whenever you like.",
             ]
             if let backupFolder {
