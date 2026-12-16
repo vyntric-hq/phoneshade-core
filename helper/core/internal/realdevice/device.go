@@ -14,6 +14,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"strings"
 	"time"
@@ -183,13 +184,13 @@ func readFacts(id setup.PhoneID) (setup.Facts, error) {
 			facts.LastCloudBackup = t
 		}
 	}
-	if x, ok := domain("com.apple.purplebuddy", "SetupState"); ok {
-		if s, ok := x.(string); ok {
-			facts.SetupFinished = setup.TriOf(s == "SetupDone" || s == "SetupFinished")
-		}
-	}
-	if !facts.Activated {
-		facts.SetupFinished = setup.No
+	done, _ := domain("com.apple.purplebuddy", "SetupDone")
+	state, _ := domain("com.apple.purplebuddy", "SetupState")
+	facts.SetupFinished = setupFinished(facts.Activated, done, state)
+	if facts.SetupFinished != setup.Yes {
+		// Stderr only: what the phone actually said, for whoever is working
+		// out why a phone in use was not recognised as one.
+		slog.Warn("setup state not read as finished", "activation", v.ActivationState, "SetupDone", done, "SetupState", state)
 	}
 
 	mc, err := mcinstall.New(e)
@@ -347,3 +348,22 @@ func zoneName(readlink func(string) (string, error)) string {
 }
 
 var errNoBackup = errors.New("no finished backup of this phone here")
+
+// setupFinished is whether the phone is past its setup screens, from what its
+// setup app records. Only a plain answer counts as one: SetupDone is a yes or
+// a no, and so is a phone that is not activated. A SetupState this code does
+// not know says nothing either way, so it is "unknown" and never "no": a wrong
+// "no" turns away a phone that is in use, while "unknown" only means the
+// person is asked to say when the Home Screen is back.
+func setupFinished(activated bool, done, state any) setup.Tri {
+	if !activated {
+		return setup.No
+	}
+	if b, ok := done.(bool); ok {
+		return setup.TriOf(b)
+	}
+	if s, ok := state.(string); ok && (s == "SetupDone" || s == "SetupFinished") {
+		return setup.Yes
+	}
+	return setup.Unknown
+}
