@@ -158,6 +158,7 @@ Every call to the phone has a time limit (`setup.Limits`) and a defined result w
 - The backup keybag layout against a real protected backup (there was none on this Mac).
 - Recognising Activation Lock from Apple's activation reply (`looksActivationLocked` is a guess; a miss shows as a plain "try again").
 - That the erase keeps an eSIM (go-ios sends `PreserveDataPlan`).
+- Lockdown Mode and Stolen Device Protection cannot be read from a computer, so after Start the person is asked once which are on (`ask_phone_settings`). Lockdown Mode has to be off for the whole setup: Apple does not let an iPhone in it be supervised or enrolled; the flow waits on the person's word that it is off (`lockdown_mode_on`). The answers, and whether Find My was seen on, are kept in saved progress (`switched_off`) and sent with every pause and the end, so the last screen lists exactly what to switch back on, in the order it has to be done. Not yet seen on a real phone: whether a cabled, unlocked iPhone in Lockdown Mode can be read or backed up at all, and whether a restore brings Lockdown Mode back.
 - Stolen Device Protection cannot be read from a computer. If it is on, Find My cannot be switched off until Stolen Device Protection is (first real phone, 2026-12-16), and away from a familiar place the phone makes the person wait an hour first; the window says both.
 
 **Not verified: needs another Mac**

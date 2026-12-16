@@ -64,13 +64,13 @@ func TestNothingBeginsUntilAsked(t *testing.T) {
 		t.Fatalf("method %q, want local", paused.Method)
 	}
 	// The pretend phone's backups have no password yet.
-	c.wantPause("", setup.ReasonBackupNotProtected, "run", "--begin")
+	c.wantPause("", setup.ReasonBackupNotProtected, "run", "--begin", "--answer-settings")
 }
 
 func TestEraseHappensOnlyWithTheFlagNamingThePhone(t *testing.T) {
 	c := cli{t, t.TempDir()}
 	c.wantPause("", setup.ReasonReadyToBegin, "run")
-	paused := c.wantPause("hunter2\n", setup.ReasonConfirmErase, "run", "--begin", "--password-stdin", "--set-password")
+	paused := c.wantPause("hunter2\n", setup.ReasonConfirmErase, "run", "--begin", "--answer-settings", "--password-stdin", "--set-password")
 	if paused.Backup == nil || paused.Backup.Local == nil {
 		t.Fatalf("the erase question does not say where the copy is: %+v", paused)
 	}
@@ -90,7 +90,7 @@ func TestEraseHappensOnlyWithTheFlagNamingThePhone(t *testing.T) {
 	}
 
 	// Begin again and go all the way.
-	c.wantPause("hunter2\n", setup.ReasonConfirmErase, "run", "--begin", "--password-stdin")
+	c.wantPause("hunter2\n", setup.ReasonConfirmErase, "run", "--begin", "--answer-settings", "--password-stdin")
 	code, events := c.run("hunter2\n", "run", "--password-stdin", "--erase-phone", id)
 	last := events[len(events)-1]
 	if code != exitFinished || last.Type != setup.EventFinished || last.Outcome != setup.OutcomeSupervised {
@@ -126,7 +126,7 @@ func TestICloudAndLostScenariosThroughTheCommandLine(t *testing.T) {
 	if paused.Method != setup.MethodICloud {
 		t.Fatalf("method %q, want icloud", paused.Method)
 	}
-	_, events := c.run("", "run", "--begin")
+	_, events := c.run("", "run", "--begin", "--answer-settings")
 	id := phoneID(events)
 	c.wantPause("", setup.ReasonRestoreOnPhone, "run", "--erase-phone", id)
 	if code, _ := c.run("", "start-over"); code != exitError {
@@ -138,7 +138,7 @@ func TestICloudAndLostScenariosThroughTheCommandLine(t *testing.T) {
 	}
 
 	lost := cli{t, t.TempDir()}
-	lost.wantPause("pw\n", setup.ReasonConfirmErase, "run", "--fake-scenario", "lost", "--begin", "--password-stdin", "--set-password")
+	lost.wantPause("pw\n", setup.ReasonConfirmErase, "run", "--fake-scenario", "lost", "--begin", "--answer-settings", "--password-stdin", "--set-password")
 	code, events = lost.run("pw\n", "run", "--password-stdin", "--erase-phone", id)
 	if last := events[len(events)-1]; code != exitFinished || last.Outcome != setup.OutcomeSupervisionLost {
 		t.Fatalf("exit %d, last %+v; want supervision_lost reported", code, last)
@@ -185,7 +185,7 @@ func TestSecondHelperIsRefusedWhileOneIsRunning(t *testing.T) {
 
 func TestRemoveCopiesIsRefusedWhileTheCopyIsTheWayBack(t *testing.T) {
 	c := cli{t, t.TempDir()}
-	c.wantPause("pw\n", setup.ReasonConfirmErase, "run", "--begin", "--password-stdin", "--set-password")
+	c.wantPause("pw\n", setup.ReasonConfirmErase, "run", "--begin", "--answer-settings", "--password-stdin", "--set-password")
 	if code, _ := c.run("", "remove-copies"); code != exitError {
 		t.Fatalf("remove-copies mid-flow: exit %d, want refusal", code)
 	}
@@ -233,5 +233,15 @@ func TestPretendPhoneKeepsFindMyOnUntilItHasBeenAskedAbout(t *testing.T) {
 		if facts, err := device.Facts(ctx, id); err != nil || facts.FindMy != want {
 			t.Fatalf("run %d: Find My = %v, err %v; want %v", run+1, facts.FindMy, err, want)
 		}
+	}
+}
+
+func TestTheAnswersAboutPhoneSettingsArriveAsFlags(t *testing.T) {
+	c := cli{t, t.TempDir()}
+	c.wantPause("", setup.ReasonAskPhoneSettings, "run", "--begin")
+	c.wantPause("", setup.ReasonLockdownModeOn, "run", "--answer-settings", "--lockdown-mode-on")
+	c.wantPause("", setup.ReasonBackupNotProtected, "run", "--lockdown-mode-is-off")
+	if code, _ := c.run("", "run", "--lockdown-mode-on"); code == 0 {
+		t.Fatal("an answer without --answer-settings was accepted")
 	}
 }

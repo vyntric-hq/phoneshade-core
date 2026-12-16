@@ -87,6 +87,10 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 		method      = fs.String("method", "auto", `where the phone's copy is kept: "auto", "icloud" or "local"`)
 		begin       = fs.Bool("begin", false, "start the setup")
 		findMyOff   = fs.Bool("find-my-is-off", false, "the person says Find My is off (used only when the phone cannot be asked)")
+		answered    = fs.Bool("answer-settings", false, "the person has said which of Lockdown Mode and Stolen Device Protection are on (see the next two)")
+		hasLockdown = fs.Bool("lockdown-mode-on", false, "with --answer-settings: the person says Lockdown Mode is on")
+		hasSDP      = fs.Bool("stolen-device-protection-on", false, "with --answer-settings: the person says Stolen Device Protection is on")
+		lockdownOff = fs.Bool("lockdown-mode-is-off", false, "the person says they have switched Lockdown Mode off")
 		restored    = fs.Bool("restored-on-phone", false, "the person says the phone is back on its Home Screen (used only when the phone cannot be asked)")
 		erasePhone  = fs.String("erase-phone", "", "ERASE the phone with this ID once its copy has been checked")
 		passwordIn  = fs.Bool("password-stdin", false, "read the backup password from the first line of standard input")
@@ -186,7 +190,12 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 
 	req := setup.Request{
 		Begin: *begin, FindMyIsOff: *findMyOff, RestoredOnPhone: *restored,
-		ConfirmErase: setup.PhoneID(*erasePhone),
+		ConfirmErase: setup.PhoneID(*erasePhone), LockdownModeIsOff: *lockdownOff,
+	}
+	if *answered {
+		req.Settings = &setup.PhoneSettings{LockdownMode: *hasLockdown, StolenDeviceProtection: *hasSDP}
+	} else if *hasLockdown || *hasSDP {
+		return fail(errors.New("--lockdown-mode-on and --stolen-device-protection-on need --answer-settings"))
 	}
 	switch *method {
 	case "auto":

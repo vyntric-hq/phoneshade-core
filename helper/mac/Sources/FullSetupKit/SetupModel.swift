@@ -60,6 +60,11 @@ public final class SetupModel {
             run()
         case .findMyIsOff:
             run { $0.findMyIsOff = true }
+        case .answerSettings(let on):
+            guard screen == .askSettings else { return }
+            run { $0.settingsOn = on }
+        case .lockdownModeIsOff:
+            run { $0.lockdownModeIsOff = true }
         case .keepCopyOnThisMac:
             method = CopyPlace.thisMac.rawValue
             run()
@@ -111,8 +116,8 @@ public final class SetupModel {
             do {
                 for try await event in runner.run(invocation) {
                     guard let self, !Task.isCancelled else { return }
-                    if event.type == "copies_removed", case .done(let ending, _) = self.screen {
-                        self.screen = .done(ending, backupFolder: nil)
+                    if event.type == "copies_removed", case .done(let ending, _, let switchBackOn) = self.screen {
+                        self.screen = .done(ending, backupFolder: nil, switchBackOn: switchBackOn)
                     }
                     if let next = self.reducer.screen(after: event) {
                         self.screen = next

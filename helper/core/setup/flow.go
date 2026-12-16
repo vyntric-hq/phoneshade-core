@@ -100,6 +100,11 @@ type Request struct {
 	// FindMyIsOff is the person saying Find My is off, used only when the
 	// helper cannot read it from the phone.
 	FindMyIsOff bool
+	// Settings is the person's answer about the two settings the helper
+	// cannot read. Nil until they have answered.
+	Settings *PhoneSettings
+	// LockdownModeIsOff is the person saying they have switched it off.
+	LockdownModeIsOff bool
 	// ConfirmErase names the phone the person has agreed to erase. The
 	// erase is sent only when it matches the flow's phone.
 	ConfirmErase PhoneID
@@ -112,6 +117,12 @@ type Request struct {
 	// Screen after restoring from iCloud, used only when the helper
 	// cannot see that for itself.
 	RestoredOnPhone bool
+}
+
+// PhoneSettings is which of the settings no computer can read are on.
+type PhoneSettings struct {
+	LockdownMode           bool
+	StolenDeviceProtection bool
 }
 
 // Result is how a run ended: finished (Outcome set) or paused (Pause set).
@@ -176,7 +187,7 @@ func (f *Flow) Run(ctx context.Context, req Request) (Result, error) {
 			if err := f.save(&st); err != nil {
 				return Result{}, err
 			}
-			f.send(Event{Type: EventPaused, Step: step, Method: st.Method, Pause: pause, Backup: st.Backup})
+			f.send(Event{Type: EventPaused, Step: step, Method: st.Method, Pause: pause, Backup: st.Backup, SwitchedOff: st.SwitchedOff.asked()})
 			return Result{Pause: pause}, nil
 		}
 		if err := f.save(&st); err != nil {
@@ -184,7 +195,7 @@ func (f *Flow) Run(ctx context.Context, req Request) (Result, error) {
 		}
 		f.send(Event{Type: EventStepFinished, Step: step, Method: st.Method})
 	}
-	f.send(Event{Type: EventFinished, Step: StepDone, Method: st.Method, Outcome: st.Outcome, Backup: st.Backup})
+	f.send(Event{Type: EventFinished, Step: StepDone, Method: st.Method, Outcome: st.Outcome, Backup: st.Backup, SwitchedOff: st.SwitchedOff.asked()})
 	return Result{Outcome: st.Outcome}, nil
 }
 
@@ -300,8 +311,27 @@ func (f *Flow) check(ctx context.Context, st *State, req Request) (*Pause, error
 
 	// What the person has to do to their phone comes after they have read
 	// what full setup is and chosen to start, never before.
+	off := &st.SwitchedOff
+	if req.Settings != nil && off.AskedAt.IsZero() {
+		off.AskedAt = f.clock.Now()
+		off.LockdownMode = req.Settings.LockdownMode
+		off.StolenDeviceProtection = req.Settings.StolenDeviceProtection
+	}
+	if off.AskedAt.IsZero() {
+		return &Pause{Reason: ReasonAskPhoneSettings}, nil
+	}
+	if off.LockdownMode {
+		if req.LockdownModeIsOff && off.LockdownModeOffSaidAt.IsZero() {
+			off.LockdownModeOffSaidAt = f.clock.Now()
+		}
+		if off.LockdownModeOffSaidAt.IsZero() {
+			return &Pause{Reason: ReasonLockdownModeOn}, nil
+		}
+	}
 	if req.FindMyIsOff && st.FindMyOffSaidAt.IsZero() {
 		st.FindMyOffSaidAt = f.clock.Now()
+		// Whether it was on cannot be known here, so the end reminds.
+		off.FindMy = true
 	}
 	if pause := f.findMyPause(facts, st); pause != nil {
 		return pause, nil
@@ -332,6 +362,9 @@ func spaceNeeded(used uint64) uint64 {
 func (f *Flow) findMyPause(facts Facts, st *State) *Pause {
 	switch facts.FindMy {
 	case Yes:
+		// Wherever it is seen on, the person is about to switch it off for
+		// the setup, and the end reminds them to switch it back on.
+		st.SwitchedOff.FindMy = true
 		return &Pause{Reason: ReasonFindMyOn}
 	case No:
 		return nil

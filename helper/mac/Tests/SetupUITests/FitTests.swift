@@ -11,7 +11,10 @@ private let fullestScreens: [(String, Screen)] = [
     ("welcome", .welcome(.thisMac)),
     ("plan, backup on this Mac", .plan(.thisMac)),
     ("plan, iCloud", .plan(.iCloud)),
-    ("find my", .blocked(.findMyOn)),
+    ("the two questions", .askSettings),
+    ("lockdown mode", .blocked(.lockdownModeOn)),
+    ("find my", .blocked(.findMyOn())),
+    ("find my, after stolen device protection", .blocked(.findMyOn(stolenDeviceProtection: true))),
     ("new password", .password(.choose)),
     ("protect, backup on this Mac", .confirmErase(
         phoneName: "Samantha’s iPhone 17 Pro Max", copy: .thisMac,
@@ -21,6 +24,14 @@ private let fullestScreens: [(String, Screen)] = [
     ("done, backup still here", .done(
         .fullSetupOn,
         backupFolder: "/Users/samantha/Library/Application Support/Phone Shade/Full Setup/Copies/00008140-000A1C2E3F4B801C")),
+    ("done, everything to switch back on", .done(
+        .fullSetupOn,
+        backupFolder: "/Users/samantha/Library/Application Support/Phone Shade/Full Setup/Copies/00008140-000A1C2E3F4B801C",
+        switchBackOn: .init(findMy: true, stolenDeviceProtection: true, lockdownMode: true))),
+    ("did not stay, everything to switch back on", .done(
+        .didNotStay,
+        backupFolder: "/Users/samantha/Library/Application Support/Phone Shade/Full Setup/Copies/00008140-000A1C2E3F4B801C",
+        switchBackOn: .init(findMy: true, stolenDeviceProtection: true, lockdownMode: true))),
     ("did not stay", .done(
         .didNotStay,
         backupFolder: "/Users/samantha/Library/Application Support/Phone Shade/Full Setup/Copies/00008140-000A1C2E3F4B801C")),

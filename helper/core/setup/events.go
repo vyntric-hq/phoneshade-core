@@ -34,15 +34,20 @@ const (
 	ReasonManagedBySomeoneElse Reason = "managed_by_someone_else"
 	ReasonPhoneNotSetUp        Reason = "phone_not_set_up"
 	ReasonOSTooOld             Reason = "ios_too_old"
-	ReasonFindMyOn             Reason = "find_my_on"
-	ReasonFindMyUnknown        Reason = "find_my_unknown"
-	ReasonBatteryLow           Reason = "battery_low"
-	ReasonCloudBackupOff       Reason = "icloud_backup_off"
-	ReasonBackupNotProtected   Reason = "backup_not_protected"
-	ReasonComputerStorageLow   Reason = "computer_storage_low"
+	// Lockdown Mode is on, by the person's own answer: an iPhone in it cannot
+	// be prepared for management or enrolled.
+	ReasonLockdownModeOn     Reason = "lockdown_mode_on"
+	ReasonFindMyOn           Reason = "find_my_on"
+	ReasonFindMyUnknown      Reason = "find_my_unknown"
+	ReasonBatteryLow         Reason = "battery_low"
+	ReasonCloudBackupOff     Reason = "icloud_backup_off"
+	ReasonBackupNotProtected Reason = "backup_not_protected"
+	ReasonComputerStorageLow Reason = "computer_storage_low"
 
 	// Waiting for the person.
-	ReasonReadyToBegin         Reason = "ready_to_begin"
+	ReasonReadyToBegin Reason = "ready_to_begin"
+	// Two settings no computer can read: the person says which are on.
+	ReasonAskPhoneSettings     Reason = "ask_phone_settings"
 	ReasonBackupPasswordNeeded Reason = "backup_password_needed"
 	ReasonBackupPasswordWrong  Reason = "backup_password_wrong"
 	ReasonCloudBackupStale     Reason = "icloud_backup_stale"
@@ -85,6 +90,8 @@ type Event struct {
 	Pause    *Pause        `json:"pause,omitempty"`
 	Outcome  Outcome       `json:"outcome,omitempty"`
 	Backup   *BackupRecord `json:"backup,omitempty"`
+	// SwitchedOff is on pauses and at the end, once the person has answered.
+	SwitchedOff *SwitchedOff `json:"switched_off,omitempty"`
 }
 
 // EventVersion is the version of the event format.

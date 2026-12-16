@@ -12,7 +12,10 @@ import SwiftUI
 
 let screens: [(String, Screen)] = [
     ("connect", .connect(.notConnected)),
-    ("find-my", .blocked(.findMyOn)),
+    ("ask-settings", .askSettings),
+    ("lockdown-mode", .blocked(.lockdownModeOn)),
+    ("find-my", .blocked(.findMyOn())),
+    ("find-my-sdp", .blocked(.findMyOn(stolenDeviceProtection: true))),
     ("welcome", .welcome(.thisMac)),
     ("plan-mac", .plan(.thisMac)),
     ("plan-icloud", .plan(.iCloud)),
@@ -25,6 +28,8 @@ let screens: [(String, Screen)] = [
     ("finishing", .working(.finishing, fraction: nil)),
     ("problem", .problem(.copyIsSafe(.thisMac))),
     ("done", .done(.fullSetupOn, backupFolder: NSHomeDirectory() + "/Library/Application Support/Phone Shade/Full Setup/Copies/00008140-000A1C2E3F4B801C")),
+    ("done-all-off", .done(.fullSetupOn, backupFolder: NSHomeDirectory() + "/Library/Application Support/Phone Shade/Full Setup/Copies/00008140-000A1C2E3F4B801C",
+                           switchBackOn: .init(findMy: true, stolenDeviceProtection: true, lockdownMode: true))),
     ("did-not-stay", .done(.didNotStay, backupFolder: nil)),
 ]
 

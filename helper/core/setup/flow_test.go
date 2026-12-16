@@ -134,7 +134,7 @@ func (r *rig) edit(id setup.PhoneID, change func(p *fakedevice.Phone)) {
 }
 
 var (
-	begin   = setup.Request{Begin: true, BackupPassword: password}
+	begin   = setup.Request{Begin: true, Settings: &setup.PhoneSettings{}, BackupPassword: password}
 	confirm = setup.Request{BackupPassword: password, ConfirmErase: phoneA}
 )
 
@@ -210,7 +210,7 @@ func TestICloudFlowWaitsForAFreshBackupAndForThePersonToRestore(t *testing.T) {
 	r.dev = fakedevice.New(cloudPhone(stale))
 
 	// iCloud is chosen because the helper can see it is on and has run.
-	res := r.run(setup.Request{Begin: true})
+	res := r.run(setup.Request{Begin: true, Settings: &setup.PhoneSettings{}})
 	r.wantPause(res, setup.ReasonCloudBackupStale, setup.StepBackup)
 	if r.store.st.Method != setup.MethodICloud {
 		t.Fatalf("method %q, want icloud", r.store.st.Method)
@@ -243,7 +243,7 @@ func TestICloudFlowWaitsForAFreshBackupAndForThePersonToRestore(t *testing.T) {
 func TestICloudRestoreNeedsThePersonsWordOnlyWhenThePhoneCannotSay(t *testing.T) {
 	r := newRig(t)
 	r.dev = fakedevice.New(cloudPhone(r.clock.now))
-	r.wantPause(r.run(setup.Request{Begin: true}), setup.ReasonConfirmErase, setup.StepErase)
+	r.wantPause(r.run(setup.Request{Begin: true, Settings: &setup.PhoneSettings{}}), setup.ReasonConfirmErase, setup.StepErase)
 	r.dev.Before(fakedevice.OpSupervise, func() error { return nil })
 	r.wantPause(r.run(setup.Request{ConfirmErase: phoneA}), setup.ReasonRestoreOnPhone, setup.StepRestore)
 
@@ -272,18 +272,18 @@ func TestChecksStopTheFlowBeforeAnythingHappens(t *testing.T) {
 		{"still on setup screens", func(_ *rig, p *fakedevice.Phone) { p.Facts.SetupFinished = setup.No }, begin, setup.ReasonPhoneNotSetUp, setup.StepCheck},
 		{"Find My on", func(_ *rig, p *fakedevice.Phone) { p.Facts.FindMy = setup.Yes }, begin, setup.ReasonFindMyOn, setup.StepCheck},
 		{"Find My on, person says off", func(_ *rig, p *fakedevice.Phone) { p.Facts.FindMy = setup.Yes },
-			setup.Request{Begin: true, BackupPassword: password, FindMyIsOff: true}, setup.ReasonFindMyOn, setup.StepCheck},
+			setup.Request{Begin: true, Settings: &setup.PhoneSettings{}, BackupPassword: password, FindMyIsOff: true}, setup.ReasonFindMyOn, setup.StepCheck},
 		{"Find My unreadable", func(_ *rig, p *fakedevice.Phone) { p.Facts.FindMy = setup.Unknown }, begin, setup.ReasonFindMyUnknown, setup.StepCheck},
 		{"battery low", func(_ *rig, p *fakedevice.Phone) { p.Facts.BatteryPercent = 12 }, begin, setup.ReasonBatteryLow, setup.StepCheck},
 		{"iCloud asked for but off", func(_ *rig, _ *fakedevice.Phone) {},
-			setup.Request{Begin: true, Method: setup.MethodICloud}, setup.ReasonCloudBackupOff, setup.StepCheck},
+			setup.Request{Begin: true, Settings: &setup.PhoneSettings{}, Method: setup.MethodICloud}, setup.ReasonCloudBackupOff, setup.StepCheck},
 		{"computer short of space", func(r *rig, p *fakedevice.Phone) { r.free = p.Facts.UsedBytes }, begin, setup.ReasonComputerStorageLow, setup.StepCheck},
 		{"backups not protected", func(_ *rig, p *fakedevice.Phone) {
 			p.BackupPassword, p.Facts.LocalBackupEncrypted = "", setup.No
-		}, setup.Request{Begin: true}, setup.ReasonBackupNotProtected, setup.StepBackup},
-		{"backup password not given", func(_ *rig, _ *fakedevice.Phone) {}, setup.Request{Begin: true}, setup.ReasonBackupPasswordNeeded, setup.StepBackup},
+		}, setup.Request{Begin: true, Settings: &setup.PhoneSettings{}}, setup.ReasonBackupNotProtected, setup.StepBackup},
+		{"backup password not given", func(_ *rig, _ *fakedevice.Phone) {}, setup.Request{Begin: true, Settings: &setup.PhoneSettings{}}, setup.ReasonBackupPasswordNeeded, setup.StepBackup},
 		{"backup password wrong", func(_ *rig, _ *fakedevice.Phone) {},
-			setup.Request{Begin: true, BackupPassword: "guess"}, setup.ReasonBackupPasswordWrong, setup.StepBackup},
+			setup.Request{Begin: true, Settings: &setup.PhoneSettings{}, BackupPassword: "guess"}, setup.ReasonBackupPasswordWrong, setup.StepBackup},
 		{"phone locked", func(r *rig, p *fakedevice.Phone) {
 			p.Trusted = false
 			r.dev.Edit(func(w *fakedevice.World) { w.TrustNeedsOwner = true })
@@ -336,7 +336,7 @@ func TestFindMyUnreadableTakesThePersonsWordAndRemembersIt(t *testing.T) {
 func TestUnprotectedBackupsAreProtectedWithThePersonsNewPassword(t *testing.T) {
 	p := fakedevice.OrdinaryPhone(phoneA, "")
 	r := newRig(t, p)
-	r.wantPause(r.run(setup.Request{Begin: true}), setup.ReasonBackupNotProtected, setup.StepBackup)
+	r.wantPause(r.run(setup.Request{Begin: true, Settings: &setup.PhoneSettings{}}), setup.ReasonBackupNotProtected, setup.StepBackup)
 	r.wantPause(r.run(setup.Request{NewBackupPassword: "new pass"}), setup.ReasonConfirmErase, setup.StepErase)
 	if got := r.phone(phoneA).BackupPassword; got != "new pass" {
 		t.Fatalf("backup password %q, want the new one", got)
@@ -361,7 +361,7 @@ func TestEraseNeedsConfirmationForThisVeryPhone(t *testing.T) {
 	for _, req := range []setup.Request{
 		{BackupPassword: password},
 		{BackupPassword: password, ConfirmErase: phoneB},
-		{BackupPassword: password, Begin: true, FindMyIsOff: true, RestoredOnPhone: true},
+		{BackupPassword: password, Begin: true, Settings: &setup.PhoneSettings{}, FindMyIsOff: true, RestoredOnPhone: true},
 	} {
 		r.wantPause(r.run(req), setup.ReasonConfirmErase, setup.StepErase)
 	}
@@ -407,7 +407,7 @@ func TestEraseRechecksTheWayBackAtTheLastMoment(t *testing.T) {
 	t.Run("iCloud backup gone stale while waiting", func(t *testing.T) {
 		r := newRig(t)
 		r.dev = fakedevice.New(cloudPhone(r.clock.now))
-		r.wantPause(r.run(setup.Request{Begin: true}), setup.ReasonConfirmErase, setup.StepErase)
+		r.wantPause(r.run(setup.Request{Begin: true, Settings: &setup.PhoneSettings{}}), setup.ReasonConfirmErase, setup.StepErase)
 		r.clock.now = r.clock.now.Add(3 * time.Hour) // the person went for lunch
 		r.wantPause(r.run(setup.Request{ConfirmErase: phoneA}), setup.ReasonCloudBackupStale, setup.StepBackup)
 		r.wantUntouched()
@@ -740,7 +740,7 @@ func TestThePersonCanChangeWhereTheCopyGoesUntilItIsMade(t *testing.T) {
 	r.edit(phoneA, func(p *fakedevice.Phone) { p.BackupPassword, p.Facts.LocalBackupEncrypted = password, setup.Yes })
 
 	// iCloud is chosen; its backup is stale; the person prefers this computer.
-	r.wantPause(r.run(setup.Request{Begin: true}), setup.ReasonCloudBackupStale, setup.StepBackup)
+	r.wantPause(r.run(setup.Request{Begin: true, Settings: &setup.PhoneSettings{}}), setup.ReasonCloudBackupStale, setup.StepBackup)
 	r.wantPause(r.run(setup.Request{Method: setup.MethodLocal}), setup.ReasonBackupPasswordNeeded, setup.StepBackup)
 	// And back again, having forgotten the password.
 	r.wantPause(r.run(setup.Request{Method: setup.MethodICloud}), setup.ReasonCloudBackupStale, setup.StepBackup)
@@ -842,7 +842,7 @@ func TestABackupDatedAheadOfThisMacsClockIsNotTrusted(t *testing.T) {
 	// That says nothing about how old it really is, so it is never "fresh".
 	r := newRig(t, nil...)
 	r.dev = fakedevice.New(cloudPhone(r.clock.now.Add(6 * 24 * time.Hour)))
-	r.wantPause(r.run(setup.Request{Begin: true}), setup.ReasonCloudBackupStale, setup.StepBackup)
+	r.wantPause(r.run(setup.Request{Begin: true, Settings: &setup.PhoneSettings{}}), setup.ReasonCloudBackupStale, setup.StepBackup)
 	if n := r.dev.Count(fakedevice.OpErase); n != 0 {
 		t.Fatalf("erased on a backup it could not date (%d)", n)
 	}
@@ -852,7 +852,7 @@ func TestProgressFromAnotherVersionStopsTheFlow(t *testing.T) {
 	r := newRig(t)
 	r.store.st = setup.State{Version: setup.StateVersion + 1, Step: setup.StepErase}
 	r.store.ok = true
-	if _, err := r.runCtx(context.Background(), setup.Request{Begin: true}); err == nil {
+	if _, err := r.runCtx(context.Background(), setup.Request{Begin: true, Settings: &setup.PhoneSettings{}}); err == nil {
 		t.Fatal("progress from another version was thrown away; it may record an erased phone")
 	}
 	if n := r.dev.Count(fakedevice.OpErase); n != 0 {
@@ -917,5 +917,80 @@ func TestAnotherOrganisationsPhoneKeepsItsSettingsFiles(t *testing.T) {
 	r.wantPause(r.run(setup.Request{}), setup.ReasonManagedBySomeoneElse, setup.StepCheck)
 	if n := r.dev.Count(fakedevice.OpRemoveProfile); n != 0 {
 		t.Fatalf("removed a profile from someone else's phone %d times", n)
+	}
+}
+
+func TestThePersonIsAskedOnceWhatTheHelperCannotRead(t *testing.T) {
+	r := newRig(t, fakedevice.OrdinaryPhone(phoneA, password))
+	// Starting alone is not an answer.
+	r.wantPause(r.run(setup.Request{Begin: true, BackupPassword: password}), setup.ReasonAskPhoneSettings, setup.StepCheck)
+	if last := r.events[len(r.events)-1]; last.SwitchedOff != nil {
+		t.Fatalf("nothing is reported as switched off before the person answers: %+v", last.SwitchedOff)
+	}
+	r.wantUntouched()
+	answered := setup.Request{BackupPassword: password, Settings: &setup.PhoneSettings{StolenDeviceProtection: true}}
+	r.wantPause(r.run(answered), setup.ReasonConfirmErase, setup.StepErase)
+	// A later, different answer does not replace the first.
+	changed := confirm
+	changed.Settings = &setup.PhoneSettings{LockdownMode: true}
+	r.wantOutcome(r.run(changed), setup.OutcomeSupervised)
+	end := r.events[len(r.events)-1].SwitchedOff
+	if end == nil || !end.StolenDeviceProtection || end.LockdownMode || end.FindMy {
+		t.Fatalf("the end reports %+v, want only Stolen Device Protection", end)
+	}
+}
+
+func TestLockdownModeHoldsTheFlowUntilThePersonSaysItIsOff(t *testing.T) {
+	r := newRig(t, fakedevice.OrdinaryPhone(phoneA, password))
+	on := setup.Request{Begin: true, BackupPassword: password, Settings: &setup.PhoneSettings{LockdownMode: true}}
+	r.wantPause(r.run(on), setup.ReasonLockdownModeOn, setup.StepCheck)
+	// Still held on a run that says nothing new.
+	r.wantPause(r.run(setup.Request{BackupPassword: password}), setup.ReasonLockdownModeOn, setup.StepCheck)
+	r.wantUntouched()
+	r.wantPause(r.run(setup.Request{BackupPassword: password, LockdownModeIsOff: true}), setup.ReasonConfirmErase, setup.StepErase)
+	r.wantOutcome(r.run(confirm), setup.OutcomeSupervised)
+	if end := r.events[len(r.events)-1].SwitchedOff; end == nil || !end.LockdownMode {
+		t.Fatalf("the end reports %+v, want Lockdown Mode", end)
+	}
+}
+
+func TestFindMySeenOnIsRememberedForTheEnd(t *testing.T) {
+	p := fakedevice.OrdinaryPhone(phoneA, password)
+	p.Facts.FindMy = setup.Yes
+	r := newRig(t, p)
+	r.wantPause(r.run(begin), setup.ReasonFindMyOn, setup.StepCheck)
+	r.edit(phoneA, func(p *fakedevice.Phone) { p.Facts.FindMy = setup.No })
+	r.toConfirmation()
+	r.wantOutcome(r.run(confirm), setup.OutcomeSupervised)
+	if end := r.events[len(r.events)-1].SwitchedOff; end == nil || !end.FindMy || end.StolenDeviceProtection {
+		t.Fatalf("the end reports %+v, want only Find My", end)
+	}
+}
+
+func TestARunStartedBeforeTheQuestionExistedEndsWithoutAnAnswer(t *testing.T) {
+	r := newRig(t, fakedevice.OrdinaryPhone(phoneA, password))
+	r.toConfirmation()
+	// As saved by a version that never asked.
+	st, _, _ := r.store.Load()
+	st.SwitchedOff = setup.SwitchedOff{}
+	if err := r.store.Save(st); err != nil {
+		t.Fatal(err)
+	}
+	r.wantOutcome(r.run(confirm), setup.OutcomeSupervised)
+	if end := r.events[len(r.events)-1].SwitchedOff; end != nil {
+		t.Fatalf("the end reports %+v, want nothing", end)
+	}
+}
+
+func TestFindMySwitchedBackOnBeforeTheEraseIsStillRemembered(t *testing.T) {
+	r := newRig(t, fakedevice.OrdinaryPhone(phoneA, password))
+	r.toConfirmation()
+	// Off at the start, on again by the time the person agrees to the erase.
+	r.edit(phoneA, func(p *fakedevice.Phone) { p.Facts.FindMy = setup.Yes })
+	r.wantPause(r.run(confirm), setup.ReasonFindMyOn, setup.StepErase)
+	r.edit(phoneA, func(p *fakedevice.Phone) { p.Facts.FindMy = setup.No })
+	r.wantOutcome(r.run(confirm), setup.OutcomeSupervised)
+	if end := r.events[len(r.events)-1].SwitchedOff; end == nil || !end.FindMy {
+		t.Fatalf("the end reports %+v, want Find My", end)
 	}
 }

@@ -11,6 +11,8 @@ public struct SetupEvent: Decodable, Equatable, Sendable {
     public var pause: Pause?
     public var outcome: String?
     public var backup: Backup?
+    /// What came off the phone for the setup; nil until the person has been asked.
+    public var switchedOff: SwitchedOff?
     /// Set on `error` lines.
     public var message: String?
     public var busy: Bool?
@@ -44,6 +46,22 @@ public struct SetupEvent: Decodable, Equatable, Sendable {
         }
     }
 
+    public struct SwitchedOff: Decodable, Equatable, Sendable {
+        public var findMy: Bool?
+        public var stolenDeviceProtection: Bool?
+        public var lockdownMode: Bool?
+
+        enum CodingKeys: String, CodingKey {
+            case findMy = "find_my"
+            case stolenDeviceProtection = "stolen_device_protection"
+            case lockdownMode = "lockdown_mode"
+        }
+
+        public init(findMy: Bool = false, stolenDeviceProtection: Bool = false, lockdownMode: Bool = false) {
+            self.findMy = findMy; self.stolenDeviceProtection = stolenDeviceProtection; self.lockdownMode = lockdownMode
+        }
+    }
+
     public struct Backup: Decodable, Equatable, Sendable {
         public struct Local: Decodable, Equatable, Sendable {
             /// The folder on this Mac that holds the backup.
@@ -61,12 +79,20 @@ public struct SetupEvent: Decodable, Equatable, Sendable {
 
     public init(type: String, step: String? = nil, method: String? = nil, phone: Phone? = nil,
                 fraction: Double? = nil, pause: Pause? = nil, outcome: String? = nil,
-                backup: Backup? = nil, message: String? = nil, busy: Bool? = nil) {
+                backup: Backup? = nil, switchedOff: SwitchedOff? = nil, message: String? = nil, busy: Bool? = nil) {
         self.type = type; self.step = step; self.method = method; self.phone = phone
         self.fraction = fraction; self.pause = pause; self.outcome = outcome
-        self.backup = backup; self.message = message; self.busy = busy
+        self.backup = backup; self.switchedOff = switchedOff; self.message = message; self.busy = busy
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case type, step, method, phone, fraction, pause, outcome, backup, message, busy
+        case switchedOff = "switched_off"
     }
 }
+
+/// A setting on the iPhone that no computer can read, so the person is asked about it.
+public enum PhoneSetting: String, Hashable, Sendable, CaseIterable { case lockdownMode, stolenDeviceProtection }
 
 /// What the shell asks the command to do on one run. The command decides
 /// whether any of it is allowed.
@@ -77,6 +103,9 @@ public struct Invocation: Equatable, Sendable {
     public var begin = false
     public var method: String?
     public var findMyIsOff = false
+    /// The person's answer about the settings we can't read: which are on. Nil when not answering.
+    public var settingsOn: Set<PhoneSetting>?
+    public var lockdownModeIsOff = false
     public var restoredOnPhone = false
     /// The ID of the phone the person has agreed to erase.
     public var erasePhone: String?
@@ -91,6 +120,12 @@ public struct Invocation: Equatable, Sendable {
         guard command == .run else { return args }
         if begin { args.append("--begin") }
         if let method { args += ["--method", method] }
+        if let settingsOn {
+            args.append("--answer-settings")
+            if settingsOn.contains(.lockdownMode) { args.append("--lockdown-mode-on") }
+            if settingsOn.contains(.stolenDeviceProtection) { args.append("--stolen-device-protection-on") }
+        }
+        if lockdownModeIsOff { args.append("--lockdown-mode-is-off") }
         if findMyIsOff { args.append("--find-my-is-off") }
         if restoredOnPhone { args.append("--restored-on-phone") }
         if let erasePhone { args += ["--erase-phone", erasePhone] }

@@ -13,6 +13,8 @@ public enum Screen: Equatable, Sendable {
     case plan(CopyPlace)
     case password(PasswordNeed)
     case working(Work, fraction: Double?)
+    /// The two settings we can't read from here: the person says which are on.
+    case askSettings
     case backUpToICloud
     /// `backupFolder` is where the backup sits on this Mac, when it is kept here.
     case confirmErase(phoneName: String, copy: CopyPlace, backupFolder: String?)
@@ -20,7 +22,8 @@ public enum Screen: Equatable, Sendable {
     case restoreOnPhone(askPerson: Bool)
     case problem(Problem)
     /// `backupFolder` is where the backup still sits on this Mac, when it was kept here.
-    case done(Ending, backupFolder: String?)
+    /// `switchBackOn` is what came off the phone for the setup; nil when the person was never asked.
+    case done(Ending, backupFolder: String?, switchBackOn: SwitchBackOn? = nil)
     case stopped(Stop)
 
     public enum ConnectIssue: Equatable, Sendable { case notConnected, locked, moreThanOne, differentPhone }
@@ -29,7 +32,9 @@ public enum Screen: Equatable, Sendable {
         case managedBySomeoneElse(String)
         case needsUpdate
         case notSetUp
-        case findMyOn
+        case lockdownModeOn
+        /// `stolenDeviceProtection`: the person said it is on, and it has to come off first.
+        case findMyOn(stolenDeviceProtection: Bool = false)
         case findMyCannotBeChecked
         case batteryLow
         case iCloudBackupOff
@@ -54,6 +59,17 @@ public enum Screen: Equatable, Sendable {
         case copyIsSafe(CopyPlace)
     }
 
+    /// What the person switched off for the setup and is reminded to switch back on.
+    public struct SwitchBackOn: Equatable, Sendable {
+        public var findMy = false
+        public var stolenDeviceProtection = false
+        public var lockdownMode = false
+
+        public init(findMy: Bool = false, stolenDeviceProtection: Bool = false, lockdownMode: Bool = false) {
+            self.findMy = findMy; self.stolenDeviceProtection = stolenDeviceProtection; self.lockdownMode = lockdownMode
+        }
+    }
+
     public enum Ending: Equatable, Sendable { case fullSetupOn, alreadyOn, didNotStay }
 
     public enum Stop: Equatable, Sendable { case commandMissing, alreadyRunning, failed(String) }
@@ -72,6 +88,8 @@ public struct ScreenReducer: Equatable, Sendable {
     public private(set) var started = false
     /// Where the backup on this Mac is, once there is one.
     public private(set) var backupFolder: String?
+    /// What came off the phone for the setup, once the person has said.
+    public private(set) var switchBackOn: Screen.SwitchBackOn?
 
     public init() {}
 
@@ -92,6 +110,10 @@ public struct ScreenReducer: Equatable, Sendable {
         if let phone = event.phone { self.phone = phone }
         if let method = event.method, let place = CopyPlace(rawValue: method) { copy = place }
         if let backup = event.backup { backupFolder = backup.local?.dir }
+        if let off = event.switchedOff {
+            switchBackOn = .init(findMy: off.findMy ?? false, stolenDeviceProtection: off.stolenDeviceProtection ?? false,
+                                 lockdownMode: off.lockdownMode ?? false)
+        }
         switch event.type {
         case "step_started":
             return event.step.flatMap(Self.work).map { .working($0, fraction: nil) }
@@ -105,7 +127,8 @@ public struct ScreenReducer: Equatable, Sendable {
             case "already_supervised": .alreadyOn
             default: .didNotStay
             }
-            return .done(ending, backupFolder: event.backup?.method == CopyPlace.thisMac.rawValue ? event.backup?.local?.dir : nil)
+            return .done(ending, backupFolder: event.backup?.method == CopyPlace.thisMac.rawValue ? event.backup?.local?.dir : nil,
+                         switchBackOn: switchBackOn)
         case "copies_removed":
             return nil
         case "error":
@@ -131,7 +154,7 @@ public struct ScreenReducer: Equatable, Sendable {
         // From "supervise" on, the phone is empty and its copy is what matters.
         let erased = ["supervise", "restore", "verify"].contains(pause.step)
         // What the person has to do to their phone waits until they have pressed Start here.
-        if !started, ["find_my_on", "find_my_unknown", "battery_low"].contains(pause.reason) { return opening }
+        if !started, ["ask_phone_settings", "lockdown_mode_on", "find_my_on", "find_my_unknown", "battery_low"].contains(pause.reason) { return opening }
         switch pause.reason {
         case "phone_not_connected": return .connect(.notConnected)
         case "phone_not_trusted": return .connect(.locked)
@@ -140,7 +163,9 @@ public struct ScreenReducer: Equatable, Sendable {
         case "managed_by_someone_else": return .blocked(.managedBySomeoneElse(pause.detail ?? ""))
         case "ios_too_old": return .blocked(.needsUpdate)
         case "phone_not_set_up": return .blocked(.notSetUp)
-        case "find_my_on": return .blocked(.findMyOn)
+        case "ask_phone_settings": return .askSettings
+        case "lockdown_mode_on": return .blocked(.lockdownModeOn)
+        case "find_my_on": return .blocked(.findMyOn(stolenDeviceProtection: switchBackOn?.stolenDeviceProtection ?? false))
         case "find_my_unknown": return .blocked(.findMyCannotBeChecked)
         case "battery_low": return .blocked(.batteryLow)
         case "icloud_backup_off": return .blocked(.iCloudBackupOff)

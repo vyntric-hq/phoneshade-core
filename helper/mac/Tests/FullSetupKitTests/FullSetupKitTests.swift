@@ -99,13 +99,14 @@ private func settle(_ model: SetupModel, until done: @MainActor () -> Bool) asyn
 private let everyScreen: [Screen] = [
     .starting, .connect(.notConnected), .connect(.locked), .connect(.moreThanOne), .connect(.differentPhone),
     .blocked(.managedBySomeoneElse("Acme")), .blocked(.managedBySomeoneElse("")), .blocked(.needsUpdate), .blocked(.notSetUp),
-    .blocked(.findMyOn), .blocked(.findMyCannotBeChecked), .blocked(.batteryLow), .blocked(.iCloudBackupOff), .blocked(.macStorageLow(gigabytes: 12)),
+    .askSettings, .blocked(.lockdownModeOn), .blocked(.findMyOn()), .blocked(.findMyOn(stolenDeviceProtection: true)), .blocked(.findMyCannotBeChecked), .blocked(.batteryLow), .blocked(.iCloudBackupOff), .blocked(.macStorageLow(gigabytes: 12)),
     .welcome(.thisMac), .plan(.thisMac), .plan(.iCloud), .password(.choose), .password(.enter), .password(.wrong(copySafe: false)), .password(.wrong(copySafe: true)),
     .working(.checking, fraction: nil), .working(.copying, fraction: 0.3), .working(.erasing, fraction: nil), .working(.settingUp, fraction: nil), .working(.puttingBack, fraction: 0.9), .working(.finishing, fraction: nil),
     .backUpToICloud, .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac, backupFolder: "/x"), .confirmErase(phoneName: "", copy: .iCloud, backupFolder: nil),
     .signInOnPhone, .restoreOnPhone(askPerson: true), .restoreOnPhone(askPerson: false),
     .problem(.nothingChanged), .problem(.eraseDidNotStart), .problem(.copyIsSafe(.thisMac)), .problem(.copyIsSafe(.iCloud)),
-    .done(.fullSetupOn, backupFolder: "/x"), .done(.alreadyOn, backupFolder: nil), .done(.didNotStay, backupFolder: nil),
+    .done(.fullSetupOn, backupFolder: "/x"), .done(.fullSetupOn, backupFolder: nil, switchBackOn: .init(findMy: true, stolenDeviceProtection: true, lockdownMode: true)),
+    .done(.didNotStay, backupFolder: nil, switchBackOn: .init(lockdownMode: true)), .done(.alreadyOn, backupFolder: nil), .done(.didNotStay, backupFolder: nil),
     .stopped(.commandMissing), .stopped(.alreadyRunning), .stopped(.failed("x")),
 ]
 
@@ -266,8 +267,8 @@ private let bannedWords = ["profile", "supervis", "dns", "hacker", "attacker", "
     #expect(runner.invocations.count == 1, "nothing runs while the person reads")
 
     model.send(.start)
-    await settle(model) { model.screen == .blocked(.findMyOn) }
-    #expect(model.screen == .blocked(.findMyOn))
+    await settle(model) { model.screen == .blocked(.findMyOn()) }
+    #expect(model.screen == .blocked(.findMyOn()))
     #expect(runner.invocations[1].begin)
 
     // Before Start, a wait the command asks for is not retried behind the opening screens.
@@ -357,6 +358,8 @@ func fullSetupThroughTheRealCommand() async throws {
     model.send(.showPlan)
     #expect(model.screen == .plan(.thisMac))
     model.send(.start)
+    try await wait(for: .askSettings)
+    model.send(.answerSettings([.stolenDeviceProtection]))
     try await wait(for: .password(.choose))
     model.send(.submitPassword, typed: "a password")
     // The real command says where on this Mac the backup is.
@@ -368,13 +371,14 @@ func fullSetupThroughTheRealCommand() async throws {
     #expect(atTheProtectScreen())
     model.send(.erase)
     func doneWithTheBackupHere() -> Bool {
-        if case .done(.fullSetupOn, let folder?) = model.screen { return folder.hasPrefix(dir.path) }
+        if case .done(.fullSetupOn, let folder?, _) = model.screen { return folder.hasPrefix(dir.path) }
         return false
     }
     for _ in 0..<600 where !doneWithTheBackupHere() { try await Task.sleep(for: .milliseconds(100)) }
     #expect(doneWithTheBackupHere())
     model.send(.removeCopy)
-    try await wait(for: .done(.fullSetupOn, backupFolder: nil))
+    // The real command remembers the answer to the end.
+    try await wait(for: .done(.fullSetupOn, backupFolder: nil, switchBackOn: .init(stolenDeviceProtection: true)))
 }
 
 @Test func aRunStoppedBeforeItStartsLeavesNoCommandRunning() async throws {
@@ -427,4 +431,67 @@ func fullSetupThroughTheRealCommand() async throws {
         #expect(!needs.contains("hours"))
     }
     #expect(plan.notes.isEmpty, "nothing on this screen is small print")
+}
+
+@MainActor
+@Test func thePersonSaysWhatWeCannotReadAndIsRemindedOfExactlyThat() async {
+    let off = SetupEvent.SwitchedOff(findMy: true, stolenDeviceProtection: true, lockdownMode: true)
+    let runner = ScriptedRunner([
+        paused("ready_to_begin"),
+        paused("ask_phone_settings"),
+        paused("lockdown_mode_on").map { var e = $0; e.switchedOff = .init(stolenDeviceProtection: true, lockdownMode: true); return e },
+        paused("find_my_on").map { var e = $0; e.switchedOff = off; return e },
+        [SetupEvent(type: "finished", outcome: "supervised", switchedOff: off)],
+    ])
+    let model = SetupModel(runner: runner, pause: { _ in })
+    model.begin()
+    await settle(model) { model.screen == .welcome(.thisMac) }
+    model.send(.showPlan)
+    model.send(.start)
+    await settle(model) { model.screen == .askSettings }
+    #expect(model.screen == .askSettings)
+    #expect(model.content.choices.map(\.setting) == [.lockdownMode, .stolenDeviceProtection])
+    // Nothing has to be ticked: the button works either way.
+    #expect(model.content.agreement == nil)
+
+    model.send(.answerSettings([.lockdownMode, .stolenDeviceProtection]))
+    await settle(model) { model.screen == .blocked(.lockdownModeOn) }
+    #expect(runner.invocations.last?.arguments == ["run", "--answer-settings", "--lockdown-mode-on", "--stolen-device-protection-on"])
+
+    model.send(.lockdownModeIsOff)
+    await settle(model) { model.screen == .blocked(.findMyOn(stolenDeviceProtection: true)) }
+    #expect(runner.invocations.last?.arguments == ["run", "--lockdown-mode-is-off"])
+    // Stolen Device Protection first, then Find My.
+    let findMy = model.content
+    #expect(findMy.steps.count == 2)
+    #expect(findMy.steps[0].contains("Stolen Device Protection"))
+    #expect(findMy.steps[1].contains("Find My iPhone"))
+
+    model.send(.tryAgain)
+    await settle(model) { if case .done = model.screen { true } else { false } }
+    let steps = model.content.steps
+    #expect(steps.count == 5)
+    #expect(model.content.paragraphs[0].contains("Five things left to do"))
+    // Face ID comes before Stolen Device Protection, and Lockdown Mode is last.
+    let order = ["Find My", "Face ID again", "Stolen Device Protection back on", "Lockdown Mode back on"].map { phrase in steps.firstIndex { $0.contains(phrase) } ?? -1 }
+    #expect(order == order.sorted() && !order.contains(-1))
+}
+
+@Test func onlyWhatWasSwitchedOffIsOnTheLastScreen() {
+    let nothing = Content(for: .done(.fullSetupOn, backupFolder: nil, switchBackOn: .init()))
+    #expect(nothing.steps.count == 2)
+    #expect(nothing.paragraphs[0].contains("Two things left to do"))
+    #expect(!nothing.steps.joined().contains("Find My"))
+    #expect(!nothing.steps.joined().contains("Stolen Device Protection"))
+    #expect(!nothing.steps.joined().contains("Lockdown Mode"))
+
+    let findMyOnly = Content(for: .done(.fullSetupOn, backupFolder: nil, switchBackOn: .init(findMy: true)))
+    #expect(findMyOnly.steps.count == 3)
+    #expect(findMyOnly.steps.joined().contains("Find My"))
+    // Not ticked, but they may have met it when Find My wouldn't switch off.
+    #expect(findMyOnly.steps.joined().contains("Stolen Device Protection back on if you switched it off"))
+
+    // A setup begun before we asked keeps the general reminders.
+    let notAsked = Content(for: .done(.fullSetupOn, backupFolder: nil))
+    #expect(notAsked.steps.joined().contains("if you use it"))
 }

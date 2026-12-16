@@ -77,6 +77,8 @@ type State struct {
 	// FindMyOffSaidAt is when the person said Find My is off, for phones
 	// where the helper cannot read it.
 	FindMyOffSaidAt time.Time `json:"find_my_off_said_at,omitzero"`
+	// SwitchedOff is what had to come off the phone for the setup.
+	SwitchedOff SwitchedOff `json:"switched_off,omitzero"`
 
 	Backup *BackupRecord `json:"backup,omitempty"`
 
@@ -90,6 +92,30 @@ type State struct {
 	RestartSeenAt time.Time `json:"restart_seen_at,omitzero"`
 
 	Outcome Outcome `json:"outcome,omitempty"`
+}
+
+// SwitchedOff is what had to come off the phone before the setup could run,
+// kept so the end can say exactly what to switch back on. Find My is what the
+// helper saw, or the person's word where it cannot be read. Stolen Device
+// Protection and Lockdown Mode cannot be read from a computer at all: they
+// are the person's answers.
+type SwitchedOff struct {
+	// AskedAt is when the person answered. Zero on a run started before the
+	// question existed: such a run ends with the general reminders.
+	AskedAt                time.Time `json:"asked_at,omitzero"`
+	FindMy                 bool      `json:"find_my,omitempty"`
+	StolenDeviceProtection bool      `json:"stolen_device_protection,omitempty"`
+	LockdownMode           bool      `json:"lockdown_mode,omitempty"`
+	// LockdownModeOffSaidAt is when the person said Lockdown Mode is off.
+	LockdownModeOffSaidAt time.Time `json:"lockdown_mode_off_said_at,omitzero"`
+}
+
+// asked is the answers for an event, or nil when the person was never asked.
+func (s SwitchedOff) asked() *SwitchedOff {
+	if s.AskedAt.IsZero() {
+		return nil
+	}
+	return &s
 }
 
 // StateVersion is the current layout of State.
