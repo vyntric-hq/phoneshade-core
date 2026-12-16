@@ -180,7 +180,7 @@ private let bannedWords = ["mdm", "profile", "supervis", "dns", "hacker", "attac
     #expect(content.primary?.action == .erase)
     #expect(content.title == "Ready to protect Sam's iPhone?")
     let said = content.paragraphs.joined(separator: " ")
-    #expect(said.contains("checked"))
+    #expect(said.contains("verified"))
     // The person is told the backup is brought up to date before the erase.
     #expect(said.contains("Anything new"))
     // What joining is, who stays in charge, and that it erases the phone.
@@ -408,7 +408,7 @@ func fullSetupThroughTheRealCommand() async throws {
     #expect(costs.contains("banking"))
     #expect(costs.contains("Find My"))
     // Calmly: what changes is named, with no picture of somebody making off with the phone.
-    #expect(costs.contains("Activation Lock") && !costs.contains("someone"))
+    #expect(!costs.contains("someone"))
     // What to have to hand is said up front, wherever the backup is kept.
     for place in [CopyPlace.thisMac, .iCloud] {
         let needs = (Content(for: .plan(place)).cautions?.items ?? []).joined(separator: " ")

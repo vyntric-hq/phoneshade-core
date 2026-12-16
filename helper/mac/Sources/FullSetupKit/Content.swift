@@ -122,9 +122,9 @@ public struct Content: Equatable, Sendable {
             case .findMyOn:
                 title = "Switch off Find My for now"
                 paragraphs = [
-                    "An iPhone can’t be erased while Find My is on. On your iPhone, go to **Settings › your name › Find My › Find My iPhone** and switch it off. You switch it back on at the end, and this Mac reminds you.",
+                    "An iPhone can’t be erased while Find My is on. On your iPhone, go to **Settings › your name › Find My › Find My iPhone** and switch it off. Don’t worry about switching it back on: Phone Shade walks you through it at the end.",
+                    "If your iPhone shows **Security Delay** and asks you to wait an hour, that’s Stolen Device Protection doing its job. Come back when the hour is up. This Mac remembers where you were.",
                 ]
-                notes = ["If your iPhone asks you to wait an hour, that’s Apple being careful. Come back when the hour is up. This Mac remembers where you were."]
             case .findMyCannotBeChecked:
                 title = "Is Find My switched off?"
                 paragraphs = ["This Mac can’t tell from here. On your iPhone, look in **Settings › your name › Find My › Find My iPhone** and switch it off if it’s on."]
@@ -145,13 +145,14 @@ public struct Content: Equatable, Sendable {
         case .welcome:
             title = "Your iPhone’s strongest privacy settings"
             paragraphs = [
-                "Apple saves its strongest privacy settings for iPhones that were set up fresh with a mobile device management server. Advanced setup gets yours there, once, and opens up 40 more settings. A few of them:",
+                "Apple saves its strongest privacy settings for iPhones that were set up fresh with a mobile device management server. Advanced setup gets yours there, once, and opens up 40 more settings.",
+                "It’s made for people with more riding on their iPhone than most: work that’s confidential, a life in the public eye, or simply a wish to leave less to chance. A few of the settings, and what each is for:",
             ]
             points = [
-                "**Only App Store apps.** On your iPhone, apps come from the App Store and nowhere else.",
-                "**Your passwords stay put.** They can’t be passed to another device, and Face ID checks it’s you before one is filled in.",
-                "**Only the person holding it controls it.** Remote control is off, on FaceTime calls and from a Mac.",
-                "**Phone Shade does more for you.** It switches Bluetooth off and on by itself, and Apple’s AI features become yours to turn off one by one.",
+                "**Only App Store apps.** Every app on your iPhone has been through Apple’s review. An app sent by link or offered by a website has no way in, which is the usual route for tampered apps.",
+                "**Your passwords stay put.** Saved passwords can’t be shared to another device, and Face ID confirms it’s you before one is filled in. Your accounts stay yours even when your unlocked iPhone is in someone else’s hands.",
+                "**Only the person holding it controls it.** Remote control is off, on FaceTime calls and from a Mac. A caller who asks to take over your screen “to help” has nothing to ask for.",
+                "**Phone Shade does more for you.** It switches Bluetooth off when you’re not using it, so your iPhone isn’t announcing itself to beacons in shops and on streets. Apple’s AI features become yours to turn off one by one, so you decide what they get to read.",
             ]
             notes = ["Your level decides how many of these are on. Maximum uses the most."]
             primary = Button(label: "See how it works", action: .showPlan)
@@ -159,12 +160,12 @@ public struct Content: Equatable, Sendable {
 
         case .plan(let copy):
             title = "Your iPhone comes back the way you left it"
-            paragraphs = ["Same photos, messages and apps, plus the protections Apple offers no other way. This Mac does the work, in four steps."]
+            paragraphs = ["Same photos, messages and apps, now with privacy settings a standard setup can’t switch on. This Mac does the work, in four steps."]
             steps = [
                 copy == .thisMac
-                    ? "**Back up.** This Mac makes a complete backup of your iPhone and checks it."
-                    : "**Back up.** Your iPhone makes a fresh iCloud backup, and this Mac checks it’s there.",
-                "**Protect.** Your iPhone is erased and, as it starts fresh, prepared for Phone Shade’s mobile device management server. Apple keeps 40 of its strongest settings for an iPhone that starts this way. App Store apps only, passwords that can’t leave it and remote control switched off are three of them.",
+                    ? "**Back up.** This Mac makes a complete backup of your iPhone and verifies that nothing is missing."
+                    : "**Back up.** Your iPhone makes a fresh iCloud backup, and this Mac confirms it’s there.",
+                "**Protect.** Your iPhone is erased and, as it starts fresh, prepared for Phone Shade’s mobile device management server. Apple keeps 40 of its strongest settings for an iPhone that starts this way, such as App Store apps only, passwords that stay on your iPhone, and remote control switched off.",
                 copy == .thisMac
                     ? "**Restore.** Photos, messages, apps and settings all come back from the backup."
                     : "**Restore.** You pick that backup on your iPhone and everything comes back.",
@@ -173,7 +174,7 @@ public struct Content: Equatable, Sendable {
             cautions = Cautions(heading: "Worth knowing before you start", items: [
                 "**Apple Wallet and Face ID** need setting up again afterwards.",
                 "**Some banking apps** ask you to sign in again.",
-                "**Find My** is switched off for the setup and back on at the end. Activation Lock comes back with it.",
+                "**Find My** is switched off for the setup. You switch it back on at the end.",
                 "**Have a cable and some time.** You need the USB-C cable that connects your iPhone to this Mac (Lightning for iPhone 14 and earlier). How long it takes depends on how full your iPhone is, and most of it runs without you.",
             ] + [
                 "**You’re asked once more** before anything is erased.",
@@ -246,10 +247,10 @@ public struct Content: Equatable, Sendable {
             title = phoneName.isEmpty ? "Ready to protect your iPhone?" : "Ready to protect \(phoneName)?"
             paragraphs = [
                 copy == .thisMac
-                    ? "Your backup is complete and checked. Anything new since then is added to it first."
-                    : "Your iCloud backup is less than an hour old. This Mac checked a moment ago.",
-                "Phone Shade’s settings reach your iPhone through our mobile device management server, the system Apple provides for this. We run the server. We don’t manage your iPhone the way a company manages work phones. You do, from the Phone Shade app and website, and you can leave whenever you like.",
-                "Apple allows its strongest settings only on an iPhone that has been erased and prepared for that server from a fresh start. So your iPhone is erased once, and everything is restored from the backup straight afterwards.",
+                    ? "Your backup is complete and verified. Anything new since then is added to it first."
+                    : "Your iCloud backup is less than an hour old. This Mac confirmed it a moment ago.",
+                "Phone Shade applies its settings through mobile device management, Apple’s own way of sending settings to an iPhone. We run the server. We don’t manage your iPhone: you’re in control, and you manage it through the Phone Shade app and website. You can leave whenever you like.",
+                "Apple makes its strongest settings available only when an iPhone is erased and prepared for mobile device management as it starts up again. So your iPhone is erased once, and everything is restored from the backup straight afterwards.",
             ]
             if let backupFolder {
                 reveal = Reveal(label: "Show the backup in Finder", folder: backupFolder)
@@ -317,7 +318,7 @@ public struct Content: Equatable, Sendable {
                 paragraphs = ["That was the big one, and your iPhone took it well. Three things left, all on your iPhone."]
                 steps = [
                     "Open **Phone Shade** to finish.",
-                    "Switch Find My back on when Phone Shade asks you to, as one of its finishing touches. Activation Lock comes back with it.",
+                    "Switch Find My back on when Phone Shade asks you to, as one of its finishing touches.",
                     "Add your Wallet cards and Face ID again.",
                 ]
                 stage = .finish
