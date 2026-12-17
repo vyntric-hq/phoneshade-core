@@ -364,7 +364,7 @@ func fullSetupThroughTheRealCommand() async throws {
     model.send(.submitPassword, typed: "a password")
     // The real command says where on this Mac the backup is.
     func atTheProtectScreen() -> Bool {
-        if case .confirmErase("Sam's iPhone", .thisMac, let folder?) = model.screen { return folder.hasPrefix(dir.path) }
+        if case .confirmErase("Sam's iPhone", .thisMac, let folder?, _) = model.screen { return folder.hasPrefix(dir.path) }
         return false
     }
     for _ in 0..<600 where !atTheProtectScreen() { try await Task.sleep(for: .milliseconds(100)) }
@@ -599,4 +599,41 @@ func fullSetupThroughTheRealCommand() async throws {
     // With iCloud Backup off there is a way to switch it on, and the Mac is still offered.
     let off = Content(for: .blocked(.iCloudBackupOff))
     #expect(off.paragraphs[0].contains("iCloud Backup") && off.primary?.action == .tryAgain && off.secondary?.action == .keepCopyOnThisMac)
+}
+
+@Test func theProtectScreenSaysWhenTheICloudBackupFinished() throws {
+    // The command only reaches this pause with a backup it has confirmed, and says when it finished.
+    var reducer = ScreenReducer()
+    let line = #"{"v":1,"type":"paused","step":"erase","method":"icloud","pause":{"reason":"confirm_erase","step":"erase"},"backup":{"method":"icloud","cloud_backup_at":"2026-12-17T16:12:30.25-05:00","confirmed_at":"2026-12-17T16:20:00-05:00"}}"#
+    let screen = try #require(reducer.screen(after: try JSONDecoder().decode(SetupEvent.self, from: Data(line.utf8))))
+    guard case .confirmErase(_, .iCloud, nil, let at?) = screen else { Issue.record("no backup time on \(screen)"); return }
+    #expect(abs(at.timeIntervalSince1970 - 1_797_541_950.25) < 1)
+    let words = Content(for: screen).paragraphs[0]
+    #expect(words.contains("finished an iCloud backup at") && words.contains(at.formatted(date: .omitted, time: .shortened)))
+}
+
+@MainActor
+@Test func goingBackAndForwardNeverMovesTheSetupOn() async {
+    // Waiting on an iCloud backup: however the person leafs about, only the command's own
+    // word that a backup is confirmed shows the screen that asks about erasing.
+    let asked = SetupEvent.SwitchedOff(findMy: false)
+    let waiting: [SetupEvent] = [
+        SetupEvent(type: "step_started", step: "backup", method: "icloud"),
+        SetupEvent(type: "paused", step: "backup", method: "icloud", pause: .init(reason: "icloud_backup_stale", step: "backup"), switchedOff: asked),
+    ]
+    let runner = ScriptedRunner([waiting])
+    let model = SetupModel(runner: runner, pause: { _ in })
+    model.begin()
+    await settle(model) { model.screen == .backUpToICloud }
+    for _ in 0..<3 {
+        while model.canGoBack { model.send(.back) }
+        while model.canGoForward { model.send(.forward) }
+        // The buttons of the screens gone back to only go forward again.
+        model.send(.back); model.send(.iPhoneIsReady)
+        model.send(.back); model.send(.back); model.send(.start)
+        while model.canGoForward { model.send(.forward) }
+        #expect(model.screen == .backUpToICloud)
+    }
+    await settle(model) { runner.invocations.count > 1 }
+    #expect(runner.invocations.count == 1, "nothing was asked of the command")
 }

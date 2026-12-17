@@ -108,5 +108,4 @@ enum Layout {
     static let ring: CGFloat = 20
     static let tick: CGFloat = 22
     static let stepDisc: CGFloat = 24
-    static let leafButton: CGFloat = 28
 }

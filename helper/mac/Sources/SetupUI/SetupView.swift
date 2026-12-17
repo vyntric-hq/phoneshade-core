@@ -79,14 +79,6 @@ public struct ScreenView: View {
             .padding(.top, Layout.topInset)
             .padding(.bottom, Layout.bottomInset)
             .frame(width: Layout.columnWidth, alignment: .leading)
-            // In the room above the words, where a Mac window keeps its back and forward.
-            .overlay(alignment: .topLeading) {
-                if leaf.back || leaf.forward {
-                    LeafButtons(leaf: leaf, theme: theme) { send($0, "") }
-                        .padding(.leading, Spacing.column)
-                        .padding(.top, Spacing.small)
-                }
-            }
         }
         .foregroundStyle(theme.text)
         .tint(theme.accent)
@@ -199,12 +191,19 @@ public struct ScreenView: View {
     /// choice beside it.
     private func buttons(_ content: Content, theme: Theme) -> some View {
         HStack(spacing: Spacing.snug) {
+            // The way back is a button like the others, at the leading edge of their row.
+            // The way forward again is each screen's own button.
+            if leaf.back {
+                Button("Back") { send(.back, "") }
+                    .buttonStyle(ShadeButtonStyle(theme: theme, prominent: false))
+                    .keyboardShortcut("[", modifiers: .command)
+            }
             // Beside the buttons, so it costs the words no room and never scrolls away.
             if let reveal = content.reveal {
                 Button {
                     NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: reveal.folder, isDirectory: true)])
                 } label: {
-                    Label(reveal.label, systemImage: "folder").underline()
+                    Label(reveal.label, systemImage: "folder").underline().lineLimit(1).fixedSize()
                 }
                 .buttonStyle(.plain)
                 .font(Typography.labelStrong)

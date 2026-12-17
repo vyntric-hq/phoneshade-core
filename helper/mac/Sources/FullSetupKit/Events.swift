@@ -70,10 +70,26 @@ public struct SetupEvent: Decodable, Equatable, Sendable {
 
         public var method: String
         public var local: Local?
+        /// When iCloud last finished a backup of the phone, as the command prints it.
+        public var cloudBackupAt: String?
 
-        public init(method: String, folder: String? = nil) {
+        enum CodingKeys: String, CodingKey {
+            case method, local
+            case cloudBackupAt = "cloud_backup_at"
+        }
+
+        public init(method: String, folder: String? = nil, cloudBackupAt: String? = nil) {
             self.method = method
             self.local = folder.map(Local.init(dir:))
+            self.cloudBackupAt = cloudBackupAt
+        }
+
+        /// That time as a date, or nil when there is none or it can't be read.
+        public var cloudBackupDate: Date? {
+            guard let cloudBackupAt else { return nil }
+            let withFraction = ISO8601DateFormatter()
+            withFraction.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            return withFraction.date(from: cloudBackupAt) ?? ISO8601DateFormatter().date(from: cloudBackupAt)
         }
     }
 

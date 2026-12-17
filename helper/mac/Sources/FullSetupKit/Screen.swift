@@ -17,7 +17,8 @@ public enum Screen: Equatable, Sendable {
     case askSettings
     case backUpToICloud
     /// `backupFolder` is where the backup sits on this Mac, when it is kept here.
-    case confirmErase(phoneName: String, copy: CopyPlace, backupFolder: String?)
+    /// `backedUpAt` is when iCloud finished the backup the erase relies on, when it is kept there.
+    case confirmErase(phoneName: String, copy: CopyPlace, backupFolder: String?, backedUpAt: Date? = nil)
     case signInOnPhone
     case restoreOnPhone(askPerson: Bool)
     case problem(Problem)
@@ -90,6 +91,8 @@ public struct ScreenReducer: Equatable, Sendable {
     public private(set) var started = false
     /// Where the backup on this Mac is, once there is one.
     public private(set) var backupFolder: String?
+    /// When iCloud finished the backup the command has confirmed.
+    public private(set) var cloudBackupAt: Date?
     /// What came off the phone for the setup, once the person has said.
     public private(set) var switchBackOn: Screen.SwitchBackOn?
     /// True once the command has got as far as the empty phone. From there the window only
@@ -114,7 +117,10 @@ public struct ScreenReducer: Equatable, Sendable {
     public mutating func screen(after event: SetupEvent) -> Screen? {
         if let phone = event.phone { self.phone = phone }
         if let method = event.method, let place = CopyPlace(rawValue: method) { copy = place }
-        if let backup = event.backup { backupFolder = backup.local?.dir }
+        if let backup = event.backup {
+            backupFolder = backup.local?.dir
+            cloudBackupAt = backup.cloudBackupDate
+        }
         if let off = event.switchedOff {
             switchBackOn = .init(findMy: off.findMy ?? false, stolenDeviceProtection: off.stolenDeviceProtection ?? false,
                                  lockdownMode: off.lockdownMode ?? false)
@@ -186,7 +192,8 @@ public struct ScreenReducer: Equatable, Sendable {
         case "backup_password_needed": return .password(.enter)
         case "backup_password_wrong": return .password(.wrong(copySafe: erased))
         case "icloud_backup_stale": return .backUpToICloud
-        case "confirm_erase": return .confirmErase(phoneName: phone?.name ?? "", copy: copy, backupFolder: copy == .thisMac ? backupFolder : nil)
+        case "confirm_erase": return .confirmErase(phoneName: phone?.name ?? "", copy: copy, backupFolder: copy == .thisMac ? backupFolder : nil,
+                                                         backedUpAt: copy == .iCloud ? cloudBackupAt : nil)
         case "activation_locked": return .signInOnPhone
         case "restore_on_phone": return .restoreOnPhone(askPerson: pause.detail == "unknown")
         case "erase_did_not_start": return .problem(.eraseDidNotStart)

@@ -370,19 +370,21 @@ public struct Content: Equatable, Sendable {
             stage = .backUp
             shade = 0.3
 
-        case .confirmErase(let phoneName, let copy, let backupFolder):
+        case .confirmErase(let phoneName, let copy, let backupFolder, let backedUpAt):
             title = "Ready to protect your iPhone?"
             // Named in the words and not the title, so a long name never costs the screen a line.
             let phone = phoneName.isEmpty ? "your iPhone" : "**\(phoneName)**"
             paragraphs = [
                 copy == .thisMac
                     ? "We’ve made a standard backup of \(phone) and confirmed your password opens it. Before the erase, we’ll update the backup with anything that’s changed since it was made."
-                    : "The iCloud backup of \(phone) is less than an hour old. We confirmed it a moment ago.",
+                    // The time is said, so a backup the person didn't just start is no surprise.
+                    : backedUpAt.map { "\(phoneName.isEmpty ? "Your iPhone" : phone) finished an iCloud backup at **\($0.formatted(date: .omitted, time: .shortened))**. We checked with your iPhone a moment ago." }
+                        ?? "The iCloud backup of \(phone) is less than an hour old. We confirmed it a moment ago.",
                 "Phone Shade changes settings through mobile device management (MDM). Apple only unlocks 40 advanced settings when an iPhone is associated with an MDM server right after a clean iOS install. So we erase your iPhone once, set up MDM, and restore everything from the backup.",
                 "We provide you with a hosted MDM server. We don’t manage your iPhone: you’re in control, through the Phone Shade app and website, and you can leave whenever you like.",
             ]
             if let backupFolder {
-                reveal = Reveal(label: "Show the backup in Finder", folder: backupFolder)
+                reveal = Reveal(label: "Show backup in Finder", folder: backupFolder)
             }
             cautions = Cautions(heading: "What doesn’t come back by itself after the restore", items: [
                 "**Apple Wallet and Face ID.** You add your cards and set up Face ID again.",
@@ -459,7 +461,7 @@ public struct Content: Equatable, Sendable {
             }
             if let backupFolder {
                 notes.append("The backup of your iPhone is still on this Mac, in **\(Self.shortPath(backupFolder))**.")
-                reveal = Reveal(label: "Show the backup in Finder", folder: backupFolder)
+                reveal = Reveal(label: "Show backup in Finder", folder: backupFolder)
                 secondary = Button(label: "Remove the backup", action: .removeCopy)
             }
 

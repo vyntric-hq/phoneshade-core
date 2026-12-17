@@ -13,6 +13,9 @@ import SwiftUI
 let leafed: [String: Leaf] = [
     "password-enter": Leaf(back: true),
     "plan-mac": Leaf(back: true, forward: true),
+    "confirm-erase": Leaf(back: true),
+    "confirm-erase-icloud": Leaf(back: true),
+    "icloud-backup": Leaf(back: true),
 ]
 
 let screens: [(String, Screen)] = [
@@ -32,6 +35,7 @@ let screens: [(String, Screen)] = [
     ("copying", .working(.copying, fraction: 0.32)),
     ("icloud-backup", .backUpToICloud),
     ("confirm-erase", .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac, backupFolder: "/tmp/backup")),
+    ("confirm-erase-icloud", .confirmErase(phoneName: "Sam's iPhone", copy: .iCloud, backupFolder: nil, backedUpAt: Date())),
     ("erasing", .working(.erasing, fraction: nil)),
     ("restore-on-phone", .restoreOnPhone(askPerson: true)),
     ("finishing", .working(.finishing, fraction: nil)),
