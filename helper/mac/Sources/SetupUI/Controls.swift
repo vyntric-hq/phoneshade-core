@@ -185,6 +185,9 @@ struct DoingLine: View {
                 .transition(.opacity)
                 .animation(Motion.fade, value: line)
         }
+        // Said once, when the work starts: VoiceOver hears what is going on without being
+        // interrupted every time the line changes.
+        .onAppear { if let first = lines.first { AccessibilityNotification.Announcement(first).post() } }
     }
 }
 
