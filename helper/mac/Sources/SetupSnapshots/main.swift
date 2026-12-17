@@ -10,7 +10,16 @@ import SwiftUI
 //
 // Development only. build.sh and release.sh never copy this into the app.
 
+let leafed: [String: Leaf] = [
+    "password-enter": Leaf(back: true),
+    "plan-mac": Leaf(back: true, forward: true),
+]
+
 let screens: [(String, Screen)] = [
+    ("password-enter", .password(.enter)),
+    ("password-forgotten", .password(.forgotten)),
+    ("password-wrong", .password(.wrong(copySafe: false))),
+    ("icloud-off", .blocked(.iCloudBackupOff)),
     ("connect", .connect(.notConnected)),
     ("ask-settings", .askSettings),
     ("lockdown-mode", .blocked(.lockdownModeOn)),
@@ -34,8 +43,8 @@ let screens: [(String, Screen)] = [
 ]
 
 @MainActor
-func draw(_ screen: Screen, dark: Bool, to url: URL) throws {
-    let view = ScreenView(screen: screen) { _, _ in }
+func draw(_ screen: Screen, leaf: Leaf, dark: Bool, to url: URL) throws {
+    let view = ScreenView(screen: screen, leaf: leaf) { _, _ in }
         .environment(\.colorScheme, dark ? .dark : .light)
     let host = NSHostingView(rootView: view)
     host.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
@@ -64,7 +73,7 @@ func main() throws {
     _ = NSApplication.shared
     for (name, screen) in screens {
         for dark in [false, true] {
-            try draw(screen, dark: dark, to: folder.appendingPathComponent("\(name)-\(dark ? "dark" : "light").png"))
+            try draw(screen, leaf: leafed[name] ?? Leaf(), dark: dark, to: folder.appendingPathComponent("\(name)-\(dark ? "dark" : "light").png"))
         }
     }
     print("drawn: \(folder.path)")

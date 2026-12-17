@@ -7,16 +7,28 @@ import Observation
 @MainActor
 @Observable
 public final class SetupModel {
-    public private(set) var screen: Screen = .starting
-    public var content: Content { Content(for: screen) }
+    /// What the window shows: where the command is, or a screen behind it the person has
+    /// gone back to read.
+    public var screen: Screen {
+        let behind = passed
+        let back = min(stepsBack, behind.count)
+        return back == 0 ? live : behind[behind.count - back]
+    }
+    public var content: Content { Content(for: screen, passed: canGoForward) }
+    public var canGoBack: Bool { stepsBack < passed.count }
+    public var canGoForward: Bool { min(stepsBack, passed.count) > 0 }
     /// What to ask before the window closes, or nil to let it close.
-    public var closeQuestion: CloseQuestion? { CloseQuestion(for: screen) }
+    public var closeQuestion: CloseQuestion? { CloseQuestion(for: live) }
     /// True once the person has asked to leave; the app closes its window.
     public private(set) var wantsToQuit = false
 
     private let runner: (any SetupRunning)?
     private let pause: @Sendable (Duration) async throws -> Void
     private var reducer = ScreenReducer()
+    /// Where the command is. Going back never changes it, and never stops the command.
+    private var live: Screen = .starting
+    /// How many screens behind `live` the person is reading.
+    private var stepsBack = 0
     private var running: Task<Void, Never>?
 
     // What the person has told this window. Held in memory only.
@@ -34,7 +46,7 @@ public final class SetupModel {
     /// Call when the window appears.
     public func begin() {
         guard runner != nil else {
-            screen = .stopped(.commandMissing)
+            live = .stopped(.commandMissing)
             return
         }
         run()
@@ -49,10 +61,34 @@ public final class SetupModel {
     /// A button was pressed. `typed` is the password field's contents.
     public func send(_ action: Action, typed: String = "") {
         switch action {
+        case .back:
+            if canGoBack { stepsBack = min(stepsBack, passed.count) + 1 }
+            return
+        case .forward:
+            stepsBack = max(0, min(stepsBack, passed.count) - 1)
+            return
+        case .showPlan, .start, .iPhoneIsReady:
+            // On a screen already passed, its button is the way forward again. It was
+            // answered once; it is not asked of the command a second time.
+            if canGoForward { return send(.forward) }
+        default:
+            break
+        }
+        // Anything else is an answer for the command, which is where the window goes.
+        stepsBack = 0
+        switch action {
+        case .back, .forward:
+            break
+        case .forgotPassword:
+            guard live == .password(.enter) || live == .password(.wrong(copySafe: false)) else { return }
+            live = .password(.forgotten)
+        case .enterPassword:
+            guard live == .password(.forgotten) else { return }
+            live = .password(.enter)
         case .showPlan:
             // Nothing for the command to do: the phone is ready and waiting.
-            guard case .welcome = screen else { return }
-            screen = reducer.leaveWelcome()
+            guard case .welcome = live else { return }
+            live = reducer.leaveWelcome()
         case .start:
             reducer.start()
             run { $0.begin = true }
@@ -61,7 +97,7 @@ public final class SetupModel {
         case .findMyIsOff:
             run { $0.findMyIsOff = true }
         case .iPhoneIsReady:
-            guard screen == .askSettings else { return }
+            guard live == .askSettings else { return }
             // Nothing is ticked on the Mac any more: Phone Shade on the iPhone asked.
             run { $0.settingsOn = [] }
         case .lockdownModeIsOff:
@@ -76,12 +112,12 @@ public final class SetupModel {
         case .submitPassword:
             guard !typed.isEmpty else { return }
             password = typed
-            passwordIsNew = screen == .password(.choose)
+            passwordIsNew = live == .password(.choose)
             run()
         case .erase:
             // The command erases only the phone named here, and only if it
             // is the one its saved progress belongs to.
-            guard case .confirmErase = screen, let id = reducer.phone?.id else { return }
+            guard case .confirmErase = live, let id = reducer.phone?.id else { return }
             run { $0.erasePhone = id }
         case .homeScreenIsBack:
             run { $0.restoredOnPhone = true }
@@ -95,9 +131,35 @@ public final class SetupModel {
 
     /// True on the two screens the window opens on.
     private var isOpening: Bool {
-        switch screen {
+        switch live {
         case .welcome, .plan: true
         default: false
+        }
+    }
+
+    /// The screens behind `live` that can be read again, oldest first: what advanced
+    /// protection is, how it goes, and getting the iPhone ready. Empty once the iPhone has
+    /// been erased, where the only way is on.
+    private var passed: [Screen] {
+        guard !reducer.pastErase else { return [] }
+        let copy = reducer.copy
+        switch live {
+        case .starting, .welcome, .stopped, .done, .signInOnPhone, .restoreOnPhone, .working(.erasing, _), .working(.settingUp, _),
+             .working(.puttingBack, _), .working(.finishing, _), .problem(.copyIsSafe):
+            return []
+        case .plan:
+            return [.welcome(copy)]
+        case .askSettings:
+            return [.welcome(copy), .plan(copy)]
+        case .connect, .problem, .working(.checking, _), .blocked(.managedBySomeoneElse), .blocked(.needsUpdate), .blocked(.notSetUp),
+             .blocked(.iCloudBackupOff), .blocked(.macStorageLow):
+            // These can come before the person has read anything. Only what they have
+            // been shown in this window is behind them.
+            guard reducer.started else { return [] }
+            fallthrough
+        default:
+            // Getting ready is behind only once the command has the person's answer.
+            return [.welcome(copy), .plan(copy)] + (reducer.switchBackOn != nil ? [.askSettings] : [])
         }
     }
 
@@ -117,11 +179,11 @@ public final class SetupModel {
             do {
                 for try await event in runner.run(invocation) {
                     guard let self, !Task.isCancelled else { return }
-                    if event.type == "copies_removed", case .done(let ending, _, let switchBackOn) = self.screen {
-                        self.screen = .done(ending, backupFolder: nil, switchBackOn: switchBackOn)
+                    if event.type == "copies_removed", case .done(let ending, _, let switchBackOn) = self.live {
+                        self.live = .done(ending, backupFolder: nil, switchBackOn: switchBackOn)
                     }
                     if let next = self.reducer.screen(after: event) {
-                        self.screen = next
+                        self.live = next
                     }
                     if event.type == "paused" {
                         retryAfter = event.pause?.retryAfterSeconds
@@ -133,13 +195,13 @@ public final class SetupModel {
                 }
             } catch {
                 guard let self, !Task.isCancelled else { return }
-                self.screen = .stopped(.failed(error.localizedDescription))
+                self.live = .stopped(.failed(error.localizedDescription))
                 return
             }
             guard let self, !Task.isCancelled else { return }
             if !sawEnd && !removing {
                 // The command exited without saying why.
-                self.screen = .stopped(.failed("no result"))
+                self.live = .stopped(.failed("no result"))
                 return
             }
             // The command is waiting on something it can see for itself:

@@ -82,7 +82,7 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 	var (
 		stateDir    = fs.String("state-dir", "", "folder for saved progress and phone copies (default: Phone Shade's own folder)")
 		deviceKind  = fs.String("device", "real", `"real", or "fake" to try the flow without a phone`)
-		fakeKind    = fs.String("fake-scenario", "local", `with --device fake: "local", "icloud", "lost" or "findmy"`)
+		fakeKind    = fs.String("fake-scenario", "local", `with --device fake: "local", "password", "icloud", "lost" or "findmy"`)
 		backupTool  = fs.String("backup-tool", "", "path to idevicebackup2 (default: beside this program, then Homebrew)")
 		method      = fs.String("method", "auto", `where the phone's copy is kept: "auto", "icloud" or "local"`)
 		begin       = fs.Bool("begin", false, "start the setup")
@@ -152,7 +152,7 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 			return fail(err)
 		}
 	case "fake":
-		fake, err := openFake(filepath.Join(*stateDir, "fake-phone.json"), *fakeKind, *restored)
+		fake, err := openFake(filepath.Join(*stateDir, "fake-phone.json"), *fakeKind, *restored, *method == "icloud")
 		if err != nil {
 			return fail(err)
 		}
@@ -272,7 +272,7 @@ func findBackupTool(explicit string) (string, error) {
 
 // openFake loads the pretend phone kept beside the saved progress, so it
 // carries on between runs the way a real phone would.
-func openFake(path, scenario string, personSaysRestored bool) (*fakedevice.Device, error) {
+func openFake(path, scenario string, personSaysRestored, wantsCloud bool) (*fakedevice.Device, error) {
 	const id = setup.PhoneID("FAKE-PHONE-0001")
 	var world fakedevice.World
 	data, err := os.ReadFile(path)
@@ -293,6 +293,14 @@ func openFake(path, scenario string, personSaysRestored bool) (*fakedevice.Devic
 		world.Phones = []*fakedevice.Phone{fakedevice.OrdinaryPhone(id, "")}
 		switch scenario {
 		case "local":
+		case "password":
+			// A phone that was backed up to a computer before: it already has a
+			// backup password ("sunflower"), which the person may not remember.
+			// iCloud Backup is on but has never finished, so choosing iCloud
+			// waits for a backup, and the pretend one takes under a minute.
+			world.Phones = []*fakedevice.Phone{fakedevice.OrdinaryPhone(id, "sunflower")}
+			world.Phones[0].Facts.CloudBackupOn = setup.Yes
+			world.CloudBackupTakes = 40 * time.Second
 		case "lost":
 			world.RestoreDropsSupervision = true
 		case "icloud":
@@ -305,10 +313,17 @@ func openFake(path, scenario string, personSaysRestored bool) (*fakedevice.Devic
 			world.Phones[0].Facts.FindMy = setup.Yes
 			world.FindMyOnRunsLeft = 2
 		default:
-			return nil, fmt.Errorf(`--fake-scenario must be "local", "icloud", "lost" or "findmy", not %q`, scenario)
+			return nil, fmt.Errorf(`--fake-scenario must be "local", "password", "icloud", "lost" or "findmy", not %q`, scenario)
 		}
 	default:
 		return nil, err
+	}
+	if !world.CloudBackupFinishesAt.IsZero() && !time.Now().Before(world.CloudBackupFinishesAt) {
+		fakedevice.FinishCloudBackup(&world, id, time.Now())
+		world.CloudBackupFinishesAt = time.Time{}
+	} else if wantsCloud && world.CloudBackupTakes > 0 {
+		world.CloudBackupFinishesAt = time.Now().Add(world.CloudBackupTakes)
+		world.CloudBackupTakes = 0
 	}
 	if personSaysRestored {
 		// With a pretend phone, saying so makes it so.

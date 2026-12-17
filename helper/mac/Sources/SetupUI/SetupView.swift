@@ -10,8 +10,18 @@ public struct SetupView: View {
     public init(model: SetupModel) { self.model = model }
 
     public var body: some View {
-        ScreenView(screen: model.screen) { action, typed in model.send(action, typed: typed) }
+        ScreenView(screen: model.screen, leaf: Leaf(back: model.canGoBack, forward: model.canGoForward)) { action, typed in
+            model.send(action, typed: typed)
+        }
     }
+}
+
+/// Which ways the person can leaf through the screens already passed.
+public struct Leaf: Equatable, Sendable {
+    public var back = false
+    public var forward = false
+
+    public init(back: Bool = false, forward: Bool = false) { self.back = back; self.forward = forward }
 }
 
 /// Draws one screen. It holds what the person is typing and nothing else:
@@ -19,6 +29,7 @@ public struct SetupView: View {
 /// happens next is up to whoever is given the action.
 public struct ScreenView: View {
     private let screen: Screen
+    private let leaf: Leaf
     private let send: (Action, String) -> Void
     @Environment(\.colorScheme) private var colorScheme
     @State private var typed = ""
@@ -30,18 +41,19 @@ public struct ScreenView: View {
     /// whether a screen fits the window without scrolling.
     private let scrolls: Bool
 
-    public init(screen: Screen, send: @escaping (Action, String) -> Void) {
-        self.init(screen: screen, scrolls: true, send: send)
+    public init(screen: Screen, leaf: Leaf = Leaf(), send: @escaping (Action, String) -> Void) {
+        self.init(screen: screen, leaf: leaf, scrolls: true, send: send)
     }
 
-    init(screen: Screen, scrolls: Bool, send: @escaping (Action, String) -> Void) {
+    init(screen: Screen, leaf: Leaf = Leaf(), scrolls: Bool, send: @escaping (Action, String) -> Void) {
         self.screen = screen
+        self.leaf = leaf
         self.scrolls = scrolls
         self.send = send
     }
 
     public var body: some View {
-        let content = Content(for: screen)
+        let content = Content(for: screen, passed: leaf.forward)
         let theme = Theme.current(colorScheme)
         HStack(spacing: 0) {
             WallView(position: content.shade, theme: theme)
@@ -67,6 +79,14 @@ public struct ScreenView: View {
             .padding(.top, Layout.topInset)
             .padding(.bottom, Layout.bottomInset)
             .frame(width: Layout.columnWidth, alignment: .leading)
+            // In the room above the words, where a Mac window keeps its back and forward.
+            .overlay(alignment: .topLeading) {
+                if leaf.back || leaf.forward {
+                    LeafButtons(leaf: leaf, theme: theme) { send($0, "") }
+                        .padding(.leading, Spacing.column)
+                        .padding(.top, Spacing.small)
+                }
+            }
         }
         .foregroundStyle(theme.text)
         .tint(theme.accent)
@@ -98,7 +118,7 @@ public struct ScreenView: View {
             }
             if !content.points.isEmpty { PointList(points: content.points, theme: theme) }
             if !content.steps.isEmpty { StepList(steps: content.steps, theme: theme) }
-            progress(content.progress, theme: theme)
+            progress(content, theme: theme)
             fields(content.field, theme: theme)
             if let cautions = content.cautions { CautionBox(cautions: cautions, theme: theme) }
             if let agreement = content.agreement {
@@ -126,12 +146,18 @@ public struct ScreenView: View {
     }
 
     @ViewBuilder
-    private func progress(_ progress: Content.Progress, theme: Theme) -> some View {
-        switch progress {
+    private func progress(_ content: Content, theme: Theme) -> some View {
+        switch content.progress {
         case .none:
             EmptyView()
         case .waiting:
-            WaitingRing(theme: theme).padding(.top, Spacing.hair)
+            HStack(spacing: Spacing.snug) {
+                WaitingRing(theme: theme)
+                if let waitingFor = content.waitingFor {
+                    Text(waitingFor).font(Typography.body).foregroundStyle(theme.quiet)
+                }
+            }
+            .padding(.top, Spacing.hair)
         case .fraction(let fraction):
             ProgressBar(fraction: fraction, theme: theme).padding(.top, Spacing.hair)
         }

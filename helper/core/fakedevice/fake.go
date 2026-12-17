@@ -81,6 +81,12 @@ type World struct {
 	// through: it counts the runs of the command that still find it on. The
 	// run that takes it to zero finds every phone's Find My off.
 	FindMyOnRunsLeft int `json:"find_my_on_runs_left,omitempty"`
+	// CloudBackupFinishesAt stands in for the person tapping Back Up Now: once
+	// this time has passed, the next run finds a finished iCloud backup.
+	CloudBackupFinishesAt time.Time `json:"cloud_backup_finishes_at,omitzero"`
+	// CloudBackupTakes, when above zero, makes the first run that asks for
+	// iCloud start such a pretend backup, which takes this long.
+	CloudBackupTakes time.Duration `json:"cloud_backup_takes,omitempty"`
 	// TrustNeedsOwner makes RequestTrust wait for TapTrust instead of
 	// being answered at once.
 	TrustNeedsOwner bool `json:"trust_needs_owner"`

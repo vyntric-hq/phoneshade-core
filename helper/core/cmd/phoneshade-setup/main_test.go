@@ -226,7 +226,7 @@ func TestPretendPhoneKeepsFindMyOnUntilItHasBeenAskedAbout(t *testing.T) {
 
 	// The look before the plan, the run after Start that asks, then the check again.
 	for run, want := range []setup.Tri{setup.Yes, setup.Yes, setup.No, setup.No} {
-		device, err := openFake(path, "findmy", false)
+		device, err := openFake(path, "findmy", false, false)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -244,4 +244,13 @@ func TestTheAnswersAboutPhoneSettingsArriveAsFlags(t *testing.T) {
 	if code, _ := c.run("", "run", "--lockdown-mode-on"); code == 0 {
 		t.Fatal("an answer without --answer-settings was accepted")
 	}
+}
+
+func TestAPhoneThatAlreadyHasABackupPasswordAsksForIt(t *testing.T) {
+	c := cli{t, t.TempDir()}
+	c.wantPause("", setup.ReasonReadyToBegin, "run", "--fake-scenario", "password")
+	// The password was chosen some other time, so none can be set here: it is asked for.
+	c.wantPause("", setup.ReasonBackupPasswordNeeded, "run", "--begin", "--answer-settings")
+	c.wantPause("wrong\n", setup.ReasonBackupPasswordWrong, "run", "--password-stdin")
+	c.wantPause("sunflower\n", setup.ReasonConfirmErase, "run", "--password-stdin")
 }

@@ -100,7 +100,7 @@ private let everyScreen: [Screen] = [
     .starting, .connect(.notConnected), .connect(.locked), .connect(.moreThanOne), .connect(.differentPhone),
     .blocked(.managedBySomeoneElse("Acme")), .blocked(.managedBySomeoneElse("")), .blocked(.needsUpdate), .blocked(.notSetUp),
     .askSettings, .blocked(.lockdownModeOn), .blocked(.findMyOn()), .blocked(.findMyOn(stolenDeviceProtection: true)), .blocked(.findMyCannotBeChecked), .blocked(.batteryLow), .blocked(.iCloudBackupOff), .blocked(.macStorageLow(gigabytes: 12)),
-    .welcome(.thisMac), .plan(.thisMac), .plan(.iCloud), .password(.choose), .password(.enter), .password(.wrong(copySafe: false)), .password(.wrong(copySafe: true)),
+    .welcome(.thisMac), .plan(.thisMac), .plan(.iCloud), .password(.choose), .password(.enter), .password(.forgotten), .password(.wrong(copySafe: false)), .password(.wrong(copySafe: true)),
     .working(.checking, fraction: nil), .working(.copying, fraction: 0.3), .working(.erasing, fraction: nil), .working(.settingUp, fraction: nil), .working(.puttingBack, fraction: 0.9), .working(.finishing, fraction: nil),
     .backUpToICloud, .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac, backupFolder: "/x"), .confirmErase(phoneName: "", copy: .iCloud, backupFolder: nil),
     .signInOnPhone, .restoreOnPhone(askPerson: true), .restoreOnPhone(askPerson: false),
@@ -118,7 +118,7 @@ private let bannedWords = ["profile", "supervis", "dns", "hacker", "attacker", "
     for screen in everyScreen {
         let content = Content(for: screen)
         let cautions: [String] = content.cautions?.items ?? []
-        let words: [String] = [content.title] + content.paragraphs + content.points + content.steps + content.notes + cautions
+        let words: [String] = [content.title] + content.paragraphs + content.points + content.steps + content.notes + cautions + [content.waitingFor].compactMap { $0 }
             + [content.primary?.label, content.secondary?.label, content.agreement].compactMap { $0 }
         #expect(!content.title.isEmpty)
         for marked in words {
@@ -475,4 +475,128 @@ func fullSetupThroughTheRealCommand() async throws {
     #expect(end.paragraphs[0].contains("Five things left to do"))
     let order = ["Find My", "Face ID again", "Stolen Device Protection back on", "Lockdown Mode back on"].map { phrase in end.steps.firstIndex { $0.contains(phrase) } ?? -1 }
     #expect(order == order.sorted() && !order.contains(-1))
+}
+
+@MainActor
+@Test func theScreensAlreadyPassedCanBeReadAgainWithoutAskingTheCommandTwice() async {
+    let asked = SetupEvent.SwitchedOff(findMy: false)
+    let runner = ScriptedRunner([
+        paused("ready_to_begin"),
+        paused("ask_phone_settings"),
+        paused("backup_password_needed", step: "backup").map { var e = $0; e.switchedOff = asked; return e },
+        paused("confirm_erase", step: "erase").map { var e = $0; e.switchedOff = asked; return e },
+        [SetupEvent(type: "step_started", step: "supervise")],
+    ])
+    let model = SetupModel(runner: runner, pause: { _ in })
+    model.begin()
+    await settle(model) { model.screen == .welcome(.thisMac) }
+    #expect(!model.canGoBack && !model.canGoForward, "there is nothing behind the first screen")
+    // A screen that can come before anything was read has nothing behind it.
+    let unread = SetupModel(runner: ScriptedRunner([paused("phone_not_connected", step: "connect")]), pause: { _ in })
+    unread.begin()
+    await settle(unread) { unread.screen == .connect(.notConnected) }
+    #expect(!unread.canGoBack)
+    // A plan gone back to can't move the backup: that is settled from where the setup is.
+    #expect(Content(for: .plan(.iCloud), passed: true).secondary == nil && Content(for: .plan(.iCloud)).secondary != nil)
+    model.send(.showPlan)
+    #expect(model.canGoBack)
+    model.send(.back)
+    #expect(model.screen == .welcome(.thisMac) && model.canGoForward && !model.canGoBack)
+    model.send(.showPlan)
+    #expect(model.screen == .plan(.thisMac))
+    #expect(model.content.primary?.label == "Start")
+
+    model.send(.start)
+    await settle(model) { model.screen == .askSettings }
+    model.send(.iPhoneIsReady)
+    await settle(model) { model.screen == .password(.enter) }
+    let runs = runner.invocations.count
+
+    // All the way back, and forward again by each screen's own button or by Forward.
+    model.send(.back)
+    #expect(model.screen == .askSettings)
+    model.send(.back)
+    #expect(model.screen == .plan(.thisMac))
+    #expect(model.content.primary?.label == "Continue", "Start was pressed once; here it only goes on")
+    model.send(.back)
+    #expect(model.screen == .welcome(.thisMac) && !model.canGoBack)
+    model.send(.back)
+    #expect(model.screen == .welcome(.thisMac))
+    model.send(.showPlan)
+    model.send(.start)
+    #expect(model.screen == .askSettings)
+    model.send(.forward)
+    #expect(model.screen == .password(.enter) && !model.canGoForward)
+    model.send(.forward)
+    #expect(model.screen == .password(.enter))
+    #expect(runner.invocations.count == runs, "reading back asks nothing of the command")
+    #expect(runner.invocations.filter(\.begin).count == 1)
+
+    // An answer given from where the command is carries on from there.
+    model.send(.back)
+    model.send(.forward)
+    model.send(.submitPassword, typed: "pw")
+    await settle(model) { if case .confirmErase = model.screen { true } else { false } }
+    #expect(model.canGoBack, "before the erase there is still a way back to read")
+
+    // Once the iPhone is erased the only way is on.
+    model.send(.back)
+    #expect(model.screen == .askSettings)
+    model.send(.forward)
+    model.send(.erase)
+    await settle(model) { model.screen == .working(.settingUp, fraction: nil) }
+    #expect(!model.canGoBack && !model.canGoForward)
+}
+
+@MainActor
+@Test func aForgottenBackupPasswordLeadsToICloudOnlyWhenThePersonSaysSo() async {
+    let runner = ScriptedRunner([
+        paused("backup_password_needed", step: "backup", method: "local"),
+        [
+            SetupEvent(type: "step_started", step: "backup", method: "icloud"),
+            SetupEvent(type: "paused", step: "backup", method: "icloud", pause: .init(reason: "icloud_backup_stale", step: "backup")),
+        ],
+        paused("backup_password_needed", step: "backup", method: "local"),
+    ])
+    let model = SetupModel(runner: runner, pause: { _ in })
+    model.begin()
+    await settle(model) { model.screen == .password(.enter) }
+    // It is said plainly which password this is, and that it is not one of the others.
+    #expect(model.content.title == "Your iPhone already has a backup password")
+    #expect(model.content.paragraphs.joined().contains("isn’t your passcode or your Apple Account password"))
+    #expect(model.content.secondary?.action == .forgotPassword)
+
+    model.send(.forgotPassword)
+    #expect(model.screen == .password(.forgotten))
+    #expect(runner.invocations.count == 1, "saying it is forgotten starts nothing")
+    #expect(model.content.primary?.action == .useICloud)
+    model.send(.enterPassword)
+    #expect(model.screen == .password(.enter))
+
+    model.send(.forgotPassword)
+    model.send(.useICloud)
+    await settle(model) { model.screen == .backUpToICloud }
+    #expect(runner.invocations[1].method == "icloud" && runner.invocations[1].password == nil)
+    // Nothing is being copied from here: the screen says what to tap and how to leave.
+    #expect(model.content.steps.last == "Tap **Back Up Now**.")
+    #expect(model.content.notes.contains { $0.contains("Quit Phone Shade Setup") })
+
+    model.send(.keepCopyOnThisMac)
+    await settle(model) { model.screen == .password(.enter) }
+    #expect(runner.invocations[2].method == "local")
+}
+
+@Test func anICloudBackupIsNeverShownAsCopyingFromHere() {
+    var reducer = ScreenReducer()
+    #expect(reducer.screen(after: SetupEvent(type: "step_started", step: "backup", method: "icloud")) == .backUpToICloud)
+    #expect(reducer.screen(after: SetupEvent(type: "progress", step: "backup", fraction: 0.2)) == .backUpToICloud)
+    #expect(!reducer.pastErase)
+    var local = ScreenReducer()
+    #expect(local.screen(after: SetupEvent(type: "step_started", step: "backup", method: "local")) == .working(.copying, fraction: nil))
+    #expect(local.screen(after: SetupEvent(type: "progress", step: "backup", fraction: 0.2)) == .working(.copying, fraction: 0.2))
+    _ = local.screen(after: SetupEvent(type: "step_started", step: "supervise"))
+    #expect(local.pastErase)
+    // With iCloud Backup off there is a way to switch it on, and the Mac is still offered.
+    let off = Content(for: .blocked(.iCloudBackupOff))
+    #expect(off.paragraphs[0].contains("iCloud Backup") && off.primary?.action == .tryAgain && off.secondary?.action == .keepCopyOnThisMac)
 }

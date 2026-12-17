@@ -16,6 +16,11 @@ private let fullestScreens: [(String, Screen)] = [
     ("find my", .blocked(.findMyOn())),
     ("find my, after stolen device protection", .blocked(.findMyOn(stolenDeviceProtection: true))),
     ("new password", .password(.choose)),
+    ("the password it already has", .password(.enter)),
+    ("password not remembered", .password(.forgotten)),
+    ("iCloud backup, started on the iPhone", .backUpToICloud),
+    ("iCloud Backup off", .blocked(.iCloudBackupOff)),
+    ("backing up", .working(.copying, fraction: 0.3)),
     ("protect, backup on this Mac", .confirmErase(
         phoneName: "Samantha’s iPhone 17 Pro Max", copy: .thisMac,
         backupFolder: "/Users/samantha/Library/Application Support/Phone Shade/Full Setup/Copies/00008140-000A1C2E3F4B801C")),

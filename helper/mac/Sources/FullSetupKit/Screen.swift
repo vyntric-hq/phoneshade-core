@@ -44,6 +44,8 @@ public enum Screen: Equatable, Sendable {
     public enum PasswordNeed: Equatable, Sendable {
         case choose
         case enter
+        /// The person doesn’t remember it: what they can do instead.
+        case forgotten
         /// `copySafe` is true once the phone has been erased.
         case wrong(copySafe: Bool)
     }
@@ -90,6 +92,9 @@ public struct ScreenReducer: Equatable, Sendable {
     public private(set) var backupFolder: String?
     /// What came off the phone for the setup, once the person has said.
     public private(set) var switchBackOn: Screen.SwitchBackOn?
+    /// True once the command has got as far as the empty phone. From there the window only
+    /// goes forward: there is nothing behind it to look back at.
+    public private(set) var pastErase = false
 
     public init() {}
 
@@ -114,11 +119,15 @@ public struct ScreenReducer: Equatable, Sendable {
             switchBackOn = .init(findMy: off.findMy ?? false, stolenDeviceProtection: off.stolenDeviceProtection ?? false,
                                  lockdownMode: off.lockdownMode ?? false)
         }
+        if event.type == "finished" || ["supervise", "restore", "verify", "done"].contains(event.pause?.step ?? event.step ?? "") {
+            pastErase = true
+        }
         switch event.type {
-        case "step_started":
-            return event.step.flatMap(Self.work).map { .working($0, fraction: nil) }
-        case "progress":
-            return event.step.flatMap(Self.work).map { .working($0, fraction: event.fraction) }
+        case "step_started", "progress":
+            // An iCloud backup is made on the iPhone, by the person. Nothing is being copied
+            // from here, so the window says what to tap and does not claim to be backing up.
+            if event.step == "backup", copy == .iCloud { return .backUpToICloud }
+            return event.step.flatMap(Self.work).map { .working($0, fraction: event.type == "progress" ? event.fraction : nil) }
         case "paused":
             return event.pause.map(screen(for:))
         case "finished":

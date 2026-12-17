@@ -167,6 +167,43 @@ struct WaitingRing: View {
     }
 }
 
+/// Back and forward through the screens already passed, in the room above the words.
+/// Each is there only when there is somewhere to go, and says where in a word.
+struct LeafButtons: View {
+    let leaf: Leaf
+    let theme: Theme
+    let send: (Action) -> Void
+
+    var body: some View {
+        HStack(spacing: Spacing.medium) {
+            if leaf.back {
+                Button { send(.back) } label: { Label("Back", systemImage: "chevron.left") }
+                    .keyboardShortcut("[", modifiers: .command)
+            }
+            if leaf.forward {
+                Button { send(.forward) } label: {
+                    Label("Forward", systemImage: "chevron.right").labelStyle(TrailingIcon())
+                }
+                .keyboardShortcut("]", modifiers: .command)
+            }
+        }
+        .buttonStyle(.plain)
+        .font(Typography.labelStrong)
+        .foregroundStyle(theme.accent)
+        .frame(height: Layout.leafButton)
+    }
+}
+
+/// A label with its picture after its words.
+private struct TrailingIcon: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: Spacing.hair) {
+            configuration.title
+            configuration.icon
+        }
+    }
+}
+
 /// A field to type into: a soft well with a clear edge, and the accent around
 /// it while it has the keyboard.
 struct WellFieldStyle: TextFieldStyle {

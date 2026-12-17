@@ -12,6 +12,13 @@ public enum Action: Equatable, Sendable {
     case keepCopyOnThisMac
     case useICloud
     case submitPassword
+    /// The person doesn’t remember the backup password their iPhone already has.
+    case forgotPassword
+    /// Back from that to typing it.
+    case enterPassword
+    /// One screen back, or forward again, among those already passed. Nothing is undone.
+    case back
+    case forward
     case erase
     case homeScreenIsBack
     case removeCopy
@@ -59,6 +66,9 @@ public struct Content: Equatable, Sendable {
     public enum Progress: Equatable, Sendable { case none, waiting, fraction(Double) }
     public enum Field: Equatable, Sendable { case none, newPassword, password }
 
+    /// Said wherever the person is left waiting before the erase, so they know the way out.
+    static let stopAnyTime = "Want to stop? Quit Phone Shade Setup. Nothing has been erased. To switch Find My back on, tap **Cancel setup** in Phone Shade on your iPhone."
+
     /// Shown under the two fields while a new password and its repeat differ.
     public static let passwordsDiffer = "Those two don’t match yet."
 
@@ -83,6 +93,8 @@ public struct Content: Equatable, Sendable {
     /// When set, the primary button stays off until the person ticks this.
     public var agreement: String?
     public var progress: Progress = .none
+    /// What the waiting ring is waiting for, said beside it.
+    public var waitingFor: String?
     /// How far down the shade in the picture sits, 0 (up) to 1 (down).
     public var shade: Double = 0.15
 
@@ -134,6 +146,16 @@ public struct Content: Equatable, Sendable {
             line += " For anything else you switched off, open **Advanced protection** in Phone Shade on your iPhone, tap **Get this iPhone ready**, then **Cancel setup**. It takes you to each setting."
         }
         return line
+    }
+
+    /// `passed` is true for a screen the person has gone back to: its answer was given
+    /// already, so its button only goes on again.
+    public init(for screen: Screen, passed: Bool) {
+        self.init(for: screen)
+        guard passed, primary?.action == .start else { return }
+        // Where the backup goes is settled from where the setup is, not from a page behind it.
+        primary?.label = "Continue"
+        secondary = nil
     }
 
     public init(for screen: Screen) {
@@ -207,8 +229,8 @@ public struct Content: Equatable, Sendable {
                 progress = .waiting
             case .iCloudBackupOff:
                 title = "iCloud Backup is off on this iPhone"
-                paragraphs = ["That’s fine. We can keep the backup on this Mac instead."]
-                primary = Button(label: "Keep the backup on this Mac", action: .keepCopyOnThisMac)
+                paragraphs = ["On your iPhone, go to **Settings › your name › iCloud › iCloud Backup** and switch on **Back Up This iPhone**. Then check again."]
+                secondary = Button(label: "Keep the backup on this Mac instead", action: .keepCopyOnThisMac)
             case .macStorageLow(let gigabytes):
                 title = "This Mac is short on space"
                 paragraphs = ["To hold a backup of your iPhone it needs about \(gigabytes) GB more. Free some up, then check again."]
@@ -274,14 +296,29 @@ public struct Content: Equatable, Sendable {
                 field = .newPassword
                 stage = .backUp
             case .enter:
-                title = "What’s your iPhone backup password?"
-                paragraphs = ["It’s the one you chose the first time this iPhone was backed up to a computer."]
+                title = "Your iPhone already has a backup password"
+                paragraphs = [
+                    "You chose it the first time this iPhone was backed up to a computer, here or in Finder. Your iPhone uses that one password for every backup, so we need it to make this one.",
+                    "It isn’t your passcode or your Apple Account password, and it never leaves this Mac.",
+                ]
                 field = .password
-                secondary = Button(label: "Use iCloud instead", action: .useICloud)
+                secondary = Button(label: "I don’t remember it", action: .forgotPassword)
+                stage = .backUp
+            case .forgotten:
+                title = "Back up to iCloud instead"
+                paragraphs = [
+                    "That’s common, and it’s fine. Without the password we can’t keep the backup on this Mac, so your iPhone backs up to iCloud and restores from there.",
+                    "Nothing starts until you tap **Back Up Now** on your iPhone. The next screen shows you where.",
+                ]
+                notes = ["Your iCloud storage needs room for the backup."]
+                primary = Button(label: "Use iCloud", action: .useICloud)
+                secondary = Button(label: "Type the password", action: .enterPassword)
+                stage = .backUp
             case .wrong(let copySafe):
                 title = "That password didn’t open the backup"
                 paragraphs = [copySafe ? "Have another go. Your things are safe in the backup on this Mac." : "Have another go. Nothing has been erased."]
                 field = .password
+                if !copySafe { secondary = Button(label: "I don’t remember it", action: .forgotPassword) }
                 stage = copySafe ? .restore : .backUp
             }
 
@@ -293,6 +330,7 @@ public struct Content: Equatable, Sendable {
             case .copying:
                 title = "Backing up your iPhone"
                 paragraphs = ["Keep it plugged in. You can use your Mac for other things while this runs."]
+                notes = [Self.stopAnyTime]
                 stage = .backUp
                 shade = 0.3
             case .erasing:
@@ -318,8 +356,15 @@ public struct Content: Equatable, Sendable {
             }
 
         case .backUpToICloud:
-            title = "Make a fresh iCloud backup"
-            paragraphs = ["On your iPhone, go to **Settings › your name › iCloud › iCloud Backup** and tap **Back Up Now**. We’ll notice when it’s done."]
+            title = "Start an iCloud backup on your iPhone"
+            paragraphs = ["We can’t start this one from here. On your iPhone:"]
+            steps = [
+                "Open **Settings** and tap your name.",
+                "Tap **iCloud**, then **iCloud Backup**.",
+                "Tap **Back Up Now**.",
+            ]
+            waitingFor = "We’re watching for the backup, and carry on when it’s done."
+            notes = [Self.stopAnyTime]
             progress = .waiting
             secondary = Button(label: "Keep the backup on this Mac instead", action: .keepCopyOnThisMac)
             stage = .backUp
