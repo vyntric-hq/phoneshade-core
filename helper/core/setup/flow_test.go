@@ -377,9 +377,30 @@ func TestEraseRechecksTheWayBackAtTheLastMoment(t *testing.T) {
 	t.Run("wrong backup password", func(t *testing.T) {
 		r := newRig(t, fakedevice.OrdinaryPhone(phoneA, password))
 		r.toConfirmation()
-		r.wantPause(r.run(setup.Request{BackupPassword: "guess", ConfirmErase: phoneA}), setup.ReasonBackupPasswordWrong, setup.StepErase)
-		r.wantPause(r.run(setup.Request{ConfirmErase: phoneA}), setup.ReasonBackupPasswordNeeded, setup.StepErase)
+		// The copy is made again before the answer is given: only a fresh copy says for
+		// certain what the phone's password is now.
+		r.wantPause(r.run(setup.Request{BackupPassword: "guess", ConfirmErase: phoneA}), setup.ReasonBackupPasswordWrong, setup.StepBackup)
+		r.wantPause(r.run(setup.Request{ConfirmErase: phoneA}), setup.ReasonBackupPasswordNeeded, setup.StepBackup)
 		r.wantUntouched()
+	})
+	t.Run("backup password changed on the phone after the copy was made", func(t *testing.T) {
+		r := newRig(t, fakedevice.OrdinaryPhone(phoneA, password))
+		r.toConfirmation()
+		// In Finder, say: the phone now protects its backups with another password, and
+		// the copy made earlier still carries the old one.
+		r.edit(phoneA, func(p *fakedevice.Phone) { p.BackupPassword = "changed since" })
+		copies := r.dev.Count(fakedevice.OpBackUp)
+		r.wantPause(r.run(setup.Request{BackupPassword: "changed since"}), setup.ReasonConfirmErase, setup.StepErase)
+		if r.dev.Count(fakedevice.OpBackUp) <= copies {
+			t.Fatal("the new password was accepted without a fresh copy to check it against")
+		}
+		// The old one no longer opens anything, and is said to be wrong.
+		r.wantPause(r.run(setup.Request{BackupPassword: password}), setup.ReasonBackupPasswordWrong, setup.StepBackup)
+		r.wantUntouched()
+		r.wantOutcome(r.run(setup.Request{BackupPassword: "changed since", ConfirmErase: phoneA}), setup.OutcomeSupervised)
+		if got := r.phone(phoneA).Contents; got != contents {
+			t.Fatalf("contents %q", got)
+		}
 	})
 	t.Run("local copy gone", func(t *testing.T) {
 		r := newRig(t, fakedevice.OrdinaryPhone(phoneA, password))

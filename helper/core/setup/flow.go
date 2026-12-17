@@ -604,11 +604,16 @@ func (f *Flow) readyToErase(ctx context.Context, st *State, req Request, facts F
 			return &Pause{Reason: ReasonBackupPasswordNeeded}, nil
 		}
 		if pause := f.checkLocalBackup(ctx, *st.Backup.Local, req.BackupPassword); pause != nil {
-			if pause.Reason == ReasonBackupPasswordWrong || pause.Reason == ReasonTimedOut || pause.Reason == ReasonInterrupted {
+			if pause.Reason == ReasonTimedOut || pause.Reason == ReasonInterrupted {
 				return pause, nil
 			}
 			// The copy is missing or unfinished (an interrupted top-up
-			// leaves it so). Nothing has been erased: make it again.
+			// leaves it so), or the password does not open it. That last
+			// one need not be a slip: a copy keeps the password the phone
+			// had when it was made, so after the person changes the phone's
+			// backup password the right one can never open the old copy.
+			// Nothing has been erased: copy again. The fresh copy carries
+			// the phone's password as it is now, and is checked against it.
 			st.Backup, st.Step = nil, StepBackup
 		}
 	}
