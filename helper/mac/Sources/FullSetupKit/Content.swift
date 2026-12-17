@@ -192,17 +192,19 @@ public struct Content: Equatable, Sendable {
                         "Go to **Settings › Face ID & Passcode › Stolen Device Protection** and switch it off. Your iPhone may show **Security Delay** and make you wait an hour first.",
                         "Go to **Settings › your name › Find My › Find My iPhone** and switch it off.",
                     ]
-                    notes = ["Waiting out the hour? Come back when it’s up. We’ll remember where you were, and remind you to switch both back on at the end."]
+                    notes = ["Waiting out the hour? Come back when it’s up. We’ll remember where you were, and remind you to switch both back on at the end.", "Can’t open **Face ID & Passcode** or your name in Settings? Screen Time has them locked. In **Settings › Screen Time › Content & Privacy Restrictions**, allow changes to the passcode and to accounts. Set them back when setup has finished."]
                 } else {
                     paragraphs = [
                         "An iPhone can’t be erased while Find My is on. On your iPhone, go to **Settings › your name › Find My › Find My iPhone** and switch it off.",
                         "If it won’t switch off, Stolen Device Protection is on after all. Switch that off first, in **Settings › Face ID & Passcode › Stolen Device Protection**. Your iPhone may make you wait an hour before it lets you.",
                         "Phone Shade asks you to switch Find My back on at the end.",
                     ]
+                    notes = ["Can’t open **Face ID & Passcode** or your name in Settings? Screen Time has them locked. In **Settings › Screen Time › Content & Privacy Restrictions**, allow changes to the passcode and to accounts. Set them back when setup has finished."]
                 }
             case .findMyCannotBeChecked:
                 title = "Is Find My switched off?"
                 paragraphs = ["We can’t tell from here. On your iPhone, look in **Settings › your name › Find My › Find My iPhone** and switch it off if it’s on.", "If it won’t switch off, switch off **Settings › Face ID & Passcode › Stolen Device Protection** first. Your iPhone may make you wait an hour for that."]
+                notes = ["Can’t open **Face ID & Passcode** or your name in Settings? Screen Time has them locked. In **Settings › Screen Time › Content & Privacy Restrictions**, allow changes to the passcode and to accounts. Set them back when setup has finished."]
                 primary = Button(label: "It’s off", action: .findMyIsOff)
             case .batteryLow:
                 title = "Your iPhone needs a bit more charge"
