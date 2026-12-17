@@ -88,6 +88,8 @@ enum Motion {
     static let shade = Animation.easeInOut(duration: 0.4)
     /// Everything else fades: 200 ms.
     static let fade = Animation.easeInOut(duration: 0.2)
+    /// How long each line of what is going on stays up, in seconds.
+    static let doingLine: TimeInterval = 3.5
     /// One turn of the waiting ring.
     static let turn = Animation.linear(duration: 0.9).repeatForever(autoreverses: false)
 }

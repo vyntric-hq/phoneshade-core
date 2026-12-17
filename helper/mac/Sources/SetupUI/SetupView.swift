@@ -13,6 +13,10 @@ public struct SetupView: View {
         ScreenView(screen: model.screen, leaf: Leaf(back: model.canGoBack, forward: model.canGoForward)) { action, typed in
             model.send(action, typed: typed)
         }
+        // The window hides its title bar and is a little taller than the screen asks for.
+        // The screen takes all of it, edge to edge, and never leaves a strip of bare window.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .ignoresSafeArea()
     }
 }
 
@@ -82,7 +86,7 @@ public struct ScreenView: View {
         }
         .foregroundStyle(theme.text)
         .tint(theme.accent)
-        .frame(minHeight: Layout.windowHeight, maxHeight: scrolls ? Layout.windowHeight : nil)
+        .frame(minHeight: Layout.windowHeight, maxHeight: scrolls ? .infinity : nil)
         .background(theme.ground)
         .animation(Motion.fade, value: content.title)
         .onChange(of: content.title) {
@@ -147,6 +151,8 @@ public struct ScreenView: View {
                 WaitingRing(theme: theme)
                 if let waitingFor = content.waitingFor {
                     Text(waitingFor).font(Typography.body).foregroundStyle(theme.quiet)
+                } else if !content.doing.isEmpty {
+                    DoingLine(lines: content.doing, theme: theme)
                 }
             }
             .padding(.top, Spacing.hair)

@@ -167,6 +167,27 @@ struct WaitingRing: View {
     }
 }
 
+/// What is going on while the ring turns, one line at a time. The ring alone says only
+/// "wait"; a line that changes shows the work is moving.
+struct DoingLine: View {
+    let lines: [String]
+    let theme: Theme
+    @State private var began = Date()
+
+    var body: some View {
+        TimelineView(.periodic(from: began, by: Motion.doingLine)) { context in
+            let turn = Int(context.date.timeIntervalSince(began) / Motion.doingLine)
+            let line = lines[max(0, turn) % lines.count]
+            Text(line)
+                .font(Typography.body)
+                .foregroundStyle(theme.quiet)
+                .id(line)
+                .transition(.opacity)
+                .animation(Motion.fade, value: line)
+        }
+    }
+}
+
 /// A field to type into: a soft well with a clear edge, and the accent around
 /// it while it has the keyboard.
 struct WellFieldStyle: TextFieldStyle {

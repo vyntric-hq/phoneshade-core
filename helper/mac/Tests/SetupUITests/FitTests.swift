@@ -52,3 +52,30 @@ private let fullestScreens: [(String, Screen)] = [
         #expect(height <= Layout.windowHeight, "\(name) needs \(Int(height)) points of a \(Int(Layout.windowHeight))-point window; shorten its words")
     }
 }
+
+// The window hides its title bar and the picture runs to its top edge. The screen has to
+// fill the whole window, title bar included: a screen held to a fixed height leaves a
+// strip of bare window along the bottom.
+@MainActor
+@Test func theScreenFillsTheWindowEdgeToEdge() throws {
+    _ = NSApplication.shared
+    // As the app shows it: under the title bar, in a window that is the screen's height plus the bar's.
+    let host = NSHostingView(rootView: SetupView(model: SetupModel(runner: nil)).ignoresSafeArea().environment(\.colorScheme, .light))
+    let window = NSWindow(contentRect: .zero, styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
+    window.titlebarAppearsTransparent = true
+    window.contentView = host
+    let bar = window.frame.height - window.contentLayoutRect.height
+    window.setContentSize(NSSize(width: host.fittingSize.width, height: Layout.windowHeight + max(bar, 28)))
+    host.layoutSubtreeIfNeeded()
+    RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+    let bounds = host.bounds
+    let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: bounds))
+    host.cacheDisplay(in: bounds, to: bitmap)
+    // The same column, right of the picture and clear of any words: near the bottom edge and near the top.
+    let x = bitmap.pixelsWide - 4
+    let bottom = try #require(bitmap.colorAt(x: x, y: bitmap.pixelsHigh - 3))
+    let top = try #require(bitmap.colorAt(x: x, y: 3))
+    #expect(bottom.alphaComponent > 0.99, "the bottom edge of the window is not drawn")
+    #expect(abs(bottom.redComponent - top.redComponent) < 0.02 && abs(bottom.blueComponent - top.blueComponent) < 0.02,
+            "the bottom edge is not the screen’s own background")
+}

@@ -95,6 +95,9 @@ public struct Content: Equatable, Sendable {
     public var progress: Progress = .none
     /// What the waiting ring is waiting for, said beside it.
     public var waitingFor: String?
+    /// What is going on while the ring turns and there is no bar yet, shown beside it one
+    /// line at a time, over and over.
+    public var doing: [String] = []
     /// How far down the shade in the picture sits, 0 (up) to 1 (down).
     public var shade: Double = 0.15
 
@@ -327,13 +330,16 @@ public struct Content: Equatable, Sendable {
             switch work {
             case .checking:
                 title = "Checking your iPhone"
+                doing = ["Reading your iPhone’s settings", "Looking at Find My", "Checking the battery", "Making sure there’s room for a backup"]
             case .copying:
                 title = "Backing up your iPhone"
                 paragraphs = ["Keep it plugged in. You can use your Mac for other things while this runs."]
                 notes = [Self.stopAnyTime]
+                doing = ["Asking your iPhone to start the backup", "Your iPhone is getting its files ready", "Working out what’s changed since last time", "This part can take a few minutes", "The bar appears once files start moving"]
                 stage = .backUp
                 shade = 0.3
             case .erasing:
+                doing = ["Sending the erase to your iPhone", "Waiting for your iPhone to restart", "It comes back with a Hello screen"]
                 title = "Erasing your iPhone"
                 paragraphs = ["Your backup is safe. Your iPhone restarts by itself, so keep it plugged in."]
                 stage = .protect
@@ -341,16 +347,19 @@ public struct Content: Equatable, Sendable {
             case .settingUp:
                 title = "Adding Phone Shade’s protections"
                 paragraphs = ["This part is quick. Keep it plugged in."]
+                doing = ["Activating your iPhone", "Preparing it for mobile device management", "Tidying up after ourselves"]
                 stage = .protect
                 shade = 0.65
             case .puttingBack:
                 title = "Restoring your iPhone"
                 paragraphs = ["Your iPhone restarts when it’s done. Keep it plugged in until then."]
+                doing = ["Asking your iPhone to start the restore", "Opening the backup", "The bar appears once files start moving"]
                 stage = .restore
                 shade = 0.8
             case .finishing:
                 title = "Checking everything is in place"
                 paragraphs = ["Keep it plugged in a moment longer."]
+                doing = ["Waiting for your iPhone to restart", "Reading its settings back", "Checking advanced protection stayed on"]
                 stage = .finish
                 shade = 0.9
             }

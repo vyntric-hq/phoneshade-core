@@ -118,7 +118,7 @@ private let bannedWords = ["profile", "supervis", "dns", "hacker", "attacker", "
     for screen in everyScreen {
         let content = Content(for: screen)
         let cautions: [String] = content.cautions?.items ?? []
-        let words: [String] = [content.title] + content.paragraphs + content.points + content.steps + content.notes + cautions + [content.waitingFor].compactMap { $0 }
+        let words: [String] = [content.title] + content.paragraphs + content.points + content.steps + content.notes + cautions + [content.waitingFor].compactMap { $0 } + content.doing
             + [content.primary?.label, content.secondary?.label, content.agreement].compactMap { $0 }
         #expect(!content.title.isEmpty)
         for marked in words {
@@ -636,4 +636,14 @@ func fullSetupThroughTheRealCommand() async throws {
     }
     await settle(model) { runner.invocations.count > 1 }
     #expect(runner.invocations.count == 1, "nothing was asked of the command")
+}
+
+@Test func aTurningRingAlwaysSaysWhatIsGoingOn() {
+    // Every screen that only shows the ring while we work has lines to turn through, so
+    // the person is never left watching a ring with no idea what it is doing.
+    for work in [Screen.Work.checking, .copying, .erasing, .settingUp, .puttingBack, .finishing] {
+        let content = Content(for: .working(work, fraction: nil))
+        #expect(content.progress == .waiting && content.doing.count >= 3, "\(work) says nothing while it waits")
+        #expect(Set(content.doing).count == content.doing.count)
+    }
 }

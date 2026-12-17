@@ -12,7 +12,11 @@ struct PhoneShadeSetupApp: App {
         Window("Phone Shade Setup", id: "setup") {
             SetupView(model: model)
                 .ignoresSafeArea()
-                .background(WindowReader { closeGuard.watch($0, model: model) })
+                .background(WindowReader {
+                    // One size: the screens are written to fit it, and fill it.
+                    $0.styleMask.remove(.resizable)
+                    closeGuard.watch($0, model: model)
+                })
                 .onAppear {
                     // Launched from the command line during development, the
                     // process is not yet a regular app with a window in front.
