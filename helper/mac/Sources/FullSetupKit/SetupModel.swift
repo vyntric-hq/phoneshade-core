@@ -60,9 +60,10 @@ public final class SetupModel {
             run()
         case .findMyIsOff:
             run { $0.findMyIsOff = true }
-        case .answerSettings(let on):
+        case .iPhoneIsReady:
             guard screen == .askSettings else { return }
-            run { $0.settingsOn = on }
+            // Nothing is ticked on the Mac any more: Phone Shade on the iPhone asked.
+            run { $0.settingsOn = [] }
         case .lockdownModeIsOff:
             run { $0.lockdownModeIsOff = true }
         case .keepCopyOnThisMac:

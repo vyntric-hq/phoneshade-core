@@ -11,7 +11,7 @@ private let fullestScreens: [(String, Screen)] = [
     ("welcome", .welcome(.thisMac)),
     ("plan, backup on this Mac", .plan(.thisMac)),
     ("plan, iCloud", .plan(.iCloud)),
-    ("the two questions", .askSettings),
+    ("getting the iPhone ready", .askSettings),
     ("lockdown mode", .blocked(.lockdownModeOn)),
     ("find my", .blocked(.findMyOn())),
     ("find my, after stolen device protection", .blocked(.findMyOn(stolenDeviceProtection: true))),

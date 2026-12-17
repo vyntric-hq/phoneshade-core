@@ -359,7 +359,7 @@ func fullSetupThroughTheRealCommand() async throws {
     #expect(model.screen == .plan(.thisMac))
     model.send(.start)
     try await wait(for: .askSettings)
-    model.send(.answerSettings([.stolenDeviceProtection]))
+    model.send(.iPhoneIsReady)
     try await wait(for: .password(.choose))
     model.send(.submitPassword, typed: "a password")
     // The real command says where on this Mac the backup is.
@@ -378,7 +378,7 @@ func fullSetupThroughTheRealCommand() async throws {
     #expect(doneWithTheBackupHere())
     model.send(.removeCopy)
     // The real command remembers the answer to the end.
-    try await wait(for: .done(.fullSetupOn, backupFolder: nil, switchBackOn: .init(stolenDeviceProtection: true)))
+    try await wait(for: .done(.fullSetupOn, backupFolder: nil, switchBackOn: .init()))
 }
 
 @Test func aRunStoppedBeforeItStartsLeavesNoCommandRunning() async throws {
@@ -434,14 +434,12 @@ func fullSetupThroughTheRealCommand() async throws {
 }
 
 @MainActor
-@Test func thePersonSaysWhatWeCannotReadAndIsRemindedOfExactlyThat() async {
-    let off = SetupEvent.SwitchedOff(findMy: true, stolenDeviceProtection: true, lockdownMode: true)
+@Test func theIPhoneIsMadeReadyInPhoneShadeAndTheMacOnlyAsksThatItWas() async {
     let runner = ScriptedRunner([
         paused("ready_to_begin"),
         paused("ask_phone_settings"),
-        paused("lockdown_mode_on").map { var e = $0; e.switchedOff = .init(stolenDeviceProtection: true, lockdownMode: true); return e },
-        paused("find_my_on").map { var e = $0; e.switchedOff = off; return e },
-        [SetupEvent(type: "finished", outcome: "supervised", switchedOff: off)],
+        paused("find_my_on").map { var e = $0; e.switchedOff = .init(findMy: true); return e },
+        [SetupEvent(type: "finished", outcome: "supervised", switchedOff: .init(findMy: true))],
     ])
     let model = SetupModel(runner: runner, pause: { _ in })
     model.begin()
@@ -449,49 +447,32 @@ func fullSetupThroughTheRealCommand() async throws {
     model.send(.showPlan)
     model.send(.start)
     await settle(model) { model.screen == .askSettings }
-    #expect(model.screen == .askSettings)
-    #expect(model.content.choices.map(\.setting) == [.lockdownMode, .stolenDeviceProtection])
-    // Nothing has to be ticked: the button works either way.
-    #expect(model.content.agreement == nil)
+    // The way to Get ready in Phone Shade, and one button: nothing to tick here.
+    let handOver = model.content
+    #expect(handOver.steps.joined().contains("Advanced protection") && handOver.steps.joined().contains("Get ready"))
+    #expect(handOver.primary?.label == "It’s ready")
+    #expect(handOver.agreement == nil)
 
-    model.send(.answerSettings([.lockdownMode, .stolenDeviceProtection]))
-    await settle(model) { model.screen == .blocked(.lockdownModeOn) }
-    #expect(runner.invocations.last?.arguments == ["run", "--answer-settings", "--lockdown-mode-on", "--stolen-device-protection-on"])
-
-    model.send(.lockdownModeIsOff)
-    await settle(model) { model.screen == .blocked(.findMyOn(stolenDeviceProtection: true)) }
-    #expect(runner.invocations.last?.arguments == ["run", "--lockdown-mode-is-off"])
-    // Stolen Device Protection first, then Find My.
-    let findMy = model.content
-    #expect(findMy.steps.count == 2)
-    #expect(findMy.steps[0].contains("Stolen Device Protection"))
-    #expect(findMy.steps[1].contains("Find My iPhone"))
+    model.send(.iPhoneIsReady)
+    // Find My is still read over the cable, whatever was said on the iPhone.
+    await settle(model) { model.screen == .blocked(.findMyOn()) }
+    #expect(runner.invocations.last?.arguments == ["run", "--answer-settings"])
+    #expect(model.content.paragraphs[0].contains("Get ready"))
 
     model.send(.tryAgain)
     await settle(model) { if case .done = model.screen { true } else { false } }
-    let steps = model.content.steps
-    #expect(steps.count == 5)
-    #expect(model.content.paragraphs[0].contains("Five things left to do"))
-    // Face ID comes before Stolen Device Protection, and Lockdown Mode is last.
-    let order = ["Find My", "Face ID again", "Stolen Device Protection back on", "Lockdown Mode back on"].map { phrase in steps.firstIndex { $0.contains(phrase) } ?? -1 }
-    #expect(order == order.sorted() && !order.contains(-1))
+    // What to switch back on is Phone Shade's to list, on the iPhone.
+    #expect(model.content.steps.count == 3)
+    #expect(model.content.steps[1].contains("Phone Shade takes you to each setting"))
 }
 
-@Test func onlyWhatWasSwitchedOffIsOnTheLastScreen() {
-    let nothing = Content(for: .done(.fullSetupOn, backupFolder: nil, switchBackOn: .init()))
-    #expect(nothing.steps.count == 2)
-    #expect(nothing.paragraphs[0].contains("Two things left to do"))
-    #expect(!nothing.steps.joined().contains("Find My"))
-    #expect(!nothing.steps.joined().contains("Stolen Device Protection"))
-    #expect(!nothing.steps.joined().contains("Lockdown Mode"))
-
-    let findMyOnly = Content(for: .done(.fullSetupOn, backupFolder: nil, switchBackOn: .init(findMy: true)))
-    #expect(findMyOnly.steps.count == 3)
-    #expect(findMyOnly.steps.joined().contains("Find My"))
-    // Not ticked, but they may have met it when Find My wouldn't switch off.
-    #expect(findMyOnly.steps.joined().contains("Stolen Device Protection back on if you switched it off"))
-
-    // A setup begun before we asked keeps the general reminders.
-    let notAsked = Content(for: .done(.fullSetupOn, backupFolder: nil))
-    #expect(notAsked.steps.joined().contains("if you use it"))
+@Test func aSetupThatAskedOnTheMacStillShowsItsOwnScreens() {
+    // Runs begun with an earlier version, which ticked settings on the Mac, keep their pauses.
+    #expect(Content(for: .blocked(.lockdownModeOn)).primary?.action == .lockdownModeIsOff)
+    #expect(Content(for: .blocked(.findMyOn(stolenDeviceProtection: true))).steps.count == 2)
+    // The iPhone has no record of what such a run switched off, so the end still names it, in order.
+    let end = Content(for: .done(.fullSetupOn, backupFolder: nil, switchBackOn: .init(findMy: true, stolenDeviceProtection: true, lockdownMode: true)))
+    #expect(end.paragraphs[0].contains("Five things left to do"))
+    let order = ["Find My", "Face ID again", "Stolen Device Protection back on", "Lockdown Mode back on"].map { phrase in end.steps.firstIndex { $0.contains(phrase) } ?? -1 }
+    #expect(order == order.sorted() && !order.contains(-1))
 }

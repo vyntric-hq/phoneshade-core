@@ -6,8 +6,8 @@ public enum Action: Equatable, Sendable {
     case start
     case tryAgain
     case findMyIsOff
-    /// The person's answer about the settings we can't read: the ones that are on.
-    case answerSettings(Set<PhoneSetting>)
+    /// The person says Phone Shade on the iPhone has taken them through getting ready.
+    case iPhoneIsReady
     case lockdownModeIsOff
     case keepCopyOnThisMac
     case useICloud
@@ -56,12 +56,6 @@ public struct Content: Equatable, Sendable {
         public var folder: String
     }
 
-    /// A box the person may tick. Nothing waits on it.
-    public struct Choice: Equatable, Sendable {
-        public var setting: PhoneSetting
-        public var label: String
-    }
-
     public enum Progress: Equatable, Sendable { case none, waiting, fraction(Double) }
     public enum Field: Equatable, Sendable { case none, newPassword, password }
 
@@ -74,8 +68,6 @@ public struct Content: Equatable, Sendable {
     public var points: [String] = []
     /// Numbered steps: the plan, and what is left to do at the end.
     public var steps: [String] = []
-    /// Boxes to tick or leave; the primary button carries off the ticked ones.
-    public var choices: [Choice] = []
     /// What the person has to accept before going on: set apart and at full size, above
     /// the box they tick.
     public var cautions: Cautions?
@@ -101,25 +93,23 @@ public struct Content: Equatable, Sendable {
     /// be done: Face ID before Stolen Device Protection, and Lockdown Mode last, because an
     /// iPhone in Lockdown Mode can't finish enrolling. `off` is nil for a setup begun before
     /// we asked what was switched off; that one gets the general reminders.
+    /// Phone Shade on the iPhone knows what was switched off there and opens each setting,
+    /// so nothing is listed here to be remembered. A run begun with an earlier version
+    /// ticked its settings on this Mac instead; the iPhone has no record of those, so they
+    /// are still named here.
     static func leftToDo(_ off: Screen.SwitchBackOn?) -> [String] {
-        guard let off else {
-            return [
-                "Open **Phone Shade** to finish.",
-                "Switch Find My back on when Phone Shade asks you to.",
-                "Add your Wallet cards and Face ID again, then switch Stolen Device Protection back on if you use it.",
-            ]
-        }
-        var steps = ["Open **Phone Shade** to finish."]
-        if off.findMy { steps.append("Switch Find My back on when Phone Shade asks you to.") }
-        // Someone who didn't tick Stolen Device Protection may still have found it on when
-        // Find My wouldn't switch off, so they are reminded in passing.
-        steps.append(off.findMy && !off.stolenDeviceProtection
-            ? "Add your Wallet cards and Face ID again, then switch Stolen Device Protection back on if you switched it off."
-            : "Add your Wallet cards and Face ID again.")
-        if off.stolenDeviceProtection {
+        let tickedOnThisMac = off?.stolenDeviceProtection == true || off?.lockdownMode == true
+        var steps = [
+            "Open **Phone Shade** to finish.",
+            tickedOnThisMac
+                ? "Switch **Find My** back on when Phone Shade asks you to."
+                : "Switch back on what you switched off for the setup, **Find My** first. Phone Shade takes you to each setting.",
+            "Add your Wallet cards and Face ID again.",
+        ]
+        if off?.stolenDeviceProtection == true {
             steps.append("Switch Stolen Device Protection back on, in **Settings › Face ID & Passcode**.")
         }
-        if off.lockdownMode {
+        if off?.lockdownMode == true {
             steps.append("Once Phone Shade says it’s finished, switch Lockdown Mode back on, in **Settings › Privacy & Security**.")
         }
         return steps
@@ -138,6 +128,11 @@ public struct Content: Equatable, Sendable {
             line += " If you switched Stolen Device Protection off, switch it back on once Face ID is set up."
         }
         if off.lockdownMode { line += " Lockdown Mode can go back on too, in **Settings › Privacy & Security**." }
+        // Switched off in Phone Shade on the iPhone, which kept the list. It only asks for
+        // them back by itself once advanced protection is on, so here the person asks it.
+        if !off.stolenDeviceProtection && !off.lockdownMode {
+            line += " For anything else you switched off, open **Advanced protection** in Phone Shade on your iPhone and tap **I’m not going ahead**. It takes you to each setting."
+        }
         return line
     }
 
@@ -195,7 +190,7 @@ public struct Content: Equatable, Sendable {
                     notes = ["Waiting out the hour? Come back when it’s up. We’ll remember where you were, and remind you to switch both back on at the end.", "Can’t open **Face ID & Passcode** or your name in Settings? Screen Time has them locked. In **Settings › Screen Time › Content & Privacy Restrictions**, allow changes to the passcode and to accounts. Set them back when setup has finished."]
                 } else {
                     paragraphs = [
-                        "An iPhone can’t be erased while Find My is on. On your iPhone, go to **Settings › your name › Find My › Find My iPhone** and switch it off.",
+                        "An iPhone can’t be erased while Find My is on. In Phone Shade on your iPhone, **Advanced protection › Get ready** takes you to it. Or go to **Settings › your name › Find My › Find My iPhone** yourself and switch it off.",
                         "If it won’t switch off, Stolen Device Protection is on after all. Switch that off first, in **Settings › Face ID & Passcode › Stolen Device Protection**. Your iPhone may make you wait an hour before it lets you.",
                         "Phone Shade asks you to switch Find My back on at the end.",
                     ]
@@ -251,7 +246,7 @@ public struct Content: Equatable, Sendable {
             cautions = Cautions(heading: "Worth knowing before you start", items: [
                 "**Apple Wallet and Face ID** need setting up again afterwards.",
                 "**Some banking apps** ask you to sign in again.",
-                "**Find My, Stolen Device Protection and Lockdown Mode** are switched off for the setup, if you use them. We remind you to switch them back on.",
+                "**Find My, Stolen Device Protection and Lockdown Mode** have to be off during the setup. Phone Shade on your iPhone takes you through it.",
                 "**Have a cable and some time.** Your iPhone stays plugged into this Mac throughout. Most of it runs without you.",
             ] + [
                 "**We ask once more** before anything is erased.",
@@ -260,14 +255,14 @@ public struct Content: Equatable, Sendable {
             primary = Button(label: "Start", action: .start)
 
         case .askSettings:
-            title = "Two settings we can’t see from here"
-            paragraphs = ["Tick any that are on. We’ll show you how to switch them off for the setup, and remind you to switch them back on at the end."]
-            choices = [
-                Choice(setting: .lockdownMode, label: "Lockdown Mode is on"),
-                Choice(setting: .stolenDeviceProtection, label: "Stolen Device Protection is on"),
+            title = "Get your iPhone ready first"
+            paragraphs = ["Lockdown Mode, Stolen Device Protection and Find My have to be off while we set up your iPhone. Phone Shade on your iPhone takes you to each one, and reminds you to switch them back on afterwards."]
+            steps = [
+                "Open **Phone Shade** on your iPhone and tap the person button at the top.",
+                "Tap **Advanced protection**, then **Get ready**.",
+                "Follow it until it says **This iPhone is ready**, then come back here.",
             ]
-            notes = ["To check, look in **Settings › Privacy & Security › Lockdown Mode** and **Settings › Face ID & Passcode › Stolen Device Protection**."]
-            primary = Button(label: "Continue", action: .answerSettings([]))
+            primary = Button(label: "It’s ready", action: .iPhoneIsReady)
 
         case .password(let need):
             primary = Button(label: "Continue", action: .submitPassword)
@@ -401,7 +396,7 @@ public struct Content: Equatable, Sendable {
                 title = "Advanced protection is on"
                 // Said here, where they are needed, and not left to be remembered from earlier.
                 steps = Self.leftToDo(switchBackOn)
-                let count = ["Two", "Three", "Four", "Five"][steps.count - 2]
+                let count = ["Three", "Four", "Five"][steps.count - 3]
                 paragraphs = ["That was the big one, and your iPhone took it well. \(count) things left to do, all on your iPhone."]
                 stage = .finish
                 shade = 1

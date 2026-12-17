@@ -24,7 +24,6 @@ public struct ScreenView: View {
     @State private var typed = ""
     @State private var typedAgain = ""
     @State private var agreed = false
-    @State private var chosen: Set<PhoneSetting> = []
     @FocusState private var fieldFocused: Bool
 
     /// Off only to measure: the words then take the height they ask for, so a test can tell
@@ -79,7 +78,6 @@ public struct ScreenView: View {
             typed = ""
             typedAgain = ""
             agreed = false
-            chosen = []
             fieldFocused = content.field != .none
         }
         .onAppear { fieldFocused = content.field != .none }
@@ -102,12 +100,6 @@ public struct ScreenView: View {
             if !content.steps.isEmpty { StepList(steps: content.steps, theme: theme) }
             progress(content.progress, theme: theme)
             fields(content.field, theme: theme)
-            ForEach(content.choices, id: \.setting) { choice in
-                Toggle(choice.label, isOn: Binding(
-                    get: { chosen.contains(choice.setting) },
-                    set: { on in if on { chosen.insert(choice.setting) } else { chosen.remove(choice.setting) } }))
-                    .toggleStyle(TickStyle(theme: theme))
-            }
             if let cautions = content.cautions { CautionBox(cautions: cautions, theme: theme) }
             if let agreement = content.agreement {
                 Toggle(agreement, isOn: $agreed)
@@ -199,7 +191,7 @@ public struct ScreenView: View {
             }
             if let primary = content.primary {
                 // On a screen of boxes to tick, the button carries off the ticked ones.
-                Button(primary.label) { send(content.choices.isEmpty ? primary.action : .answerSettings(chosen), typed) }
+                Button(primary.label) { send(primary.action, typed) }
                     .buttonStyle(ShadeButtonStyle(theme: theme, prominent: true))
                     .disabled(!passwordReady(content.field) || (content.agreement != nil && !agreed))
                     // Return never triggers the erase; that takes a click.
