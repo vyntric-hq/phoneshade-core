@@ -449,7 +449,7 @@ func fullSetupThroughTheRealCommand() async throws {
     await settle(model) { model.screen == .askSettings }
     // The way to Get ready in Phone Shade, and one button: nothing to tick here.
     let handOver = model.content
-    #expect(handOver.steps.joined().contains("Advanced protection") && handOver.steps.joined().contains("Get ready"))
+    #expect(handOver.steps.joined().contains("Advanced protection") && handOver.steps.joined().contains("Get this iPhone ready"))
     #expect(handOver.primary?.label == "It’s ready")
     #expect(handOver.agreement == nil)
 
@@ -457,7 +457,7 @@ func fullSetupThroughTheRealCommand() async throws {
     // Find My is still read over the cable, whatever was said on the iPhone.
     await settle(model) { model.screen == .blocked(.findMyOn()) }
     #expect(runner.invocations.last?.arguments == ["run", "--answer-settings"])
-    #expect(model.content.paragraphs[0].contains("Get ready"))
+    #expect(model.content.paragraphs[0].contains("Get this iPhone ready"))
 
     model.send(.tryAgain)
     await settle(model) { if case .done = model.screen { true } else { false } }

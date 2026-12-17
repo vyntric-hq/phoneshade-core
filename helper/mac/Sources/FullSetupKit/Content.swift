@@ -131,7 +131,7 @@ public struct Content: Equatable, Sendable {
         // Switched off in Phone Shade on the iPhone, which kept the list. It only asks for
         // them back by itself once advanced protection is on, so here the person asks it.
         if !off.stolenDeviceProtection && !off.lockdownMode {
-            line += " For anything else you switched off, open **Advanced protection** in Phone Shade on your iPhone and tap **I’m not going ahead**. It takes you to each setting."
+            line += " For anything else you switched off, open **Advanced protection** in Phone Shade on your iPhone, tap **Get this iPhone ready**, then **Cancel setup**. It takes you to each setting."
         }
         return line
     }
@@ -190,7 +190,7 @@ public struct Content: Equatable, Sendable {
                     notes = ["Waiting out the hour? Come back when it’s up. We’ll remember where you were, and remind you to switch both back on at the end.", "Can’t open **Face ID & Passcode** or your name in Settings? Screen Time has them locked. In **Settings › Screen Time › Content & Privacy Restrictions**, allow changes to the passcode and to accounts. Set them back when setup has finished."]
                 } else {
                     paragraphs = [
-                        "An iPhone can’t be erased while Find My is on. In Phone Shade on your iPhone, **Advanced protection › Get ready** takes you to it. Or go to **Settings › your name › Find My › Find My iPhone** yourself and switch it off.",
+                        "An iPhone can’t be erased while Find My is on. In Phone Shade on your iPhone, **Advanced protection › Get this iPhone ready** takes you to it. Or go to **Settings › your name › Find My › Find My iPhone** yourself and switch it off.",
                         "If it won’t switch off, Stolen Device Protection is on after all. Switch that off first, in **Settings › Face ID & Passcode › Stolen Device Protection**. Your iPhone may make you wait an hour before it lets you.",
                         "Phone Shade asks you to switch Find My back on at the end.",
                     ]
@@ -259,7 +259,7 @@ public struct Content: Equatable, Sendable {
             paragraphs = ["Lockdown Mode, Stolen Device Protection and Find My have to be off while we set up your iPhone. Phone Shade on your iPhone takes you to each one, and reminds you to switch them back on afterwards."]
             steps = [
                 "Open **Phone Shade** on your iPhone and tap the person button at the top.",
-                "Tap **Advanced protection**, then **Get ready**.",
+                "Tap **Advanced protection**, then **Get this iPhone ready**.",
                 "Follow it until it says **This iPhone is ready**, then come back here.",
             ]
             primary = Button(label: "It’s ready", action: .iPhoneIsReady)
