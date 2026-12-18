@@ -33,16 +33,21 @@ public struct SetupEvent: Decodable, Equatable, Sendable {
         public var detail: String?
         public var retryAfterSeconds: Int?
         public var needBytes: UInt64?
+        /// True from the moment the erase was asked of the phone. The phone may be empty.
+        public var phoneMayBeErased: Bool?
 
         enum CodingKeys: String, CodingKey {
             case reason, step, detail
             case retryAfterSeconds = "retry_after_seconds"
             case needBytes = "need_bytes"
+            case phoneMayBeErased = "phone_may_be_erased"
         }
 
-        public init(reason: String, step: String, detail: String? = nil, retryAfterSeconds: Int? = nil, needBytes: UInt64? = nil) {
+        public init(reason: String, step: String, detail: String? = nil, retryAfterSeconds: Int? = nil, needBytes: UInt64? = nil,
+                    phoneMayBeErased: Bool? = nil) {
             self.reason = reason; self.step = step; self.detail = detail
             self.retryAfterSeconds = retryAfterSeconds; self.needBytes = needBytes
+            self.phoneMayBeErased = phoneMayBeErased
         }
     }
 

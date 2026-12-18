@@ -27,7 +27,9 @@ public enum Screen: Equatable, Sendable {
     case done(Ending, backupFolder: String?, switchBackOn: SwitchBackOn? = nil)
     case stopped(Stop)
 
-    public enum ConnectIssue: Equatable, Sendable { case notConnected, locked, moreThanOne, differentPhone }
+    /// `restarting`: the erase has been asked for, and the phone is off the cable or has not
+    /// yet answered. There is nothing to unlock on a phone showing Hello.
+    public enum ConnectIssue: Equatable, Sendable { case notConnected, locked, restarting, moreThanOne, differentPhone }
 
     public enum Blocker: Equatable, Sendable {
         case managedBySomeoneElse(String)
@@ -125,7 +127,8 @@ public struct ScreenReducer: Equatable, Sendable {
             switchBackOn = .init(findMy: off.findMy ?? false, stolenDeviceProtection: off.stolenDeviceProtection ?? false,
                                  lockdownMode: off.lockdownMode ?? false)
         }
-        if event.type == "finished" || ["supervise", "restore", "verify", "done"].contains(event.pause?.step ?? event.step ?? "") {
+        if event.type == "finished" || event.pause?.phoneMayBeErased == true
+            || ["supervise", "restore", "verify", "done"].contains(event.pause?.step ?? event.step ?? "") {
             pastErase = true
         }
         switch event.type {
@@ -166,13 +169,15 @@ public struct ScreenReducer: Equatable, Sendable {
     }
 
     private func screen(for pause: SetupEvent.Pause) -> Screen {
-        // From "supervise" on, the phone is empty and its copy is what matters.
-        let erased = ["supervise", "restore", "verify"].contains(pause.step)
+        // From "supervise" on, the phone is empty and its copy is what matters. It may be
+        // empty sooner: the command says so from the moment it asks for the erase, and
+        // from then on the window never says that nothing has changed.
+        let erased = pause.phoneMayBeErased == true || ["supervise", "restore", "verify"].contains(pause.step)
         // What the person has to do to their phone waits until they have pressed Start here.
         if !started, ["ask_phone_settings", "lockdown_mode_on", "find_my_on", "find_my_unknown", "battery_low"].contains(pause.reason) { return opening }
         switch pause.reason {
-        case "phone_not_connected": return .connect(.notConnected)
-        case "phone_not_trusted": return .connect(.locked)
+        case "phone_not_connected": return .connect(pause.step == "erase" && erased ? .restarting : .notConnected)
+        case "phone_not_trusted": return .connect(pause.step == "erase" && erased ? .restarting : .locked)
         case "more_than_one_phone": return .connect(.moreThanOne)
         case "wrong_phone": return .connect(.differentPhone)
         case "managed_by_someone_else": return .blocked(.managedBySomeoneElse(pause.detail ?? ""))

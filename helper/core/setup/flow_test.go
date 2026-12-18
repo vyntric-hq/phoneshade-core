@@ -1015,3 +1015,48 @@ func TestFindMySwitchedBackOnBeforeTheEraseIsStillRemembered(t *testing.T) {
 		t.Fatalf("the end reports %+v, want Find My", end)
 	}
 }
+
+// The first real erase (2026-12-17) left an empty phone and a window that said
+// "nothing on your iPhone has changed", because a read of the erased phone
+// failed while the flow was still on its erase step.
+func TestAPauseAfterTheEraseIsAskedForSaysThePhoneMayBeEmpty(t *testing.T) {
+	r := newRig(t, fakedevice.OrdinaryPhone(phoneA, password))
+	res := r.run(begin)
+	r.wantPause(res, setup.ReasonConfirmErase, setup.StepErase)
+	if res.Pause.PhoneMayBeErased {
+		t.Fatal("before the erase is asked for, nothing has changed")
+	}
+	r.dev.Before(fakedevice.OpErase, func() error {
+		r.dev.Before(fakedevice.OpFacts, func() error { return errors.New("the erased phone would not answer") })
+		return nil
+	})
+	res = r.run(confirm)
+	r.wantPause(res, setup.ReasonStepFailed, setup.StepErase)
+	if !res.Pause.PhoneMayBeErased {
+		t.Fatal("the erase was sent: the pause must say the phone may be empty")
+	}
+	res = r.run(setup.Request{})
+	r.wantPause(res, setup.ReasonStepFailed, setup.StepErase)
+	if !res.Pause.PhoneMayBeErased {
+		t.Fatal("a later run must still say the phone may be empty")
+	}
+	// Once the phone answers, the flow carries on to the end with no second erase.
+	r.dev.Before(fakedevice.OpFacts, nil)
+	r.wantPause(r.run(setup.Request{}), setup.ReasonPhoneNotTrusted, setup.StepErase) // the empty phone trusts again
+	r.wantPause(r.run(setup.Request{}), setup.ReasonBackupPasswordNeeded, setup.StepRestore)
+	r.wantOutcome(r.run(setup.Request{BackupPassword: password}), setup.OutcomeSupervised)
+	if n := r.dev.Count(fakedevice.OpErase); n != 1 {
+		t.Fatalf("erased %d times, want 1", n)
+	}
+}
+
+func TestAnEraseThatNeverStartedDoesNotSayThePhoneMayBeEmpty(t *testing.T) {
+	r := newRig(t, fakedevice.OrdinaryPhone(phoneA, password))
+	r.toConfirmation()
+	r.dev.Before(fakedevice.OpErase, func() error { return errors.New("phone refused") })
+	res := r.run(confirm)
+	r.wantPause(res, setup.ReasonEraseDidNotStart, setup.StepErase)
+	if res.Pause.PhoneMayBeErased {
+		t.Fatal("the phone was seen still in use: it is not empty")
+	}
+}

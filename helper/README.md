@@ -4,7 +4,7 @@ Apple lets Phone Shade change 18 more settings, and switch Bluetooth in one tap,
 
 Mac only for now.
 
-> **Status: not yet run on a real iPhone.** Everything that changes a phone has only ever run against the pretend phone in the tests. Read [What is verified](#what-is-verified-and-what-is-not) before pointing this at a phone anyone cares about.
+> **Status: not yet finished on a real iPhone.** The first real run (2026-12-17) backed the phone up and erased it, then could not carry on: see below. Everything after the erase has only ever worked against the pretend phone in the tests. Read [What is verified](#what-is-verified-and-what-is-not) before pointing this at a phone anyone cares about.
 
 ## Layout
 
@@ -148,7 +148,7 @@ Every call to the phone has a time limit (`setup.Limits`) and a defined result w
 
 **Not verified: needs a spare iPhone on iOS 27**
 
-- Anything at all against a real phone. No phone was cabled while this was built.
+- Anything after the erase against a real phone. The first real erase (2026-12-17, 0.1.24) worked, and the run then paused with "step failed" while still on the erase step, again on every retry, and the window said nothing had changed. Why the erased phone could not be read was not recorded. Since 0.1.25: every pause is written to `setup.log` beside saved progress (Help › Show Setup Log) and to standard error; a pause after the erase was asked for carries `phone_may_be_erased`, and the window then says the backup is safe and never that nothing changed; and a phone that is not activated and will not say who supervises it is read as not supervised (the suspected cause: go-ios's own `Prepare` insists on activation before it opens that service). The Mac is also kept awake while setup works.
 - That supervision stays on after a restore on iOS 27. Apple says the backup no longer carries the state; it does not say in so many words that the phone keeps its own. The helper checks and reports either way.
 - The same question for an iCloud restore.
 - Which facts iOS 27 lets a paired computer read: Find My (`com.apple.fmip`/`IsAssociated`), iCloud Backup (`com.apple.mobile.backup`/`CloudBackupEnabled`, `LastCloudBackupDate`), setup finished (`com.apple.purplebuddy`/`SetupState`), battery, storage, backup password (`WillEncrypt`). The first real phone (2026-12-16, in use, at its Home Screen) was turned away as "not set up": `SetupState` held something other than the two values this code knew. Setup finished is now read from `SetupDone` (a yes or no) first, and a `SetupState` it does not know counts as "unknown", never "no"; what the phone actually reports is still to be recorded. Each one that cannot be read becomes "unknown": Find My then takes the person's word, iCloud is not chosen, and the iCloud restore waits for the person to say the Home Screen is back.

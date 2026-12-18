@@ -182,6 +182,7 @@ func (f *Flow) Run(ctx context.Context, req Request) (Result, error) {
 				pause = &Pause{Reason: ReasonInterrupted, Detail: pause.Detail}
 			}
 			pause.Step = step
+			pause.PhoneMayBeErased = !st.EraseRequestedAt.IsZero() || !st.ErasedAt.IsZero()
 			// Keep what this run learned (a method chosen, what the person
 			// said) so the next run does not ask again.
 			if err := f.save(&st); err != nil {

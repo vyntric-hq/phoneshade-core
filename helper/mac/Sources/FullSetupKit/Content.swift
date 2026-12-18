@@ -176,6 +176,11 @@ public struct Content: Equatable, Sendable {
             case .locked:
                 title = "Unlock your iPhone"
                 paragraphs = ["If it asks whether to trust this computer, tap **Trust** and type your passcode."]
+            case .restarting:
+                title = "Waiting for your iPhone"
+                paragraphs = ["It’s restarting. Keep it plugged in and leave it on its Hello screen. If it asks whether to trust this computer, tap **Trust**."]
+                stage = .protect
+                shade = 0.5
             case .moreThanOne:
                 title = "One iPhone at a time"
                 paragraphs = ["Unplug the one you’re not setting up. We’ll work on the iPhone that stays connected."]
@@ -333,15 +338,15 @@ public struct Content: Equatable, Sendable {
                 doing = ["Reading your iPhone’s settings", "Looking at Find My", "Checking the battery", "Making sure there’s room for a backup"]
             case .copying:
                 title = "Backing up your iPhone"
-                paragraphs = ["Keep it plugged in. You can use your Mac for other things while this runs."]
+                paragraphs = ["Keep it plugged in and your Mac open. You can use your Mac for other things while this runs."]
                 notes = [Self.stopAnyTime]
                 doing = ["Asking your iPhone to start the backup", "Your iPhone is getting its files ready", "Working out what’s changed since last time", "This part can take a few minutes", "The bar appears once files start moving"]
                 stage = .backUp
                 shade = 0.3
             case .erasing:
-                doing = ["Sending the erase to your iPhone", "Waiting for your iPhone to restart", "It comes back with a Hello screen"]
-                title = "Erasing your iPhone"
-                paragraphs = ["Your backup is safe. Your iPhone restarts by itself, so keep it plugged in."]
+                title = "Resetting your iPhone"
+                paragraphs = ["Your backup is safe. Your iPhone restarts on its own. Keep it plugged in and your Mac open."]
+                doing = ["Your iPhone is resetting", "It restarts on its own", "When it says Hello, leave it there", "This takes a few minutes"]
                 stage = .protect
                 shade = 0.5
             case .settingUp:
@@ -352,7 +357,7 @@ public struct Content: Equatable, Sendable {
                 shade = 0.65
             case .puttingBack:
                 title = "Restoring your iPhone"
-                paragraphs = ["Your iPhone restarts when it’s done. Keep it plugged in until then."]
+                paragraphs = ["Your iPhone restarts when it’s done. Keep it plugged in and your Mac open until then."]
                 doing = ["Asking your iPhone to start the restore", "Opening the backup", "The bar appears once files start moving"]
                 stage = .restore
                 shade = 0.8
@@ -440,7 +445,8 @@ public struct Content: Equatable, Sendable {
                 title = "That stopped partway"
                 paragraphs = [
                     copy == .thisMac ? "Your things are safe in the backup on this Mac." : "Your things are safe in your iCloud backup.",
-                    "Unlock your iPhone, check the cable, and try again. Setup picks up where it stopped.",
+                    "Keep your iPhone plugged in and try again. Setup picks up where it stopped.",
+                    "Still stuck after a couple of tries? Write to [support@phoneshade.app](mailto:support@phoneshade.app) and we’ll help you get everything back.",
                 ]
                 shade = 0.6
             }

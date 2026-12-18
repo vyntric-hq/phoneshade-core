@@ -80,6 +80,23 @@ public struct ProcessRunner: SetupRunning {
     }
 }
 
+/// Where the command writes down each step it started and why each run stopped. It holds
+/// the command's own codes: no phone name, no phone ID, no password.
+public enum SetupLog {
+    /// The log beside saved progress. A development build pointed at another folder
+    /// logs there; a build made for customers ignores the override, as the command does.
+    public static func url(bundle: Bundle = .main, environment: [String: String] = ProcessInfo.processInfo.environment,
+                           applicationSupport: URL = URL.applicationSupportDirectory) -> URL {
+        let customer = (bundle.object(forInfoDictionaryKey: "PSCustomerBuild") as? Bool) == true
+        let folder = if !customer, let dir = environment["PHONESHADE_SETUP_STATE_DIR"] {
+            URL(fileURLWithPath: dir)
+        } else {
+            applicationSupport.appendingPathComponent("Phone Shade/Full Setup")
+        }
+        return folder.appendingPathComponent("setup.log")
+    }
+}
+
 /// Holds the child process so it can be stopped from another thread. Once
 /// stopped it can no longer be started, so a window that closes in the instant
 /// before launch does not leave a command running with nobody listening.

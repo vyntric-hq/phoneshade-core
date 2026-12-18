@@ -75,6 +75,11 @@ type Pause struct {
 	// NeedBytes is how much free space the computer needs, for
 	// ReasonComputerStorageLow.
 	NeedBytes uint64 `json:"need_bytes,omitempty"`
+	// PhoneMayBeErased is true from the moment an erase has been asked of the
+	// phone until the flow ends. A shell must never tell the person "nothing
+	// has changed" while it is set: the phone may be empty, and its copy is
+	// what matters.
+	PhoneMayBeErased bool `json:"phone_may_be_erased,omitempty"`
 }
 
 // Event is one line of the flow's report. Shells render it; nothing in it

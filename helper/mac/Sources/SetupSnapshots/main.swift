@@ -24,6 +24,7 @@ let screens: [(String, Screen)] = [
     ("password-wrong", .password(.wrong(copySafe: false))),
     ("icloud-off", .blocked(.iCloudBackupOff)),
     ("connect", .connect(.notConnected)),
+    ("restarting", .connect(.restarting)),
     ("ask-settings", .askSettings),
     ("lockdown-mode", .blocked(.lockdownModeOn)),
     ("find-my", .blocked(.findMyOn())),

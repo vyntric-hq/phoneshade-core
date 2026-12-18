@@ -21,6 +21,8 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -163,7 +165,19 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 	default:
 		return fail(fmt.Errorf(`--device must be "real" or "fake", not %q`, *deviceKind))
 	}
-	flow := setup.New(device, store, realClock{}, freeBytes, cfg, func(e setup.Event) { _ = out.Encode(e) })
+	// The phone's ID is kept out of the log: error text from the phone's tools
+	// and the path of its copy can both carry it.
+	var phoneIDs []string
+	if st, ok, err := store.Load(); err == nil && ok && st.Phone != nil {
+		phoneIDs = append(phoneIDs, string(st.Phone.ID))
+	}
+	flow := setup.New(device, store, realClock{}, freeBytes, cfg, func(e setup.Event) {
+		_ = out.Encode(e)
+		if e.Phone != nil && !slices.Contains(phoneIDs, string(e.Phone.ID)) {
+			phoneIDs = append(phoneIDs, string(e.Phone.ID))
+		}
+		record(stderr, filepath.Join(*stateDir, logName), e, phoneIDs)
+	})
 
 	switch command {
 	case "start-over":
@@ -231,6 +245,55 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 		return exitPaused
 	}
 	return exitFinished
+}
+
+// logName is the file beside saved progress that keeps why each run stopped.
+const logName = "setup.log"
+
+// phoneIDShape matches an iPhone's hardware identifier, old style and new.
+var phoneIDShape = regexp.MustCompile(`[0-9A-Fa-f]{8}-[0-9A-Fa-f]{16}|[0-9A-Fa-f]{40}`)
+
+// logLimit is the size past which the log starts again.
+const logLimit = 1 << 20
+
+// record writes down each step a run started and why it stopped: to standard error for whoever is
+// watching, and to a file so the reason is still there after the window has
+// moved on. The reason is the flow's own code and detail, never wording for
+// the person, and never the phone's name or a password; the phone's ID is
+// struck out wherever error text carries it.
+func record(stderr io.Writer, path string, e setup.Event, phoneIDs []string) {
+	var line string
+	switch e.Type {
+	case setup.EventStepStarted:
+		line = fmt.Sprintf("started step=%s method=%s", e.Step, e.Method)
+	case setup.EventPaused:
+		line = fmt.Sprintf("paused step=%s reason=%s may_be_erased=%t detail=%q", e.Pause.Step, e.Pause.Reason, e.Pause.PhoneMayBeErased, e.Pause.Detail)
+	case setup.EventFinished:
+		line = fmt.Sprintf("finished outcome=%s", e.Outcome)
+	default:
+		return
+	}
+	for _, id := range phoneIDs {
+		if id != "" {
+			line = strings.ReplaceAll(line, id, "<phone>")
+		}
+	}
+	// Before the phone has been read once its ID is not known here, so
+	// anything shaped like one goes too.
+	line = phoneIDShape.ReplaceAllString(line, "<phone>")
+	if e.Type != setup.EventStepStarted {
+		fmt.Fprintln(stderr, "phoneshade-setup:", line)
+	}
+	flags := os.O_CREATE | os.O_WRONLY | os.O_APPEND
+	if info, err := os.Stat(path); err == nil && info.Size() > logLimit {
+		flags = os.O_CREATE | os.O_WRONLY | os.O_TRUNC
+	}
+	f, err := os.OpenFile(path, flags, 0o600)
+	if err != nil {
+		return // the log is a courtesy; the run does not depend on it
+	}
+	defer f.Close()
+	fmt.Fprintln(f, e.At.UTC().Format(time.RFC3339), line)
 }
 
 type realClock struct{}

@@ -254,3 +254,39 @@ func TestAPhoneThatAlreadyHasABackupPasswordAsksForIt(t *testing.T) {
 	c.wantPause("wrong\n", setup.ReasonBackupPasswordWrong, "run", "--password-stdin")
 	c.wantPause("sunflower\n", setup.ReasonConfirmErase, "run", "--password-stdin")
 }
+
+func TestWhyARunStoppedIsWrittenDownBesideSavedProgress(t *testing.T) {
+	c := cli{t, t.TempDir()}
+	c.wantPause("", setup.ReasonReadyToBegin, "run")
+	log, err := os.ReadFile(filepath.Join(c.dir, logName))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(log), "paused step=check reason=ready_to_begin may_be_erased=false") {
+		t.Fatalf("log does not say why the run stopped: %q", log)
+	}
+	if strings.Contains(string(log), "FAKE-PHONE") {
+		t.Fatalf("log names the phone: %q", log)
+	}
+}
+
+func TestThePhonesIDIsStruckFromTheLog(t *testing.T) {
+	var stderr bytes.Buffer
+	path := filepath.Join(t.TempDir(), logName)
+	record(&stderr, path, setup.Event{Type: setup.EventPaused, Pause: &setup.Pause{
+		Reason: setup.ReasonStepFailed, Step: setup.StepErase, Detail: "open /Copies/x/PHONE-123: no such device PHONE-123 (00008140-001A2B3C4D5E6F70)",
+	}}, []string{"PHONE-123"})
+	log, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(log), "00008140") {
+		t.Fatalf("an ID the run had not yet learned was written down: %q", log)
+	}
+	if strings.Contains(string(log), "PHONE-123") || strings.Contains(stderr.String(), "PHONE-123") {
+		t.Fatalf("the phone's ID was written down: %q / %q", log, stderr.String())
+	}
+	if !strings.Contains(string(log), "no such device <phone>") {
+		t.Fatalf("the reason was lost: %q", log)
+	}
+}

@@ -193,21 +193,48 @@ func readFacts(id setup.PhoneID) (setup.Facts, error) {
 		slog.Warn("setup state not read as finished", "activation", v.ActivationState, "SetupDone", done, "SetupState", state)
 	}
 
+	supervised, organization, err := readSupervision(e)
+	facts.Supervised, facts.Organization, err = supervisionOrNone(facts.Activated, supervised, organization, err)
+	if err != nil {
+		return setup.Facts{}, err
+	}
+	return facts, nil
+}
+
+// readSupervision asks the phone who, if anyone, supervises it.
+func readSupervision(e ios.DeviceEntry) (supervised bool, organization string, err error) {
 	mc, err := mcinstall.New(e)
 	if err != nil {
-		return setup.Facts{}, fmt.Errorf("read supervision: %w", err)
+		return false, "", fmt.Errorf("read supervision: %w", err)
 	}
 	defer mc.Close()
 	cloud, err := mc.GetCloudConfiguration()
 	if err != nil {
-		return setup.Facts{}, fmt.Errorf("read supervision: %w", err)
+		return false, "", fmt.Errorf("read supervision: %w", err)
 	}
 	if inner, ok := cloud["CloudConfiguration"].(map[string]any); ok {
 		cloud = inner
 	}
-	facts.Supervised, _ = cloud["IsSupervised"].(bool)
-	facts.Organization, _ = cloud["OrganizationName"].(string)
-	return facts, nil
+	supervised, _ = cloud["IsSupervised"].(bool)
+	organization, _ = cloud["OrganizationName"].(string)
+	return supervised, organization, nil
+}
+
+// supervisionOrNone decides what a failed supervision read means. A phone in
+// use must answer: guessing "not supervised" there could lead to erasing a
+// phone somebody else manages. A phone that is not activated has just been
+// erased and has no supervisor to report, and it may not offer the service
+// that answers until it is activated. Failing there would strand an empty
+// phone, so it counts as not supervised and the flow goes on to activate it.
+func supervisionOrNone(activated, supervised bool, organization string, err error) (bool, string, error) {
+	if err == nil {
+		return supervised, organization, nil
+	}
+	if activated {
+		return false, "", err
+	}
+	slog.Warn("supervision not readable on a phone that is not activated; taken as not supervised", "error", err)
+	return false, "", nil
 }
 
 func (d *Device) RequestTrust(ctx context.Context, id setup.PhoneID) error {

@@ -19,6 +19,15 @@ public final class SetupModel {
     public var canGoForward: Bool { min(stepsBack, passed.count) > 0 }
     /// What to ask before the window closes, or nil to let it close.
     public var closeQuestion: CloseQuestion? { CloseQuestion(for: live) }
+    /// True while the command is working on the phone or watching it with nobody needing to
+    /// touch the Mac. The app keeps the Mac awake for as long: a Mac that dozes off partway
+    /// leaves a phone waiting.
+    public var keepsMacAwake: Bool {
+        switch live {
+        case .working, .restoreOnPhone, .backUpToICloud, .connect(.restarting): true
+        default: false
+        }
+    }
     /// True once the person has asked to leave; the app closes its window.
     public private(set) var wantsToQuit = false
 

@@ -75,6 +75,65 @@ private func settle(_ model: SetupModel, until done: @MainActor () -> Bool) asyn
     #expect(pause("some_reason_from_a_newer_command", "check") == .problem(.nothingChanged))
 }
 
+/// The first real erase left an empty iPhone and a window that said nothing had changed:
+/// reading the erased phone failed while the command was still on its erase step.
+@Test func onceTheEraseIsAskedForTheWindowNeverSaysNothingChanged() throws {
+    var reducer = ScreenReducer()
+    _ = reducer.screen(after: SetupEvent(type: "step_started", step: "backup", method: "local"))
+    func pause(_ reason: String) -> Screen? {
+        reducer.screen(after: SetupEvent(type: "paused", pause: .init(reason: reason, step: "erase", phoneMayBeErased: true)))
+    }
+    for reason in ["step_failed", "timed_out", "interrupted", "some_reason_from_a_newer_command"] {
+        #expect(pause(reason) == .problem(.copyIsSafe(.thisMac)), "\(reason)")
+    }
+    #expect(reducer.pastErase)
+    // An iPhone showing Hello has nothing to unlock.
+    #expect(pause("phone_not_trusted") == .connect(.restarting))
+    #expect(pause("phone_not_connected") == .connect(.restarting))
+    let line = #"{"v":1,"type":"paused","step":"erase","pause":{"reason":"step_failed","step":"erase","phone_may_be_erased":true}}"#
+    #expect(try JSONDecoder().decode(SetupEvent.self, from: Data(line.utf8)).pause?.phoneMayBeErased == true)
+    for screen in [Screen.problem(.copyIsSafe(.thisMac)), .problem(.copyIsSafe(.iCloud)), .connect(.restarting)] {
+        let words = Content(for: screen).paragraphs.joined(separator: " ")
+        #expect(!words.contains("Nothing"))
+        #expect(!words.contains("Unlock"))
+    }
+}
+
+@Test func theScreenThatResetsTheIPhoneDoesNotDwellOnErasing() {
+    let content = Content(for: .working(.erasing, fraction: nil))
+    let words = ([content.title] + content.paragraphs + content.doing).joined(separator: " ").lowercased()
+    #expect(!words.contains("eras"))
+    #expect(words.contains("backup is safe"))
+}
+
+@MainActor
+@Test func theMacIsKeptAwakeOnlyWhileSetupIsWorking() async {
+    struct Working: SetupRunning {
+        func run(_ invocation: Invocation) -> AsyncThrowingStream<SetupEvent, Error> {
+            AsyncThrowingStream { $0.yield(SetupEvent(type: "step_started", step: "backup", method: "local")) }
+        }
+    }
+    let working = SetupModel(runner: Working(), pause: { _ in })
+    #expect(!working.keepsMacAwake)
+    working.begin()
+    await settle(working) { working.keepsMacAwake }
+    #expect(working.keepsMacAwake)
+    working.stop()
+
+    struct Asking: SetupRunning {
+        func run(_ invocation: Invocation) -> AsyncThrowingStream<SetupEvent, Error> {
+            AsyncThrowingStream {
+                $0.yield(SetupEvent(type: "paused", pause: .init(reason: "confirm_erase", step: "erase")))
+                $0.finish()
+            }
+        }
+    }
+    let asking = SetupModel(runner: Asking(), pause: { _ in })
+    asking.begin()
+    await settle(asking) { if case .confirmErase = asking.screen { true } else { false } }
+    #expect(!asking.keepsMacAwake, "a question waiting for the person does not hold the Mac awake")
+}
+
 @Test func supervisionLostIsShownAsItIs() {
     var reducer = ScreenReducer()
     let screen = reducer.screen(after: SetupEvent(type: "finished", outcome: "supervision_lost", backup: .init(method: "local", folder: "/backups/one")))
@@ -97,7 +156,7 @@ private func settle(_ model: SetupModel, until done: @MainActor () -> Bool) asyn
 }
 
 private let everyScreen: [Screen] = [
-    .starting, .connect(.notConnected), .connect(.locked), .connect(.moreThanOne), .connect(.differentPhone),
+    .starting, .connect(.notConnected), .connect(.locked), .connect(.restarting), .connect(.moreThanOne), .connect(.differentPhone),
     .blocked(.managedBySomeoneElse("Acme")), .blocked(.managedBySomeoneElse("")), .blocked(.needsUpdate), .blocked(.notSetUp),
     .askSettings, .blocked(.lockdownModeOn), .blocked(.findMyOn()), .blocked(.findMyOn(stolenDeviceProtection: true)), .blocked(.findMyCannotBeChecked), .blocked(.batteryLow), .blocked(.iCloudBackupOff), .blocked(.macStorageLow(gigabytes: 12)),
     .welcome(.thisMac), .plan(.thisMac), .plan(.iCloud), .password(.choose), .password(.enter), .password(.forgotten), .password(.wrong(copySafe: false)), .password(.wrong(copySafe: true)),
@@ -646,4 +705,10 @@ func fullSetupThroughTheRealCommand() async throws {
         #expect(content.progress == .waiting && content.doing.count >= 3, "\(work) says nothing while it waits")
         #expect(Set(content.doing).count == content.doing.count)
     }
+}
+
+@Test func theSetupLogSitsBesideSavedProgress() {
+    let support = URL(fileURLWithPath: "/Users/sam/Library/Application Support")
+    #expect(SetupLog.url(environment: [:], applicationSupport: support).path == "/Users/sam/Library/Application Support/Phone Shade/Full Setup/setup.log")
+    #expect(SetupLog.url(environment: ["PHONESHADE_SETUP_STATE_DIR": "/tmp/demo"], applicationSupport: support).path == "/tmp/demo/setup.log")
 }
