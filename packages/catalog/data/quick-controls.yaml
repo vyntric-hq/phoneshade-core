@@ -6,6 +6,7 @@ entries:
   - key: restrictions.allowCamera
     name: Camera is off
     explanation: The Camera app leaves your Home Screen and no app can use the camera until you turn it back on.
+    why: Some places and moments call for knowing the phone's camera is off.
     presets: []
     impact: noticeable
     customizable: false

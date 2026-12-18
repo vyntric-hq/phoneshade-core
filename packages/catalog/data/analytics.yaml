@@ -4,6 +4,7 @@ entries:
   - key: restrictions.allowDiagnosticSubmission
     name: Usage reports stay on your phone
     explanation: Your phone stops sending Apple and app makers reports on how you use it.
+    why: Diagnostic reports can include which apps you use and how often.
     presets: [basic, enhanced, maximum]
     impact: none
     profile: { key: allowDiagnosticSubmission, value: false }
@@ -11,6 +12,7 @@ entries:
   - key: manual.analytics.improveSiri
     name: Siri recordings aren't reviewed
     explanation: Apple stops keeping recordings of what you say to Siri for people to review.
+    why: Apple can keep samples of your Siri and dictation recordings for people to review.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -22,6 +24,7 @@ entries:
   - key: manual.analytics.improveApplePay
     name: Apple Pay use isn't shared
     explanation: Details about how you set up and use Apple Pay stop going to Apple to improve it.
+    why: Details of how you pay reveal your habits, and Apple Pay works without sharing them.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -33,6 +36,7 @@ entries:
   - key: manual.analytics.improveAssistiveVoice
     name: Accessibility voice audio isn't shared
     explanation: Audio from accessibility voice features, such as Voice Control, stops going to Apple to improve them.
+    why: Recordings of your own voice leave the phone when this sharing is on.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -44,6 +48,7 @@ entries:
   - key: manual.analytics.improveARLocation
     name: AR location scans aren't shared
     explanation: What your camera sees while an app works out exactly where you are stops going to Apple to improve that feature.
+    why: The scans are camera views of the streets and buildings around you.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -55,6 +60,7 @@ entries:
   - key: manual.analytics.iCloudAnalytics
     name: iCloud usage isn't shared
     explanation: Apple stops collecting information about how you use iCloud.
+    why: Apple analyzes usage data from your iCloud account to improve Siri and other features.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -66,6 +72,7 @@ entries:
   - key: manual.analytics.improveHealth
     name: Health data isn't shared
     explanation: Your health and activity data stops going to Apple to improve its features.
+    why: Shared health data can include your activity, workouts and other health measurements.
     presets: []
     impact: none
     manual:
@@ -77,6 +84,7 @@ entries:
   - key: manual.analytics.improveFitness
     name: Fitness+ use isn't shared
     explanation: Apple stops collecting how you use Fitness+.
+    why: With sharing on, Apple learns which workouts you pick and how you use them.
     presets: []
     impact: none
     manual:
@@ -88,6 +96,7 @@ entries:
   - key: manual.analytics.improveWheelchair
     name: Wheelchair data isn't shared
     explanation: Activity data from Wheelchair Mode stops going to Apple.
+    why: Wheelchair activity data reveals a health detail many people prefer to keep private.
     presets: []
     impact: none
     manual:
@@ -99,6 +108,7 @@ entries:
   - key: manual.analytics.improveSafety
     name: Crash detection data isn't shared
     explanation: Apple stops collecting data from crash and fall detection, which keep working as before.
+    why: Sharing covers sensor readings from the moments around a crash or hard fall.
     presets: []
     impact: none
     manual:
@@ -110,6 +120,7 @@ entries:
   - key: manual.analytics.improveAssistiveTouch
     name: AssistiveTouch use isn't shared
     explanation: Apple stops collecting how you use AssistiveTouch.
+    why: How you use an accessibility feature can hint at a health condition.
     presets: []
     impact: none
     manual:
@@ -121,6 +132,7 @@ entries:
   - key: manual.analytics.improveSearch
     name: Your searches don't train Apple's search
     explanation: What you search for stops being used to tune Apple's search results.
+    why: Apple stores what you search for in Safari, Siri and Spotlight when sharing is on.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:

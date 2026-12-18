@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentHash": "57a670692a4a5a6eadc6f66f494633f925d97322aee10b6eb7fb5cfd9a37a771",
+  "contentHash": "07f17eae28ad74ce1d645284f90296e64e2a8f7e7eb07d69c22e4cc4e9ae40b0",
   "appleSchema": {
     "source": "https://github.com/apple/device-management",
     "commit": "9e7fdbe23990b2551c4b29b39bc8b0de956805eb"
@@ -93,6 +93,7 @@
       "area": "accessories-and-printing",
       "name": "Your phone ignores printer beacons",
       "explanation": "Your phone stops listening for the Bluetooth signals some printers send out to say hello, and printers on your Wi-Fi still show up.",
+      "why": "A fake printer beacon can draw network traffic from nearby phones.",
       "presets": [
         "enhanced",
         "maximum"
@@ -123,6 +124,7 @@
       "area": "accessories-and-printing",
       "name": "Plugged-in drives can't be opened",
       "explanation": "The Files app won't open a thumb drive or hard drive you plug into the phone.",
+      "why": "Anyone with your unlocked phone can copy files onto a drive they plug in.",
       "presets": [
         "maximum"
       ],
@@ -152,6 +154,7 @@
       "area": "accessories-and-printing",
       "name": "Network drives can't be opened",
       "explanation": "The Files app can't connect to shared drives on a network.",
+      "why": "Shared drives let files move between your phone and computers you don't control.",
       "presets": [
         "maximum"
       ],
@@ -181,6 +184,7 @@
       "area": "accessories-and-printing",
       "name": "Printing needs a trusted connection",
       "explanation": "Your phone only prints to printers that can prove who they are.",
+      "why": "Without this, your documents can be sent to a printer that isn't what it claims.",
       "presets": [
         "maximum"
       ],
@@ -210,6 +214,7 @@
       "area": "accessories-and-printing",
       "name": "Printer passwords aren't saved",
       "explanation": "Your phone stops saving the usernames and passwords you type in for printers.",
+      "why": "Printer logins saved on the phone stay there long after you stop using that printer.",
       "presets": [
         "maximum"
       ],
@@ -239,6 +244,7 @@
       "area": "accessories-and-printing",
       "name": "Tap features are off",
       "explanation": "Tap to pay, transit cards and tags you tap with the phone all stop working, so bring a wallet.",
+      "why": "Nearby readers can exchange data with your phone through tap features.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -266,6 +272,7 @@
       "area": "analytics",
       "name": "Usage reports stay on your phone",
       "explanation": "Your phone stops sending Apple and app makers reports on how you use it.",
+      "why": "Diagnostic reports can include which apps you use and how often.",
       "presets": [
         "basic",
         "enhanced",
@@ -297,6 +304,7 @@
       "area": "analytics",
       "name": "Siri recordings aren't reviewed",
       "explanation": "Apple stops keeping recordings of what you say to Siri for people to review.",
+      "why": "Apple can keep samples of your Siri and dictation recordings for people to review.",
       "presets": [
         "basic",
         "enhanced",
@@ -339,6 +347,7 @@
       "area": "analytics",
       "name": "Apple Pay use isn't shared",
       "explanation": "Details about how you set up and use Apple Pay stop going to Apple to improve it.",
+      "why": "Details of how you pay reveal your habits, and Apple Pay works without sharing them.",
       "presets": [
         "basic",
         "enhanced",
@@ -381,6 +390,7 @@
       "area": "analytics",
       "name": "Accessibility voice audio isn't shared",
       "explanation": "Audio from accessibility voice features, such as Voice Control, stops going to Apple to improve them.",
+      "why": "Recordings of your own voice leave the phone when this sharing is on.",
       "presets": [
         "basic",
         "enhanced",
@@ -423,6 +433,7 @@
       "area": "analytics",
       "name": "AR location scans aren't shared",
       "explanation": "What your camera sees while an app works out exactly where you are stops going to Apple to improve that feature.",
+      "why": "The scans are camera views of the streets and buildings around you.",
       "presets": [
         "basic",
         "enhanced",
@@ -465,6 +476,7 @@
       "area": "analytics",
       "name": "iCloud usage isn't shared",
       "explanation": "Apple stops collecting information about how you use iCloud.",
+      "why": "Apple analyzes usage data from your iCloud account to improve Siri and other features.",
       "presets": [
         "basic",
         "enhanced",
@@ -507,6 +519,7 @@
       "area": "analytics",
       "name": "Health data isn't shared",
       "explanation": "Your health and activity data stops going to Apple to improve its features.",
+      "why": "Shared health data can include your activity, workouts and other health measurements.",
       "presets": [],
       "impact": "none",
       "customizable": true,
@@ -545,6 +558,7 @@
       "area": "analytics",
       "name": "Fitness+ use isn't shared",
       "explanation": "Apple stops collecting how you use Fitness+.",
+      "why": "With sharing on, Apple learns which workouts you pick and how you use them.",
       "presets": [],
       "impact": "none",
       "customizable": true,
@@ -583,6 +597,7 @@
       "area": "analytics",
       "name": "Wheelchair data isn't shared",
       "explanation": "Activity data from Wheelchair Mode stops going to Apple.",
+      "why": "Wheelchair activity data reveals a health detail many people prefer to keep private.",
       "presets": [],
       "impact": "none",
       "customizable": true,
@@ -621,6 +636,7 @@
       "area": "analytics",
       "name": "Crash detection data isn't shared",
       "explanation": "Apple stops collecting data from crash and fall detection, which keep working as before.",
+      "why": "Sharing covers sensor readings from the moments around a crash or hard fall.",
       "presets": [],
       "impact": "none",
       "customizable": true,
@@ -659,6 +675,7 @@
       "area": "analytics",
       "name": "AssistiveTouch use isn't shared",
       "explanation": "Apple stops collecting how you use AssistiveTouch.",
+      "why": "How you use an accessibility feature can hint at a health condition.",
       "presets": [],
       "impact": "none",
       "customizable": true,
@@ -697,6 +714,7 @@
       "area": "analytics",
       "name": "Your searches don't train Apple's search",
       "explanation": "What you search for stops being used to tune Apple's search results.",
+      "why": "Apple stores what you search for in Safari, Siri and Spotlight when sharing is on.",
       "presets": [
         "basic",
         "enhanced",
@@ -737,6 +755,7 @@
       "area": "app-permissions",
       "name": "Only the apps you choose see your contacts",
       "explanation": "Apps with full contacts access can read every name, number and address you've saved, so switch off any that don't need them.",
+      "why": "A contact list tells an app who you know, and it includes other people's details.",
       "presets": [
         "enhanced",
         "maximum"
@@ -776,6 +795,7 @@
       "area": "app-permissions",
       "name": "Only the apps you choose see your photos",
       "explanation": "Most apps only need the photo you're posting, so set them to Limited Access or None and keep the rest of the library to yourself.",
+      "why": "Full access lets an app see every photo, including where and when each was taken.",
       "presets": [
         "enhanced",
         "maximum"
@@ -815,6 +835,7 @@
       "area": "app-permissions",
       "name": "Only the apps you choose can listen",
       "explanation": "Switch off the microphone for any app that has no reason to hear you.",
+      "why": "An app with microphone access can record sound whenever it's open.",
       "presets": [
         "enhanced",
         "maximum"
@@ -854,6 +875,7 @@
       "area": "app-permissions",
       "name": "Only the apps you choose see your camera",
       "explanation": "Switch off the camera for any app you don't take photos, scan codes or make video calls with.",
+      "why": "Camera access lets an app take pictures or video any time it's on screen.",
       "presets": [
         "enhanced",
         "maximum"
@@ -893,6 +915,7 @@
       "area": "app-permissions",
       "name": "Only the apps you choose find nearby devices",
       "explanation": "Apps with Bluetooth access can sense devices around you, so switch off any that don't need it.",
+      "why": "Bluetooth scans can reveal where you are from the devices and beacons around you.",
       "presets": [
         "enhanced",
         "maximum"
@@ -932,6 +955,7 @@
       "area": "app-permissions",
       "name": "Only the apps you choose see your home network",
       "explanation": "Apps with this access can list the devices on your Wi-Fi, so switch off any that don't need it.",
+      "why": "The devices on your Wi-Fi give apps a detailed picture of your home.",
       "presets": [
         "enhanced",
         "maximum"
@@ -971,6 +995,7 @@
       "area": "app-permissions",
       "name": "Only the apps you choose see your calendar",
       "explanation": "Switch off calendar access for any app that doesn't need to know where you'll be and who with.",
+      "why": "Calendar entries show your plans, the places you'll be and the people you meet.",
       "presets": [
         "enhanced",
         "maximum"
@@ -1010,6 +1035,7 @@
       "area": "app-permissions",
       "name": "Only the apps you choose see your reminders",
       "explanation": "Switch off reminders access for any app that doesn't manage your to-dos.",
+      "why": "To-do lists often hold private notes, like medicine to take or bills to pay.",
       "presets": [
         "maximum"
       ],
@@ -1048,6 +1074,7 @@
       "area": "app-permissions",
       "name": "Only the apps you choose see your health data",
       "explanation": "Check which apps can read each kind of health data and switch off what they don't need.",
+      "why": "Health records are among the most sensitive things your phone stores.",
       "presets": [
         "maximum"
       ],
@@ -1086,6 +1113,7 @@
       "area": "app-permissions",
       "name": "Only the apps you choose see your movement",
       "explanation": "Switch off motion and fitness access for apps that don't track exercise.",
+      "why": "Movement data shows when you walk, drive or sit still through the day.",
       "presets": [
         "maximum"
       ],
@@ -1124,6 +1152,7 @@
       "area": "app-permissions",
       "name": "Only the apps you choose see your music",
       "explanation": "Switch off access to your music library for apps that don't play music.",
+      "why": "An app with this access can read your whole listening library and playlists.",
       "presets": [
         "maximum"
       ],
@@ -1162,6 +1191,7 @@
       "area": "app-permissions",
       "name": "Only the apps you choose see your files",
       "explanation": "Switch off access to your files and folders for apps that don't open or save documents.",
+      "why": "Documents often hold things like tax forms, contracts and ID scans.",
       "presets": [
         "maximum"
       ],
@@ -1200,6 +1230,7 @@
       "area": "app-permissions",
       "name": "Only the apps you choose see your Focus",
       "explanation": "Switch off Focus access for apps that don't need to know when you're busy.",
+      "why": "Your Focus status tells an app when you've gone quiet, such as at bedtime.",
       "presets": [
         "maximum"
       ],
@@ -1238,6 +1269,7 @@
       "area": "app-permissions",
       "name": "Only the apps you choose hear your speech",
       "explanation": "Switch off speech recognition for apps that don't need to turn your voice into text.",
+      "why": "Speech an app sends for recognition can be processed on Apple's servers.",
       "presets": [
         "maximum"
       ],
@@ -1276,6 +1308,7 @@
       "area": "app-permissions",
       "name": "Only the apps you choose see your home devices",
       "explanation": "Switch off access to your smart home for apps that don't control it.",
+      "why": "An app with Home access can see and control your locks, cameras and lights.",
       "presets": [
         "maximum"
       ],
@@ -1314,6 +1347,7 @@
       "area": "app-permissions",
       "name": "Only the apps you choose sense nearby phones",
       "explanation": "Switch off nearby interaction for apps that don't need to know how close other devices are.",
+      "why": "Precise distance to nearby devices can show who you're standing next to.",
       "presets": [
         "maximum"
       ],
@@ -1352,6 +1386,7 @@
       "area": "app-permissions",
       "name": "Only the apps you choose get research data",
       "explanation": "Switch off research sensor and usage data for studies you no longer take part in.",
+      "why": "Research studies can collect detailed sensor readings and records of how you use the phone.",
       "presets": [
         "maximum"
       ],
@@ -1390,6 +1425,7 @@
       "area": "app-permissions",
       "name": "Only the apps you choose find accessories",
       "explanation": "Switch off accessory access for apps that don't connect to your gadgets.",
+      "why": "Each connected gadget gives an app another source of information about you.",
       "presets": [
         "maximum"
       ],
@@ -1428,6 +1464,7 @@
       "area": "app-permissions",
       "name": "Only the browsers you choose use your passkeys",
       "explanation": "Switch off passkey access for browsers you don't use.",
+      "why": "A browser with this access can use the passkeys that sign you in to accounts.",
       "presets": [
         "maximum"
       ],
@@ -1466,6 +1503,7 @@
       "area": "apple-account-and-icloud",
       "name": "iCloud Private Relay",
       "explanation": "With an iCloud+ plan, websites you open in Safari can't see your exact location or your internet address.",
+      "why": "Every website you visit normally sees your internet address, and your network sees the site names.",
       "presets": [
         "enhanced",
         "maximum"
@@ -1507,6 +1545,7 @@
       "area": "apple-account-and-icloud",
       "name": "Websites only see your country",
       "explanation": "With Private Relay, websites learn your country and time zone, not your city.",
+      "why": "Private Relay's standard option still shows websites your general region.",
       "presets": [
         "maximum"
       ],
@@ -1549,6 +1588,7 @@
       "area": "apple-account-and-icloud",
       "name": "iCloud on the web is off",
       "explanation": "Your iCloud data can't be opened from a web browser, only from your own devices.",
+      "why": "Your photos, notes and mail can be opened in a browser signed in to your account.",
       "presets": [
         "maximum"
       ],
@@ -1609,6 +1649,7 @@
       "area": "apple-account-and-icloud",
       "name": "Old app sign-ins are removed",
       "explanation": "Apps you stopped using long ago lose their sign-in link to your Apple Account.",
+      "why": "Apps you signed in to with Apple keep that link until you remove it.",
       "presets": [
         "maximum"
       ],
@@ -1647,6 +1688,7 @@
       "area": "apple-account-and-icloud",
       "name": "iCloud Backup is off",
       "explanation": "Your phone stops backing itself up to iCloud, so back it up to a computer instead.",
+      "why": "Standard iCloud backups are stored with keys Apple holds, so Apple can unlock them.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -1674,6 +1716,7 @@
       "area": "apple-account-and-icloud",
       "name": "Passwords stop syncing",
       "explanation": "Your saved passwords stop syncing through iCloud, so passwords saved only on other devices won't be here.",
+      "why": "Synced passwords are copied to every device signed in to your Apple Account.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -1701,6 +1744,7 @@
       "area": "apple-account-and-icloud",
       "name": "Photos stop syncing to iCloud",
       "explanation": "Your photos stop syncing through iCloud, and photos not fully downloaded to this phone are removed from it.",
+      "why": "Photos in iCloud sit on Apple's servers, readable by Apple unless Advanced Data Protection is on.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -1728,6 +1772,7 @@
       "area": "apple-account-and-icloud",
       "name": "Files stop syncing to iCloud",
       "explanation": "Documents and app data stop syncing through iCloud, and files kept only in iCloud are removed from this phone.",
+      "why": "Documents synced to iCloud are stored on Apple's servers as well as your phone.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -1755,6 +1800,7 @@
       "area": "apple-account-and-icloud",
       "name": "Apple's marketing emails are off",
       "explanation": "Apple stops emailing you announcements, offers and recommendations.",
+      "why": "Apple can use your account email to send news about products and offers.",
       "presets": [
         "basic",
         "enhanced",
@@ -1797,6 +1843,7 @@
       "area": "apple-protections",
       "name": "Lockdown Mode",
       "explanation": "Apple's strictest mode switches off features most people rarely use, like some message attachments, to make the phone much harder to get into.",
+      "why": "It guards people who may be personally targeted through messages, links and web pages.",
       "presets": [
         "maximum"
       ],
@@ -1835,6 +1882,7 @@
       "area": "apple-protections",
       "name": "Advanced Data Protection",
       "explanation": "Locks most of your iCloud data with keys only your devices hold, so not even Apple can read it, once you've set up a way to recover your account.",
+      "why": "Without it, Apple holds keys to your iCloud backups, photos and notes.",
       "presets": [
         "maximum"
       ],
@@ -1875,6 +1923,7 @@
       "area": "apple-protections",
       "name": "Stolen Device Protection",
       "explanation": "Away from places you know, your phone asks for Face ID before big changes, and your passcode alone won't do.",
+      "why": "Someone who learns your passcode can't change your Apple Account password with it alone.",
       "presets": [
         "enhanced",
         "maximum"
@@ -1914,6 +1963,7 @@
       "area": "apple-protections",
       "name": "Impersonation Risk Detection",
       "explanation": "Before a payment, an app can ask your phone how likely a scam is; the app gets only a risk level, and Apple learns what kind of action it was checking.",
+      "why": "It helps an app notice a payment made while a caller poses as someone you trust.",
       "presets": [
         "enhanced",
         "maximum"
@@ -1958,6 +2008,7 @@
       "area": "apple-protections",
       "name": "A passcode with letters and numbers",
       "explanation": "A passcode made of letters and numbers is far harder to guess than six digits.",
+      "why": "Short number codes are easy to see over a shoulder and quick to guess.",
       "presets": [
         "maximum"
       ],
@@ -1998,6 +2049,7 @@
       "area": "apple-protections",
       "name": "Automatic updates",
       "explanation": "Your phone installs iOS updates and quick security fixes on its own, overnight while it charges.",
+      "why": "Security fixes reach your phone soon after Apple releases them, without you remembering.",
       "presets": [
         "basic",
         "enhanced",
@@ -2040,6 +2092,7 @@
       "area": "apple-protections",
       "name": "Find My iPhone",
       "explanation": "You can find, lock or erase your phone from another device if you lose it.",
+      "why": "Find My locates a lost phone and keeps anyone else from reusing it.",
       "presets": [
         "basic",
         "enhanced",
@@ -2082,6 +2135,7 @@
       "area": "apple-protections",
       "name": "Findable even when off",
       "explanation": "Your phone can still be found when it's switched off or has no connection.",
+      "why": "Find My can locate a lost phone even when it has no connection.",
       "presets": [
         "basic",
         "enhanced",
@@ -2126,6 +2180,7 @@
       "area": "apple-protections",
       "name": "Last location before the battery dies",
       "explanation": "Your phone sends Apple its location just before the battery runs out, so you can still find it.",
+      "why": "A flat battery is a common reason a lost phone can't be located.",
       "presets": [
         "basic",
         "enhanced",
@@ -2170,6 +2225,7 @@
       "area": "apple-protections",
       "name": "A passcode is set",
       "explanation": "Your phone asks for a passcode or Face ID before anyone can open it.",
+      "why": "The passcode is what encrypts the data stored on your phone.",
       "presets": [
         "basic",
         "enhanced",
@@ -2210,6 +2266,7 @@
       "area": "apple-protections",
       "name": "The newest iOS",
       "explanation": "Your phone runs the newest version of iOS, which carries Apple's latest security fixes.",
+      "why": "Older versions have security holes Apple has already fixed.",
       "presets": [
         "basic",
         "enhanced",
@@ -2250,6 +2307,7 @@
       "area": "apple-protections",
       "name": "Two-step sign-in for your Apple Account",
       "explanation": "New sign-ins to your Apple Account need a code from one of your own devices.",
+      "why": "A password alone then isn't enough for someone else to get into your account.",
       "presets": [
         "basic",
         "enhanced",
@@ -2292,6 +2350,7 @@
       "area": "apple-protections",
       "name": "Face ID needs you to look",
       "explanation": "Face ID only unlocks the phone when you're looking at it.",
+      "why": "It keeps the phone from being unlocked with your face while you sleep or look away.",
       "presets": [
         "basic",
         "enhanced",
@@ -2332,6 +2391,7 @@
       "area": "apple-protections",
       "name": "Screen locks itself quickly",
       "explanation": "Your screen locks itself after a minute without use.",
+      "why": "A phone left on a table stays open to whoever picks it up until it locks.",
       "presets": [
         "enhanced",
         "maximum"
@@ -2371,6 +2431,7 @@
       "area": "apple-protections",
       "name": "A recovery contact",
       "explanation": "Someone you trust can help you get back into your account if you forget your password.",
+      "why": "With Advanced Data Protection on, Apple can't recover your data for you.",
       "presets": [
         "maximum"
       ],
@@ -2431,6 +2492,7 @@
       "area": "apple-protections",
       "name": "Physical security keys",
       "explanation": "Signing in to your Apple Account takes a small physical key you carry, instead of a code sent to your devices.",
+      "why": "A physical key can't be handed over by mistake on a fake sign-in page.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -2471,6 +2533,7 @@
       "area": "apple-protections",
       "name": "Erase after ten wrong passcodes",
       "explanation": "Your phone erases itself after ten wrong passcode tries in a row.",
+      "why": "It puts a hard limit on how many guesses anyone gets at your passcode.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -2507,6 +2570,7 @@
       "area": "apple-protections",
       "name": "Developer Mode is off",
       "explanation": "Your phone won't run test apps that skip App Store review.",
+      "why": "Developer Mode lets a computer load and run apps on the phone over a cable.",
       "presets": [
         "basic",
         "enhanced",
@@ -2547,6 +2611,7 @@
       "area": "apple-protections",
       "name": "A look at who you share with",
       "explanation": "Safety Check lists the people and apps that can see your information, so you can stop any you don't expect.",
+      "why": "Anything you shared years ago stays shared until you switch it off.",
       "presets": [
         "enhanced",
         "maximum"
@@ -2588,6 +2653,7 @@
       "area": "apple-protections",
       "name": "Only your devices are signed in",
       "explanation": "Old phones and computers you no longer use are signed out of your Apple Account.",
+      "why": "Any device still signed in can receive your sign-in codes and synced data.",
       "presets": [
         "enhanced",
         "maximum"
@@ -2625,6 +2691,7 @@
       "area": "apple-protections",
       "name": "Nothing else manages your phone",
       "explanation": "Remove any management you don't recognize, so only you and Phone Shade change your settings.",
+      "why": "Whoever manages a phone can change its settings and, in some cases, route its internet traffic.",
       "presets": [
         "enhanced",
         "maximum"
@@ -2664,6 +2731,7 @@
       "area": "apple-protections",
       "name": "Computer backups are locked",
       "explanation": "Backups of your phone made on a computer are locked with a password.",
+      "why": "An unlocked backup on a computer can be read by anyone who uses that computer.",
       "presets": [
         "enhanced",
         "maximum"
@@ -2694,6 +2762,7 @@
       "area": "apple-protections",
       "name": "The clock sets itself",
       "explanation": "The date and time stay set automatically, which keeps secure connections working.",
+      "why": "A wrong clock can make expired security certificates look valid.",
       "presets": [
         "enhanced",
         "maximum"
@@ -2724,6 +2793,7 @@
       "area": "apple-protections",
       "name": "Your watch locks when you take it off",
       "explanation": "A paired Apple Watch locks itself as soon as it leaves your wrist.",
+      "why": "A watch that stays unlocked off your wrist shows messages and can pay with Apple Pay.",
       "presets": [
         "enhanced",
         "maximum"
@@ -2754,6 +2824,7 @@
       "area": "apple-protections",
       "name": "Your phone plan survives an erase",
       "explanation": "If the phone is ever erased after too many wrong passcodes, your eSIM stays on it.",
+      "why": "An erase otherwise removes your plan, and you'd need your carrier to get it back.",
       "presets": [
         "enhanced",
         "maximum"
@@ -2784,6 +2855,7 @@
       "area": "apple-protections",
       "name": "Your number stays on this phone",
       "explanation": "Your phone number can't be moved from this phone to a different one.",
+      "why": "Whoever controls your phone number receives your calls and texted sign-in codes.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -2811,6 +2883,7 @@
       "area": "apple-protections",
       "name": "Stolen Device Protection applies everywhere",
       "explanation": "Stolen Device Protection asks for Face ID and waits before big changes wherever you are, not only away from home.",
+      "why": "Normally the extra checks relax at home and work, where a phone can also go missing.",
       "presets": [
         "maximum"
       ],
@@ -2849,6 +2922,7 @@
       "area": "apps-and-installs",
       "name": "No apps from unknown companies",
       "explanation": "Your phone can't be talked into trusting apps that skip the App Store, including ones a workplace hands out.",
+      "why": "Company-signed apps can be installed without going through Apple's App Review.",
       "presets": [
         "enhanced",
         "maximum"
@@ -2879,6 +2953,7 @@
       "area": "apps-and-installs",
       "name": "Apps only from the App Store",
       "explanation": "Other app marketplaces can't install apps on your phone.",
+      "why": "Other marketplaces set their own rules for which apps they accept.",
       "presets": [
         "maximum"
       ],
@@ -2908,6 +2983,7 @@
       "area": "apps-and-installs",
       "name": "No apps installed from websites",
       "explanation": "Websites can't install apps directly on your phone.",
+      "why": "Apps downloaded from a website don't go through App Store review.",
       "presets": [
         "maximum"
       ],
@@ -2937,6 +3013,7 @@
       "area": "apps-and-installs",
       "name": "App Clips are off",
       "explanation": "App Clips, the mini apps that pop up from a code or tag, won't run, and any already on your phone are removed.",
+      "why": "Scanning a QR code or tapping a tag can start an app you never installed.",
       "presets": [
         "maximum"
       ],
@@ -2966,6 +3043,7 @@
       "area": "filtering",
       "name": "Trackers are blocked",
       "explanation": "Hidden services that record what you do in apps and websites are blocked before they load.",
+      "why": "Many apps and sites include outside code that reports your activity to other companies.",
       "presets": [
         "basic",
         "enhanced",
@@ -2991,6 +3069,7 @@
       "area": "filtering",
       "name": "Website lookups stay private",
       "explanation": "Your phone looks up website addresses through Quad9, a privacy nonprofit, over an encrypted connection.",
+      "why": "Your internet provider can normally see the name of every site your phone looks up.",
       "presets": [
         "basic",
         "enhanced",
@@ -3016,6 +3095,7 @@
       "area": "filtering",
       "name": "Known scam sites are blocked",
       "explanation": "Sites known for scams and harmful downloads don't open.",
+      "why": "One mistyped address or bad link is enough to land on a harmful page.",
       "presets": [
         "basic",
         "enhanced",
@@ -3041,6 +3121,7 @@
       "area": "filtering",
       "name": "Hidden crypto mining is blocked",
       "explanation": "Sites that mine cryptocurrency on their visitors' phones don't load, so your battery only works for you.",
+      "why": "Mining code uses your phone's processor and battery to earn money for someone else.",
       "presets": [
         "basic",
         "enhanced",
@@ -3066,6 +3147,7 @@
       "area": "filtering",
       "name": "Ads are blocked",
       "explanation": "Ads in apps and on websites are blocked before they load, which leaves the odd blank spot where one used to be.",
+      "why": "Most ads come from networks that also record which pages and apps you use.",
       "presets": [
         "enhanced",
         "maximum"
@@ -3090,6 +3172,7 @@
       "area": "filtering",
       "name": "Apps send fewer reports to their makers",
       "explanation": "Apps can't send detailed usage reports back to the companies that made them.",
+      "why": "Many apps log each screen you open and each button you tap.",
       "presets": [
         "enhanced",
         "maximum"
@@ -3114,6 +3197,7 @@
       "area": "filtering",
       "name": "Apps can't go around the blocking",
       "explanation": "Apps can't reach well-known outside lookup services to get around the blocking.",
+      "why": "Some apps use their own lookup settings to skip your filter.",
       "presets": [
         "enhanced",
         "maximum"
@@ -3138,6 +3222,7 @@
       "area": "filtering",
       "name": "Social media can't follow you elsewhere",
       "explanation": "Facebook, TikTok and similar companies can't follow you into other apps and sites, which can break signing in with them.",
+      "why": "Share buttons and sign-in boxes report your visits even if you never tap them.",
       "presets": [
         "maximum"
       ],
@@ -3161,6 +3246,7 @@
       "area": "filtering",
       "name": "Fake shops and scam sites are blocked",
       "explanation": "Lookalike shops and scam sites that copy real brands don't open.",
+      "why": "Lookalike sites copy real brands to collect card numbers and passwords.",
       "presets": [
         "maximum"
       ],
@@ -3184,6 +3270,7 @@
       "area": "games",
       "name": "Nearby players can't find you",
       "explanation": "Game Center stops letting players near you find you and invite you to a game.",
+      "why": "Game Center can use Wi-Fi and Bluetooth to show you to players close by.",
       "presets": [
         "enhanced",
         "maximum"
@@ -3223,6 +3310,7 @@
       "area": "games",
       "name": "Your game activity stays private",
       "explanation": "Only you can see your Game Center name, friends and achievements.",
+      "why": "Your games and scores can be visible to friends or to everyone who plays.",
       "presets": [
         "maximum"
       ],
@@ -3261,6 +3349,7 @@
       "area": "games",
       "name": "No new Game Center friends",
       "explanation": "Nobody can be added as a Game Center friend.",
+      "why": "Friend requests in Game Center can come from people you've never met.",
       "presets": [],
       "impact": "low",
       "customizable": true,
@@ -3288,6 +3377,7 @@
       "area": "keyboard-and-dictation",
       "name": "Dictation stays on your phone",
       "explanation": "Your voice is turned into text on the phone itself, never on Apple's servers.",
+      "why": "Some dictation audio is otherwise sent to Apple to be turned into text.",
       "presets": [
         "enhanced",
         "maximum"
@@ -3318,6 +3408,7 @@
       "area": "keyboard-and-dictation",
       "name": "Translation stays on your phone",
       "explanation": "Translations happen on the phone itself, never on Apple's servers.",
+      "why": "Text and speech you translate can otherwise be sent to Apple for processing.",
       "presets": [
         "enhanced",
         "maximum"
@@ -3348,6 +3439,7 @@
       "area": "keyboard-and-dictation",
       "name": "Other keyboards can't send what you type",
       "explanation": "Keyboards from other companies lose internet access, so your typing stays on the phone.",
+      "why": "A keyboard with Full Access can send everything you type to its maker.",
       "presets": [
         "enhanced",
         "maximum"
@@ -3393,6 +3485,7 @@
       "area": "keyboard-and-dictation",
       "name": "Dictation is off",
       "explanation": "The microphone button on the keyboard goes away, and it's back to thumbs.",
+      "why": "Dictation can pick up other voices and conversations in the room.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -3420,6 +3513,7 @@
       "area": "keyboard-and-dictation",
       "name": "No word predictions",
       "explanation": "The keyboard stops suggesting your next word, and you get to finish your own sentences.",
+      "why": "Predictions come from what the keyboard has learned from your past typing.",
       "presets": [],
       "impact": "low",
       "customizable": true,
@@ -3447,6 +3541,7 @@
       "area": "keyboard-and-dictation",
       "name": "Look Up is off",
       "explanation": "Selecting a word no longer looks it up online.",
+      "why": "Words you look up can be sent to Apple to fetch web results.",
       "presets": [],
       "impact": "low",
       "customizable": true,
@@ -3474,6 +3569,7 @@
       "area": "location",
       "name": "Only the apps you choose see your location",
       "explanation": "Set each app to While Using, Ask Next Time or Never, so none follow you in the background.",
+      "why": "An app set to Always can record where you go even when it's closed.",
       "presets": [
         "enhanced",
         "maximum"
@@ -3513,6 +3609,7 @@
       "area": "location",
       "name": "Apps get your area, not your exact spot",
       "explanation": "Apps that only need your town, like weather, stop getting your precise position.",
+      "why": "Precise location can place you at a specific building, such as your home.",
       "presets": [
         "enhanced",
         "maximum"
@@ -3556,6 +3653,7 @@
       "area": "location",
       "name": "See when the phone uses your location",
       "explanation": "A small arrow appears at the top of the screen whenever the phone itself uses your location.",
+      "why": "Without this, system services can use your location without an indicator on screen.",
       "presets": [
         "basic",
         "enhanced",
@@ -3600,6 +3698,7 @@
       "area": "location",
       "name": "Your phone forgets places you visit",
       "explanation": "Your phone stops keeping a list of the places you go most often.",
+      "why": "The phone learns places like your home and work and when you're usually there.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -3660,6 +3759,7 @@
       "area": "location",
       "name": "Suggestions don't use your location",
       "explanation": "Apple's suggestions in Search and Safari stop using where you are.",
+      "why": "Your location is otherwise sent to Apple to make search suggestions more relevant.",
       "presets": [
         "enhanced",
         "maximum"
@@ -3703,6 +3803,7 @@
       "area": "location",
       "name": "Reminders don't use your location",
       "explanation": "Reminders and shortcuts that go off when you arrive somewhere stop working, and your location stays out of them.",
+      "why": "Location-based alerts need the phone to keep checking where you are.",
       "presets": [
         "maximum"
       ],
@@ -3745,6 +3846,7 @@
       "area": "location",
       "name": "Usage reports leave out your location",
       "explanation": "Reports about how the phone works stop including where you are.",
+      "why": "Location attached to usage reports can show where you were when something happened.",
       "presets": [
         "basic",
         "enhanced",
@@ -3789,6 +3891,7 @@
       "area": "location",
       "name": "Your trips don't feed traffic maps",
       "explanation": "Your phone stops sending Apple your speed and travel times for traffic information.",
+      "why": "Travel times and speeds describe your regular routes and when you take them.",
       "presets": [
         "basic",
         "enhanced",
@@ -3833,6 +3936,7 @@
       "area": "location",
       "name": "Your places don't improve Maps",
       "explanation": "Apple stops using places you often visit to improve Maps.",
+      "why": "Places you visit often usually include your home and workplace.",
       "presets": [
         "basic",
         "enhanced",
@@ -3877,6 +3981,7 @@
       "area": "location",
       "name": "Apple Pay doesn't look up shops",
       "explanation": "Apple Pay stops using your location to name the shop where you paid.",
+      "why": "Each lookup pairs a purchase with the place you were standing.",
       "presets": [
         "maximum"
       ],
@@ -3919,6 +4024,7 @@
       "area": "location",
       "name": "Nearby Wi-Fi isn't reported",
       "explanation": "Your phone stops sending Apple the Wi-Fi networks around you.",
+      "why": "Lists of nearby Wi-Fi networks can pinpoint where a phone is.",
       "presets": [
         "maximum"
       ],
@@ -3961,6 +4067,7 @@
       "area": "location",
       "name": "Appearance doesn't use your location",
       "explanation": "Your phone stops using your location for things like switching to dark mode at sunset.",
+      "why": "Small conveniences like this are one more reason the phone checks your location.",
       "presets": [
         "maximum"
       ],
@@ -4003,6 +4110,7 @@
       "area": "location",
       "name": "Photos don't record where you took them",
       "explanation": "New photos and videos are saved without the place they were taken.",
+      "why": "Shared photos can carry the exact spot they were taken, including your home.",
       "presets": [
         "maximum"
       ],
@@ -4043,6 +4151,7 @@
       "area": "location",
       "name": "Friends and family stop seeing where you are",
       "explanation": "People you share your location with in Find My stop seeing where you are.",
+      "why": "People you once shared with can still see where you are at any time.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -4081,6 +4190,7 @@
       "area": "location",
       "name": "Location sharing with people is off",
       "explanation": "Find My stops sharing your location with friends and family, and you can't turn it back on yourself.",
+      "why": "Live location shows people when you leave, where you go and when you get back.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -4108,6 +4218,7 @@
       "area": "location",
       "name": "Maps doesn't share your arrival time",
       "explanation": "Maps stops offering to send your arrival time and route to other people.",
+      "why": "A shared arrival time also shows your route and live position along the way.",
       "presets": [
         "maximum"
       ],
@@ -4148,6 +4259,7 @@
       "area": "location",
       "name": "Maps doesn't ask for ratings and photos",
       "explanation": "Maps stops nudging you to rate places and add photos, so you can leave a restaurant without filing a report.",
+      "why": "Ratings and photos you submit are tied to places you've been.",
       "presets": [
         "maximum"
       ],
@@ -4188,6 +4300,7 @@
       "area": "lock-screen",
       "name": "Widgets stay hidden until you unlock",
       "explanation": "Your widgets and Today view only show after you unlock the phone.",
+      "why": "Widgets can show calendar events, reminders and messages to anyone holding the phone.",
       "presets": [
         "enhanced",
         "maximum"
@@ -4218,6 +4331,7 @@
       "area": "lock-screen",
       "name": "Wallet alerts wait for an unlock",
       "explanation": "Passes in Wallet, like tickets and boarding passes, don't pop up on the Lock Screen until you unlock the phone.",
+      "why": "Tickets and boarding passes on a locked screen show your name and travel plans.",
       "presets": [
         "enhanced",
         "maximum"
@@ -4248,6 +4362,7 @@
       "area": "lock-screen",
       "name": "Older alerts stay hidden until you unlock",
       "explanation": "Your list of past notifications only shows after you unlock the phone.",
+      "why": "Anyone who picks up your locked phone can scroll back through earlier notifications.",
       "presets": [
         "maximum"
       ],
@@ -4277,6 +4392,7 @@
       "area": "lock-screen",
       "name": "Control Center needs an unlock",
       "explanation": "Control Center only opens once the phone is unlocked, so Wi-Fi, airplane mode and the rest wait for you.",
+      "why": "Someone holding your locked phone can turn on airplane mode, which hides it from Find My.",
       "presets": [
         "maximum"
       ],
@@ -4306,6 +4422,7 @@
       "area": "lock-screen",
       "name": "Siri waits until you unlock",
       "explanation": "Siri only answers after you unlock the phone, and Emergency SOS with the buttons still works.",
+      "why": "From a locked phone, Siri can place calls and send messages for whoever asks.",
       "presets": [],
       "impact": "low",
       "customizable": true,
@@ -4333,6 +4450,7 @@
       "area": "lock-screen",
       "name": "Message text hides until you unlock",
       "explanation": "Notifications on the Lock Screen show who wrote, not what they wrote, until you unlock.",
+      "why": "Message text on a locked screen can include sign-in codes and private conversations.",
       "presets": [
         "enhanced",
         "maximum"
@@ -4372,6 +4490,7 @@
       "area": "lock-screen",
       "name": "Replies need an unlock",
       "explanation": "Replying to a message from the Lock Screen takes an unlock first.",
+      "why": "Otherwise a reply can be sent in your name from a phone that's still locked.",
       "presets": [
         "maximum"
       ],
@@ -4410,6 +4529,7 @@
       "area": "lock-screen",
       "name": "Home controls need an unlock",
       "explanation": "Your smart lights, locks and cameras only respond once the phone is unlocked.",
+      "why": "Anyone holding your locked phone could otherwise control lights and other home devices.",
       "presets": [
         "enhanced",
         "maximum"
@@ -4449,6 +4569,7 @@
       "area": "lock-screen",
       "name": "Cables wait for an unlock",
       "explanation": "Accessories can't connect to a phone that has been locked for more than an hour.",
+      "why": "Data can travel over a charging cable as well as power.",
       "presets": [
         "basic",
         "enhanced",
@@ -4492,6 +4613,7 @@
       "area": "lock-screen",
       "name": "New accessories ask before they connect",
       "explanation": "Your phone asks before a cable or accessory it hasn't seen before can connect.",
+      "why": "A borrowed cable or public charger may transfer data as well as power.",
       "presets": [
         "enhanced",
         "maximum"
@@ -4531,6 +4653,7 @@
       "area": "lock-screen",
       "name": "Alerts stay hidden while you share your screen",
       "explanation": "Notifications stop appearing while other people can see your screen.",
+      "why": "A message arriving mid-call would be seen by everyone watching your screen.",
       "presets": [
         "enhanced",
         "maximum"
@@ -4570,6 +4693,7 @@
       "area": "lock-screen",
       "name": "StandBy is off",
       "explanation": "Your phone stops turning into a bedside clock with photos and widgets while it charges on its side.",
+      "why": "A charging phone on its side shows photos, widgets and alerts to the whole room.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -4604,6 +4728,7 @@
       "area": "messages-and-calls",
       "name": "Read receipts are off",
       "explanation": "People can't see when you've read their messages, so you can reply on your own schedule.",
+      "why": "Read receipts tell the sender the exact time you opened their message.",
       "presets": [
         "enhanced",
         "maximum"
@@ -4645,6 +4770,7 @@
       "area": "messages-and-calls",
       "name": "Messages from strangers wait in a list",
       "explanation": "Texts from people you don't know go to a separate list, without alerts.",
+      "why": "Texts from unknown numbers are a common way scam links arrive.",
       "presets": [
         "enhanced",
         "maximum"
@@ -4686,6 +4812,7 @@
       "area": "messages-and-calls",
       "name": "Your name and photo go to contacts only",
       "explanation": "Only people in your contacts automatically get your name and photo.",
+      "why": "Your name and photo can otherwise be offered to anyone you message.",
       "presets": [
         "enhanced",
         "maximum"
@@ -4729,6 +4856,7 @@
       "area": "messages-and-calls",
       "name": "Shared links stay in Messages",
       "explanation": "Links and photos people send you stop turning up in Safari, Photos and other apps.",
+      "why": "A link someone sent you can appear on screen in another app at an awkward moment.",
       "presets": [
         "maximum"
       ],
@@ -4769,6 +4897,7 @@
       "area": "messages-and-calls",
       "name": "Confirm who you're texting",
       "explanation": "You can check that you're messaging the person you think you are.",
+      "why": "It alerts you if an unexpected device is ever added to a conversation.",
       "presets": [
         "maximum"
       ],
@@ -4809,6 +4938,7 @@
       "area": "messages-and-calls",
       "name": "Old messages are deleted after a year",
       "explanation": "Messages older than a year are deleted from your phone.",
+      "why": "Years of old conversations sit on the phone and in every backup of it.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -4847,6 +4977,7 @@
       "area": "messages-and-calls",
       "name": "Senders can't tell when you read email",
       "explanation": "Senders can't see when you open their emails or where you are when you do.",
+      "why": "Marketing emails often contain invisible images that report when and where you opened them.",
       "presets": [
         "basic",
         "enhanced",
@@ -4891,6 +5022,7 @@
       "area": "messages-and-calls",
       "name": "No Live Photos of you on FaceTime",
       "explanation": "People on a FaceTime call can't take Live Photos of you.",
+      "why": "A Live Photo captures a few seconds of your video and sound from the call.",
       "presets": [
         "enhanced",
         "maximum"
@@ -4932,6 +5064,7 @@
       "area": "messages-and-calls",
       "name": "Calls from strangers go to voicemail",
       "explanation": "Calls from numbers you don't know go straight to voicemail.",
+      "why": "Answering an unknown number confirms to the caller that your line is active.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -4970,6 +5103,7 @@
       "area": "messages-and-calls",
       "name": "Calls can't be recorded",
       "explanation": "Call recording is switched off on this phone.",
+      "why": "Recorded calls are saved in Notes as audio that can be shared later.",
       "presets": [],
       "impact": "low",
       "customizable": true,
@@ -4997,6 +5131,7 @@
       "area": "network",
       "name": "Untrusted connections are refused",
       "explanation": "Your phone refuses connections that can't prove who they are, instead of asking you.",
+      "why": "Tapping Continue on a certificate warning can expose what you send on that connection.",
       "presets": [
         "enhanced",
         "maximum"
@@ -5027,6 +5162,7 @@
       "area": "network",
       "name": "A private address on every Wi-Fi network",
       "explanation": "Each Wi-Fi network sees a different address for your phone, so networks can't connect your visits.",
+      "why": "Without one, shops, hotels and airports can recognize your phone by its hardware address.",
       "presets": [
         "basic",
         "enhanced",
@@ -5069,6 +5205,7 @@
       "area": "network",
       "name": "Your Wi-Fi address keeps changing",
       "explanation": "Your phone changes its Wi-Fi address over time, so even one network can't follow it.",
+      "why": "A fixed address lets one network keep a long record of when you come and go.",
       "presets": [
         "maximum"
       ],
@@ -5109,6 +5246,7 @@
       "area": "network",
       "name": "Trackers can't see your address on Wi-Fi",
       "explanation": "Known trackers in Mail and Safari can't see your internet address on Wi-Fi.",
+      "why": "Your internet address shows roughly where you are and links your activity across sites.",
       "presets": [
         "basic",
         "enhanced",
@@ -5151,6 +5289,7 @@
       "area": "network",
       "name": "Trackers can't see your address on cellular",
       "explanation": "Known trackers in Mail and Safari can't see your internet address on mobile data.",
+      "why": "On mobile data, your internet address still helps trackers tell your phone apart.",
       "presets": [
         "basic",
         "enhanced",
@@ -5193,6 +5332,7 @@
       "area": "network",
       "name": "Your phone asks before joining hotspots",
       "explanation": "Your phone asks you before it joins a personal hotspot.",
+      "why": "Automatic joining puts your traffic through another device without you deciding to.",
       "presets": [
         "enhanced",
         "maximum"
@@ -5232,6 +5372,7 @@
       "area": "network",
       "name": "Old public Wi-Fi is forgotten",
       "explanation": "Your phone stops rejoining public networks you no longer use, like the hotel Wi-Fi from a trip three years ago.",
+      "why": "A network that copies a saved name can get your phone to join it.",
       "presets": [
         "maximum"
       ],
@@ -5270,6 +5411,7 @@
       "area": "network",
       "name": "Apps don't refresh in the background",
       "explanation": "Apps stop fetching new content while you're not using them, so some take a moment to catch up when you open them.",
+      "why": "Background refresh lets apps contact their servers when you haven't opened them.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -5306,6 +5448,7 @@
       "area": "passwords",
       "name": "Face ID before filling passwords",
       "explanation": "Your phone checks it's you before filling in a password or card number.",
+      "why": "Anyone using your unlocked phone could otherwise fill in your saved logins and cards.",
       "presets": [
         "enhanced",
         "maximum"
@@ -5336,6 +5479,7 @@
       "area": "passwords",
       "name": "Nearby devices can't ask for passwords",
       "explanation": "Devices held near your phone can't ask it for your Wi-Fi or account passwords.",
+      "why": "A nearby device can prompt you to share a password with a single tap.",
       "presets": [
         "maximum"
       ],
@@ -5365,6 +5509,7 @@
       "area": "passwords",
       "name": "Passwords can't be sent from this phone",
       "explanation": "Your saved passwords can't be sent to other people with AirDrop or shared groups.",
+      "why": "A shared password is out of your hands once it's on someone else's device.",
       "presets": [
         "maximum"
       ],
@@ -5394,6 +5539,7 @@
       "area": "passwords",
       "name": "Alerts about leaked passwords",
       "explanation": "Your phone tells you when one of your saved passwords turns up in a known data leak.",
+      "why": "Leaked passwords get tried on other sites where you may have reused them.",
       "presets": [
         "basic",
         "enhanced",
@@ -5436,6 +5582,7 @@
       "area": "photos-and-camera",
       "name": "Hidden photos stay locked",
       "explanation": "Your Hidden and Recently Deleted albums stay locked until Face ID sees you.",
+      "why": "Someone you hand your unlocked phone to could otherwise open those albums.",
       "presets": [
         "basic",
         "enhanced",
@@ -5498,6 +5645,7 @@
       "area": "photos-and-camera",
       "name": "Photos aren't matched against Apple's landmarks",
       "explanation": "Photos stops checking your pictures against Apple's database of places and landmarks.",
+      "why": "To find matches, the phone sends Apple encrypted information taken from your pictures.",
       "presets": [
         "maximum"
       ],
@@ -5558,6 +5706,7 @@
       "area": "photos-and-camera",
       "name": "Shared albums are off",
       "explanation": "Shared albums stop working, since Apple can read them even with its strongest iCloud protection on.",
+      "why": "Shared albums can be viewed by everyone invited, and by anyone with a public link.",
       "presets": [
         "maximum"
       ],
@@ -5587,6 +5736,7 @@
       "area": "photos-and-camera",
       "name": "Photos doesn't pick featured memories",
       "explanation": "Photos stops resurfacing pictures of yours in widgets and search, so no surprise throwbacks.",
+      "why": "Old pictures can appear in widgets where people next to you can see them.",
       "presets": [
         "maximum"
       ],
@@ -5629,6 +5779,7 @@
       "area": "photos-and-camera",
       "name": "Photos doesn't list what you just viewed",
       "explanation": "Photos stops keeping a list of pictures you recently viewed or shared.",
+      "why": "Anyone you hand the phone to can see which pictures you looked at last.",
       "presets": [
         "maximum"
       ],
@@ -5689,6 +5840,7 @@
       "area": "photos-and-camera",
       "name": "The camera doesn't read QR codes",
       "explanation": "The camera stops opening links from QR codes it sees.",
+      "why": "Printed QR codes can be covered with stickers that lead to a different site.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -5725,6 +5877,7 @@
       "area": "quick-controls",
       "name": "Camera is off",
       "explanation": "The Camera app leaves your Home Screen and no app can use the camera until you turn it back on.",
+      "why": "Some places and moments call for knowing the phone's camera is off.",
       "presets": [],
       "impact": "noticeable",
       "customizable": false,
@@ -5752,6 +5905,7 @@
       "area": "safari",
       "name": "Safari warns about fake websites",
       "explanation": "Safari shows a warning before opening a site known for tricking people into giving away passwords.",
+      "why": "Fake sign-in pages copy real ones closely enough to fool careful people.",
       "presets": [
         "basic",
         "enhanced",
@@ -5783,6 +5937,7 @@
       "area": "safari",
       "name": "Safari blocks pop-ups",
       "explanation": "Pop-up windows don't open on their own, and you're unlikely to miss them.",
+      "why": "Pop-ups are often used for ads and for misleading warnings.",
       "presets": [
         "enhanced",
         "maximum"
@@ -5813,6 +5968,7 @@
       "area": "safari",
       "name": "Safari keeps fewer cookies",
       "explanation": "Only websites you actually visit can store cookies, not the companies behind their ads.",
+      "why": "Ad companies use cookies to recognize you on every site that shows their ads.",
       "presets": [
         "enhanced",
         "maximum"
@@ -5843,6 +5999,7 @@
       "area": "safari",
       "name": "Websites can't run code",
       "explanation": "Websites can't run code in Safari, which stops most tracking and breaks many sites.",
+      "why": "Code on a web page can record your taps, scrolling and details about your phone.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -5870,6 +6027,7 @@
       "area": "safari",
       "name": "Safari doesn't fill in forms",
       "explanation": "Safari stops filling in passwords, addresses and card numbers for you.",
+      "why": "Saved details can be filled into a page with one tap by whoever holds the phone.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -5897,6 +6055,7 @@
       "area": "safari",
       "name": "Safari stops cross-site tracking",
       "explanation": "Companies can't follow you from one website to the next in Safari.",
+      "why": "Advertisers work out your interests from the list of sites you visit.",
       "presets": [
         "basic",
         "enhanced",
@@ -5939,6 +6098,7 @@
       "area": "safari",
       "name": "Safari hides your internet address",
       "explanation": "Trackers can't see your internet address, and with iCloud+ websites can't either.",
+      "why": "Sites and trackers use your internet address to recognize you between visits.",
       "presets": [
         "enhanced",
         "maximum"
@@ -5980,6 +6140,7 @@
       "area": "safari",
       "name": "Safari doesn't report ad clicks",
       "explanation": "Safari stops telling advertisers which of their ads you clicked, even in its private form.",
+      "why": "Ad measurement reports that an ad led to a purchase or sign-up.",
       "presets": [
         "basic",
         "enhanced",
@@ -6024,6 +6185,7 @@
       "area": "safari",
       "name": "Websites can't check for Apple Pay",
       "explanation": "Websites can't ask whether you have Apple Pay set up.",
+      "why": "Whether Apple Pay is set up is one more detail sites can use to recognize you.",
       "presets": [
         "enhanced",
         "maximum"
@@ -6067,6 +6229,7 @@
       "area": "safari",
       "name": "Safari strips tracking in every tab",
       "explanation": "Safari removes tracking codes from links and hides details that make your phone easy to recognize, in every tab.",
+      "why": "Screen size, fonts and similar details combine into a signature that identifies your phone.",
       "presets": [
         "enhanced",
         "maximum"
@@ -6110,6 +6273,7 @@
       "area": "safari",
       "name": "Private tabs stay locked",
       "explanation": "Your private tabs stay locked until Face ID sees you.",
+      "why": "Open private tabs are otherwise visible to anyone using your unlocked phone.",
       "presets": [
         "basic",
         "enhanced",
@@ -6152,6 +6316,7 @@
       "area": "safari",
       "name": "A search engine that doesn't track you",
       "explanation": "Your searches go to DuckDuckGo, which doesn't keep a record of who searched for what.",
+      "why": "Many search engines save your searches and use them to target ads.",
       "presets": [
         "maximum"
       ],
@@ -6192,6 +6357,7 @@
       "area": "safari",
       "name": "Typing isn't sent before you search",
       "explanation": "What you type in the address bar isn't sent to the search engine until you press Go.",
+      "why": "Each letter you type is otherwise sent to the search engine as you go.",
       "presets": [
         "enhanced",
         "maximum"
@@ -6233,6 +6399,7 @@
       "area": "safari",
       "name": "Typing isn't sent to Apple",
       "explanation": "Safari stops sending what you type to Apple to suggest websites.",
+      "why": "Half-typed addresses and searches can reveal more than the page you end up on.",
       "presets": [
         "enhanced",
         "maximum"
@@ -6274,6 +6441,7 @@
       "area": "safari",
       "name": "Safari doesn't load pages early",
       "explanation": "Safari doesn't load the top search result until you tap it.",
+      "why": "Preloading contacts a website you may never have meant to visit.",
       "presets": [
         "enhanced",
         "maximum"
@@ -6315,6 +6483,7 @@
       "area": "safari",
       "name": "Warnings on unprotected pages",
       "explanation": "Safari warns you before you type into a page that isn't encrypted.",
+      "why": "Anything typed into an unencrypted page can be read by others on the same network.",
       "presets": [
         "basic",
         "enhanced",
@@ -6357,6 +6526,7 @@
       "area": "safari",
       "name": "Websites ask before using the camera",
       "explanation": "No website can use your camera without asking you first.",
+      "why": "A site set to Allow can turn on the camera whenever you visit it.",
       "presets": [
         "basic",
         "enhanced",
@@ -6399,6 +6569,7 @@
       "area": "safari",
       "name": "Websites ask before using the microphone",
       "explanation": "No website can use your microphone without asking you first.",
+      "why": "A site set to Allow can start listening as soon as its page opens.",
       "presets": [
         "basic",
         "enhanced",
@@ -6441,6 +6612,7 @@
       "area": "safari",
       "name": "Websites ask before using your location",
       "explanation": "No website can see your location without asking you first.",
+      "why": "A site set to Allow learns where you are every time you load it.",
       "presets": [
         "basic",
         "enhanced",
@@ -6483,6 +6655,7 @@
       "area": "safari",
       "name": "Safari blocks all cookies",
       "explanation": "No website can store cookies, which also signs you out of most sites.",
+      "why": "Cookies are how websites remember and recognize you between visits.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -6523,6 +6696,7 @@
       "area": "safari",
       "name": "Safari doesn't search inside sites for you",
       "explanation": "Safari stops sending what you type to a website before you choose to search it.",
+      "why": "Typing a site's name followed by a search can send the words straight to that site.",
       "presets": [
         "maximum"
       ],
@@ -6563,6 +6737,7 @@
       "area": "safari",
       "name": "Safari Highlights are off",
       "explanation": "Safari stops reading pages to pull out summaries, places and people for you.",
+      "why": "Highlights works by analyzing the content of pages you open.",
       "presets": [
         "maximum"
       ],
@@ -6603,6 +6778,7 @@
       "area": "sharing-and-nearby",
       "name": "AirDrop is off",
       "explanation": "AirDrop is switched off, so files and photos have to reach you some other way.",
+      "why": "AirDrop makes your phone visible to other Apple devices close by.",
       "presets": [
         "maximum"
       ],
@@ -6632,6 +6808,7 @@
       "area": "sharing-and-nearby",
       "name": "Handoff is off",
       "explanation": "What you're doing on your phone stops showing up on your other Apple devices.",
+      "why": "Devices on your account can open the page or message you're in the middle of.",
       "presets": [
         "maximum"
       ],
@@ -6661,6 +6838,7 @@
       "area": "sharing-and-nearby",
       "name": "Your watch doesn't unlock other devices",
       "explanation": "Your Apple Watch no longer unlocks your Mac or phone for you.",
+      "why": "Whoever wears your unlocked watch near your Mac can get into the Mac too.",
       "presets": [
         "maximum"
       ],
@@ -6690,6 +6868,7 @@
       "area": "sharing-and-nearby",
       "name": "No setup pop-ups from nearby phones",
       "explanation": "Your phone stops offering to set up new devices held near it, including a new iPhone of your own.",
+      "why": "Setting up a new device this way copies your account and settings to it.",
       "presets": [],
       "impact": "low",
       "customizable": true,
@@ -6717,6 +6896,7 @@
       "area": "sharing-and-nearby",
       "name": "Your Mac can't show this phone",
       "explanation": "iPhone Mirroring is off, so a Mac can't show or control this phone.",
+      "why": "Mirroring gives a Mac full use of your phone's apps and notifications.",
       "presets": [
         "maximum"
       ],
@@ -6746,6 +6926,7 @@
       "area": "sharing-and-nearby",
       "name": "Phone widgets stay off your Mac",
       "explanation": "Widgets from this phone don't appear on Macs signed in to your account.",
+      "why": "Widgets can put your phone's calendar, reminders and messages on a Mac's desktop.",
       "presets": [
         "maximum"
       ],
@@ -6775,6 +6956,7 @@
       "area": "sharing-and-nearby",
       "name": "AirPlay asks for a code",
       "explanation": "TVs and speakers you AirPlay to must show a code before they connect.",
+      "why": "A nearby screen with a similar name could otherwise receive what you meant for your own.",
       "presets": [
         "maximum"
       ],
@@ -6804,6 +6986,7 @@
       "area": "sharing-and-nearby",
       "name": "FaceTime remote control is off",
       "explanation": "Requests to control your phone during a FaceTime call are switched off, so it only answers to the person holding it.",
+      "why": "Remote control lets the other person on the call tap and type on your phone.",
       "presets": [
         "enhanced",
         "maximum"
@@ -6834,6 +7017,7 @@
       "area": "sharing-and-nearby",
       "name": "Classroom screen viewing is off",
       "explanation": "The Classroom app, the one teachers use to see students' screens, can't view yours.",
+      "why": "Screen viewing shows another person everything on your display as you use it.",
       "presets": [
         "basic",
         "enhanced",
@@ -6865,6 +7049,7 @@
       "area": "sharing-and-nearby",
       "name": "AirDrop from your contacts only",
       "explanation": "Only people in your contacts can send you files with AirDrop.",
+      "why": "Set to Everyone, AirDrop lets any nearby person send you a file preview.",
       "presets": [
         "basic",
         "enhanced",
@@ -6905,6 +7090,7 @@
       "area": "sharing-and-nearby",
       "name": "No sharing by holding phones together",
       "explanation": "Holding your phone near someone else's no longer starts sharing contact details.",
+      "why": "Two phones held close together can start sharing without anyone opening an app.",
       "presets": [
         "enhanced",
         "maximum"
@@ -6946,6 +7132,7 @@
       "area": "sharing-and-nearby",
       "name": "Your phone doesn't AirPlay on its own",
       "explanation": "Your phone never connects to nearby TVs or speakers by itself.",
+      "why": "Whatever you're playing could show up on a nearby TV you didn't pick.",
       "presets": [
         "enhanced",
         "maximum"
@@ -6987,6 +7174,7 @@
       "area": "sharing-and-nearby",
       "name": "A phone name without your name",
       "explanation": "People nearby see a plain name for your phone instead of your own name.",
+      "why": "Your phone's name is shown to others on AirDrop, hotspots and Wi-Fi networks.",
       "presets": [
         "enhanced",
         "maximum"
@@ -7028,6 +7216,7 @@
       "area": "sharing-and-nearby",
       "name": "Your Focus stays private",
       "explanation": "Apps and people can't see when you have notifications silenced.",
+      "why": "A silenced phone tells contacts something about what you're doing right now.",
       "presets": [
         "enhanced",
         "maximum"
@@ -7067,6 +7256,7 @@
       "area": "sharing-and-nearby",
       "name": "Nearby people don't learn you were there",
       "explanation": "Other people's journaling suggestions can't tell you were nearby.",
+      "why": "Nearby phones can record that their owners spent time together.",
       "presets": [
         "enhanced",
         "maximum"
@@ -7108,6 +7298,7 @@
       "area": "sharing-and-nearby",
       "name": "A long hotspot password",
       "explanation": "Your Personal Hotspot uses a long password that's hard to guess.",
+      "why": "Anyone who guesses a short password can use your data and join your network.",
       "presets": [
         "maximum"
       ],
@@ -7146,6 +7337,7 @@
       "area": "sharing-and-nearby",
       "name": "AirDrop stays off cellular",
       "explanation": "AirDrop stops carrying on over cellular once you walk out of range.",
+      "why": "A transfer over cellular uses your data plan and passes through the internet.",
       "presets": [
         "enhanced",
         "maximum"
@@ -7187,6 +7379,7 @@
       "area": "sharing-and-nearby",
       "name": "Shortcuts don't sync to iCloud",
       "explanation": "Your shortcuts stay on this phone and aren't copied to iCloud.",
+      "why": "Shortcuts can contain addresses, phone numbers and other details you typed in.",
       "presets": [
         "maximum"
       ],
@@ -7227,6 +7420,7 @@
       "area": "sharing-and-nearby",
       "name": "Shortcuts only come from people you know",
       "explanation": "Your phone stops accepting shortcuts sent privately by other people.",
+      "why": "A shortcut is a small program, and a shared one may do more than it says.",
       "presets": [
         "maximum"
       ],
@@ -7267,6 +7461,7 @@
       "area": "sharing-and-nearby",
       "name": "Other devices can't start Live Listen",
       "explanation": "An Apple Watch or other device on your Apple Account can no longer switch on this phone's microphone for Live Listen.",
+      "why": "Live Listen streams what the phone's microphone hears to another device.",
       "presets": [
         "enhanced",
         "maximum"
@@ -7310,6 +7505,7 @@
       "area": "siri-and-intelligence",
       "name": "Siri doesn't pass questions to ChatGPT",
       "explanation": "Siri and Writing Tools stop sending your requests to outside companies like OpenAI.",
+      "why": "Requests handed to ChatGPT leave Apple's systems and are handled by OpenAI.",
       "presets": [
         "enhanced",
         "maximum"
@@ -7340,6 +7536,7 @@
       "area": "siri-and-intelligence",
       "name": "Outside AI services don't know it's you",
       "explanation": "If an outside service is ever used, it's used without signing in to your account there.",
+      "why": "If you're signed in, your requests can be saved to your account with that service.",
       "presets": [
         "enhanced",
         "maximum"
@@ -7370,6 +7567,7 @@
       "area": "siri-and-intelligence",
       "name": "Search stays on your phone",
       "explanation": "Searching from the Home Screen stops sending what you type to Apple for web suggestions.",
+      "why": "A search for an app or contact on your phone is otherwise also sent to Apple.",
       "presets": [
         "enhanced",
         "maximum"
@@ -7400,6 +7598,7 @@
       "area": "siri-and-intelligence",
       "name": "Siri skips pages anyone can edit",
       "explanation": "Siri stops pulling answers from websites whose content anyone can write.",
+      "why": "Openly edited pages can contain errors or text someone planted on purpose.",
       "presets": [
         "maximum"
       ],
@@ -7429,6 +7628,7 @@
       "area": "siri-and-intelligence",
       "name": "Siri history is deleted",
       "explanation": "Everything Apple has kept from your Siri and dictation requests is deleted.",
+      "why": "Apple keeps a history of your Siri requests linked to a random identifier.",
       "presets": [
         "enhanced",
         "maximum"
@@ -7486,6 +7686,7 @@
       "area": "siri-and-intelligence",
       "name": "Siri doesn't learn from your apps",
       "explanation": "Siri stops studying how you use each app to make suggestions.",
+      "why": "Siri keeps track of what you do in each app and when you do it.",
       "presets": [
         "maximum"
       ],
@@ -7531,6 +7732,7 @@
       "area": "siri-and-intelligence",
       "name": "Siri leaves the apps you choose alone",
       "explanation": "Apps you add to this list stay out of Siri, search and suggestions.",
+      "why": "Content from apps like banking or health can otherwise surface in search results on screen.",
       "presets": [
         "maximum"
       ],
@@ -7572,6 +7774,7 @@
       "area": "siri-and-intelligence",
       "name": "No suggestion pop-ups from Siri",
       "explanation": "Siri stops sending notifications that suggest things to do based on your habits.",
+      "why": "Suggestions based on your habits can appear where other people see them.",
       "presets": [
         "maximum"
       ],
@@ -7628,6 +7831,7 @@
       "area": "siri-and-intelligence",
       "name": "No suggested people when sharing",
       "explanation": "The share sheet stops suggesting people based on who you talk to most.",
+      "why": "The share sheet shows your most frequent contacts to anyone watching your screen.",
       "presets": [
         "maximum"
       ],
@@ -7684,6 +7888,7 @@
       "area": "siri-and-intelligence",
       "name": "Siri only listens when you press the button",
       "explanation": "Siri stops listening for its name and only starts when you hold the side button.",
+      "why": "Listening for its name means Siri can start when someone nearby says something similar.",
       "presets": [],
       "impact": "low",
       "customizable": true,
@@ -7738,6 +7943,7 @@
       "area": "siri-and-intelligence",
       "name": "Siri is off",
       "explanation": "Siri stops listening and answering.",
+      "why": "Spoken requests are sent to Apple, along with details needed to answer them.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -7765,6 +7971,7 @@
       "area": "siri-and-intelligence",
       "name": "Siri without Apple Intelligence",
       "explanation": "Siri stops using Apple Intelligence features.",
+      "why": "Harder requests can be sent to Apple's Private Cloud Compute servers for processing.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -7792,6 +7999,7 @@
       "area": "siri-and-intelligence",
       "name": "Writing Tools are off",
       "explanation": "Apple Intelligence stops offering to rewrite or summarize your text.",
+      "why": "Longer text you rewrite or summarize may be processed on Apple's servers.",
       "presets": [],
       "impact": "noticeable",
       "customizable": true,
@@ -7819,6 +8027,7 @@
       "area": "siri-and-intelligence",
       "name": "Genmoji is off",
       "explanation": "You can't make new Genmoji, and the regular emoji will have to do.",
+      "why": "Apple Intelligence processes the descriptions you type to make Genmoji.",
       "presets": [],
       "impact": "low",
       "customizable": true,
@@ -7846,6 +8055,7 @@
       "area": "siri-and-intelligence",
       "name": "Image Playground is off",
       "explanation": "You can't create images with Image Playground.",
+      "why": "Prompts and photos of people you pick are used to generate the images.",
       "presets": [],
       "impact": "low",
       "customizable": true,
@@ -7873,6 +8083,7 @@
       "area": "siri-and-intelligence",
       "name": "Image Wand is off",
       "explanation": "Notes can't turn your sketches into images.",
+      "why": "The feature reads your sketch and the surrounding note to decide what to draw.",
       "presets": [],
       "impact": "low",
       "customizable": true,
@@ -7900,6 +8111,7 @@
       "area": "siri-and-intelligence",
       "name": "Mail summaries are off",
       "explanation": "Mail stops putting an AI summary above your emails.",
+      "why": "Writing a summary means Apple Intelligence reads the full text of each email.",
       "presets": [],
       "impact": "low",
       "customizable": true,
@@ -7927,6 +8139,7 @@
       "area": "siri-and-intelligence",
       "name": "Mail reply suggestions are off",
       "explanation": "Mail stops suggesting replies, so every \"Sounds good\" is typed by hand.",
+      "why": "To suggest a reply, Apple Intelligence reads the message you received.",
       "presets": [],
       "impact": "low",
       "customizable": true,
@@ -7954,6 +8167,7 @@
       "area": "siri-and-intelligence",
       "name": "Notes doesn't turn recordings into text",
       "explanation": "Audio you record in Notes isn't written out as text.",
+      "why": "A written transcript makes everything said in a recording searchable and easy to copy.",
       "presets": [],
       "impact": "low",
       "customizable": true,
@@ -7981,6 +8195,7 @@
       "area": "siri-and-intelligence",
       "name": "Notes doesn't summarize recordings",
       "explanation": "Notes stops summarizing audio you record.",
+      "why": "Apple Intelligence processes the whole recording to make summaries.",
       "presets": [],
       "impact": "low",
       "customizable": true,
@@ -8008,6 +8223,7 @@
       "area": "siri-and-intelligence",
       "name": "Safari summaries are off",
       "explanation": "Safari stops summarizing web pages.",
+      "why": "To make a summary, the contents of the page you're reading must be processed.",
       "presets": [],
       "impact": "low",
       "customizable": true,
@@ -8035,6 +8251,7 @@
       "area": "siri-and-intelligence",
       "name": "Visual intelligence doesn't summarize",
       "explanation": "Pointing the camera at text no longer creates a summary of it.",
+      "why": "Text in front of the camera can include letters, bills and other private papers.",
       "presets": [],
       "impact": "low",
       "customizable": true,
@@ -8062,6 +8279,7 @@
       "area": "siri-and-intelligence",
       "name": "No text in your handwriting",
       "explanation": "Your phone stops writing text that imitates your handwriting.",
+      "why": "Text in your handwriting could look like you wrote it.",
       "presets": [],
       "impact": "low",
       "customizable": true,
@@ -8089,6 +8307,7 @@
       "area": "siri-and-intelligence",
       "name": "Search doesn't keep your recent searches",
       "explanation": "Search stops listing what you looked for recently.",
+      "why": "Past searches appear as soon as someone opens Search on your phone.",
       "presets": [
         "maximum"
       ],
@@ -8127,6 +8346,7 @@
       "area": "siri-and-intelligence",
       "name": "Search shows only what you asked for",
       "explanation": "Search stops adding related content from Apple to your results.",
+      "why": "To show related content, your phone sends what you searched for to Apple.",
       "presets": [
         "maximum"
       ],
@@ -8165,6 +8385,7 @@
       "area": "tracking-and-ads",
       "name": "Apps can't ask to track you",
       "explanation": "Apps can no longer ask to follow what you do across other apps and websites.",
+      "why": "Apps use tracking to follow what you do across other companies' apps and sites.",
       "presets": [
         "basic",
         "enhanced",
@@ -8196,6 +8417,7 @@
       "area": "tracking-and-ads",
       "name": "Apple's ads aren't personalized",
       "explanation": "Ads in the App Store, Apple News and Stocks stop using what Apple knows about you.",
+      "why": "Apple groups you with similar people using your account details, downloads and purchases.",
       "presets": [
         "basic",
         "enhanced",
@@ -8227,6 +8449,7 @@
       "area": "tracking-and-ads",
       "name": "A record of what apps do",
       "explanation": "Your phone keeps a private record of which apps used your data and which websites they contacted.",
+      "why": "Without the record, you can't see how often apps use your location, camera or microphone.",
       "presets": [
         "basic",
         "enhanced",
@@ -8267,6 +8490,7 @@
       "area": "tracking-and-ads",
       "name": "Apple's stores stop personalizing",
       "explanation": "The App Store and other Apple stores stop using your downloads and purchases to choose what to show you.",
+      "why": "Recommendations on screen can reveal your past purchases to people nearby.",
       "presets": [
         "maximum"
       ],
@@ -8309,6 +8533,7 @@
       "area": "tracking-and-ads",
       "name": "A record of Apple Intelligence requests",
       "explanation": "Your phone keeps a list of requests sent to Apple's private servers, so you can see exactly what left the phone.",
+      "why": "The report shows which Apple Intelligence requests are processed off your phone.",
       "presets": [
         "maximum"
       ],

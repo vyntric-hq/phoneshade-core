@@ -4,6 +4,7 @@ entries:
   - key: restrictions.allowUntrustedTLSPrompt
     name: Untrusted connections are refused
     explanation: Your phone refuses connections that can't prove who they are, instead of asking you.
+    why: Tapping Continue on a certificate warning can expose what you send on that connection.
     presets: [enhanced, maximum]
     impact: low
     profile: { key: allowUntrustedTLSPrompt, value: false }
@@ -11,6 +12,7 @@ entries:
   - key: manual.network.privateAddress
     name: A private address on every Wi-Fi network
     explanation: Each Wi-Fi network sees a different address for your phone, so networks can't connect your visits.
+    why: Without one, shops, hotels and airports can recognize your phone by its hardware address.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -22,6 +24,7 @@ entries:
   - key: manual.network.rotatingAddress
     name: Your Wi-Fi address keeps changing
     explanation: Your phone changes its Wi-Fi address over time, so even one network can't follow it.
+    why: A fixed address lets one network keep a long record of when you come and go.
     presets: [maximum]
     impact: low
     manual:
@@ -33,6 +36,7 @@ entries:
   - key: manual.network.limitIpWifi
     name: Trackers can't see your address on Wi-Fi
     explanation: Known trackers in Mail and Safari can't see your internet address on Wi-Fi.
+    why: Your internet address shows roughly where you are and links your activity across sites.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -44,6 +48,7 @@ entries:
   - key: manual.network.limitIpCellular
     name: Trackers can't see your address on cellular
     explanation: Known trackers in Mail and Safari can't see your internet address on mobile data.
+    why: On mobile data, your internet address still helps trackers tell your phone apart.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -55,6 +60,7 @@ entries:
   - key: manual.network.autoJoinHotspot
     name: Your phone asks before joining hotspots
     explanation: Your phone asks you before it joins a personal hotspot.
+    why: Automatic joining puts your traffic through another device without you deciding to.
     presets: [enhanced, maximum]
     impact: none
     manual:
@@ -66,6 +72,7 @@ entries:
   - key: manual.network.forgetOldNetworks
     name: Old public Wi-Fi is forgotten
     explanation: Your phone stops rejoining public networks you no longer use, like the hotel Wi-Fi from a trip three years ago.
+    why: A network that copies a saved name can get your phone to join it.
     presets: [maximum]
     impact: low
     manual:
@@ -77,6 +84,7 @@ entries:
   - key: manual.network.backgroundAppRefresh
     name: Apps don't refresh in the background
     explanation: Apps stop fetching new content while you're not using them, so some take a moment to catch up when you open them.
+    why: Background refresh lets apps contact their servers when you haven't opened them.
     presets: []
     impact: noticeable
     manual:

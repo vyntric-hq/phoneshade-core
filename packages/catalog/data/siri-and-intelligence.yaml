@@ -6,6 +6,7 @@ entries:
   - key: restrictions.allowExternalIntelligenceIntegrations
     name: Siri doesn't pass questions to ChatGPT
     explanation: Siri and Writing Tools stop sending your requests to outside companies like OpenAI.
+    why: Requests handed to ChatGPT leave Apple's systems and are handled by OpenAI.
     presets: [enhanced, maximum]
     impact: low
     profile: { key: allowExternalIntelligenceIntegrations, value: false }
@@ -13,6 +14,7 @@ entries:
   - key: restrictions.allowExternalIntelligenceIntegrationsSignIn
     name: Outside AI services don't know it's you
     explanation: If an outside service is ever used, it's used without signing in to your account there.
+    why: If you're signed in, your requests can be saved to your account with that service.
     presets: [enhanced, maximum]
     impact: none
     profile: { key: allowExternalIntelligenceIntegrationsSignIn, value: false }
@@ -20,6 +22,7 @@ entries:
   - key: restrictions.allowSpotlightInternetResults
     name: Search stays on your phone
     explanation: Searching from the Home Screen stops sending what you type to Apple for web suggestions.
+    why: A search for an app or contact on your phone is otherwise also sent to Apple.
     presets: [enhanced, maximum]
     impact: low
     profile: { key: allowSpotlightInternetResults, value: false }
@@ -27,6 +30,7 @@ entries:
   - key: restrictions.allowAssistantUserGeneratedContent
     name: Siri skips pages anyone can edit
     explanation: Siri stops pulling answers from websites whose content anyone can write.
+    why: Openly edited pages can contain errors or text someone planted on purpose.
     presets: [maximum]
     impact: low
     profile: { key: allowAssistantUserGeneratedContent, value: false }
@@ -34,6 +38,7 @@ entries:
   - key: manual.siri.deleteHistory
     name: Siri history is deleted
     explanation: Everything Apple has kept from your Siri and dictation requests is deleted.
+    why: Apple keeps a history of your Siri requests linked to a random identifier.
     presets: [enhanced, maximum]
     impact: none
     manual:
@@ -49,6 +54,7 @@ entries:
   - key: manual.siri.learnFromApps
     name: Siri doesn't learn from your apps
     explanation: Siri stops studying how you use each app to make suggestions.
+    why: Siri keeps track of what you do in each app and when you do it.
     presets: [maximum]
     impact: low
     manual:
@@ -61,6 +67,7 @@ entries:
   - key: manual.siri.excludedApps
     name: Siri leaves the apps you choose alone
     explanation: Apps you add to this list stay out of Siri, search and suggestions.
+    why: Content from apps like banking or health can otherwise surface in search results on screen.
     presets: [maximum]
     impact: low
     manual:
@@ -74,6 +81,7 @@ entries:
   - key: manual.siri.suggestionNotifications
     name: No suggestion pop-ups from Siri
     explanation: Siri stops sending notifications that suggest things to do based on your habits.
+    why: Suggestions based on your habits can appear where other people see them.
     presets: [maximum]
     impact: low
     manual:
@@ -88,6 +96,7 @@ entries:
   - key: manual.siri.suggestionsWhenSharing
     name: No suggested people when sharing
     explanation: The share sheet stops suggesting people based on who you talk to most.
+    why: The share sheet shows your most frequent contacts to anyone watching your screen.
     presets: [maximum]
     impact: low
     manual:
@@ -102,6 +111,7 @@ entries:
   - key: manual.siri.listening
     name: Siri only listens when you press the button
     explanation: Siri stops listening for its name and only starts when you hold the side button.
+    why: Listening for its name means Siri can start when someone nearby says something similar.
     presets: []
     impact: low
     manual:
@@ -116,6 +126,7 @@ entries:
   - key: restrictions.allowAssistant
     name: Siri is off
     explanation: Siri stops listening and answering.
+    why: Spoken requests are sent to Apple, along with details needed to answer them.
     presets: []
     impact: noticeable
     profile: { key: allowAssistant, value: false }
@@ -123,6 +134,7 @@ entries:
   - key: restrictions.allowSiriAI
     name: Siri without Apple Intelligence
     explanation: Siri stops using Apple Intelligence features.
+    why: Harder requests can be sent to Apple's Private Cloud Compute servers for processing.
     presets: []
     impact: noticeable
     profile: { key: allowSiriAI, value: false }
@@ -130,6 +142,7 @@ entries:
   - key: restrictions.allowWritingTools
     name: Writing Tools are off
     explanation: Apple Intelligence stops offering to rewrite or summarize your text.
+    why: Longer text you rewrite or summarize may be processed on Apple's servers.
     presets: []
     impact: noticeable
     profile: { key: allowWritingTools, value: false }
@@ -137,6 +150,7 @@ entries:
   - key: restrictions.allowGenmoji
     name: Genmoji is off
     explanation: You can't make new Genmoji, and the regular emoji will have to do.
+    why: Apple Intelligence processes the descriptions you type to make Genmoji.
     presets: []
     impact: low
     profile: { key: allowGenmoji, value: false }
@@ -144,6 +158,7 @@ entries:
   - key: restrictions.allowImagePlayground
     name: Image Playground is off
     explanation: You can't create images with Image Playground.
+    why: Prompts and photos of people you pick are used to generate the images.
     presets: []
     impact: low
     profile: { key: allowImagePlayground, value: false }
@@ -151,6 +166,7 @@ entries:
   - key: restrictions.allowImageWand
     name: Image Wand is off
     explanation: Notes can't turn your sketches into images.
+    why: The feature reads your sketch and the surrounding note to decide what to draw.
     presets: []
     impact: low
     profile: { key: allowImageWand, value: false }
@@ -158,6 +174,7 @@ entries:
   - key: restrictions.allowMailSummary
     name: Mail summaries are off
     explanation: Mail stops putting an AI summary above your emails.
+    why: Writing a summary means Apple Intelligence reads the full text of each email.
     presets: []
     impact: low
     profile: { key: allowMailSummary, value: false }
@@ -165,6 +182,7 @@ entries:
   - key: restrictions.allowMailSmartReplies
     name: Mail reply suggestions are off
     explanation: Mail stops suggesting replies, so every "Sounds good" is typed by hand.
+    why: To suggest a reply, Apple Intelligence reads the message you received.
     presets: []
     impact: low
     profile: { key: allowMailSmartReplies, value: false }
@@ -172,6 +190,7 @@ entries:
   - key: restrictions.allowNotesTranscription
     name: Notes doesn't turn recordings into text
     explanation: Audio you record in Notes isn't written out as text.
+    why: A written transcript makes everything said in a recording searchable and easy to copy.
     presets: []
     impact: low
     profile: { key: allowNotesTranscription, value: false }
@@ -179,6 +198,7 @@ entries:
   - key: restrictions.allowNotesTranscriptionSummary
     name: Notes doesn't summarize recordings
     explanation: Notes stops summarizing audio you record.
+    why: Apple Intelligence processes the whole recording to make summaries.
     presets: []
     impact: low
     profile: { key: allowNotesTranscriptionSummary, value: false }
@@ -186,6 +206,7 @@ entries:
   - key: restrictions.allowSafariSummary
     name: Safari summaries are off
     explanation: Safari stops summarizing web pages.
+    why: To make a summary, the contents of the page you're reading must be processed.
     presets: []
     impact: low
     profile: { key: allowSafariSummary, value: false }
@@ -193,6 +214,7 @@ entries:
   - key: restrictions.allowVisualIntelligenceSummary
     name: Visual intelligence doesn't summarize
     explanation: Pointing the camera at text no longer creates a summary of it.
+    why: Text in front of the camera can include letters, bills and other private papers.
     presets: []
     impact: low
     profile: { key: allowVisualIntelligenceSummary, value: false }
@@ -200,6 +222,7 @@ entries:
   - key: restrictions.allowPersonalizedHandwritingResults
     name: No text in your handwriting
     explanation: Your phone stops writing text that imitates your handwriting.
+    why: Text in your handwriting could look like you wrote it.
     presets: []
     impact: low
     profile: { key: allowPersonalizedHandwritingResults, value: false }
@@ -207,6 +230,7 @@ entries:
   - key: manual.search.recentSearches
     name: Search doesn't keep your recent searches
     explanation: Search stops listing what you looked for recently.
+    why: Past searches appear as soon as someone opens Search on your phone.
     presets: [maximum]
     impact: low
     manual:
@@ -218,6 +242,7 @@ entries:
   - key: manual.search.relatedContent
     name: Search shows only what you asked for
     explanation: Search stops adding related content from Apple to your results.
+    why: To show related content, your phone sends what you searched for to Apple.
     presets: [maximum]
     impact: low
     manual:

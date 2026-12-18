@@ -6,6 +6,7 @@ entries:
   - key: manual.protection.lockdownMode
     name: Lockdown Mode
     explanation: Apple's strictest mode switches off features most people rarely use, like some message attachments, to make the phone much harder to get into.
+    why: It guards people who may be personally targeted through messages, links and web pages.
     presets: [maximum]
     impact: noticeable
     appleProtection: true
@@ -23,6 +24,7 @@ entries:
   - key: manual.protection.advancedDataProtection
     name: Advanced Data Protection
     explanation: Locks most of your iCloud data with keys only your devices hold, so not even Apple can read it, once you've set up a way to recover your account.
+    why: Without it, Apple holds keys to your iCloud backups, photos and notes.
     presets: [maximum]
     impact: noticeable
     appleProtection: true
@@ -37,6 +39,7 @@ entries:
   - key: manual.protection.stolenDeviceProtection
     name: Stolen Device Protection
     explanation: Away from places you know, your phone asks for Face ID before big changes, and your passcode alone won't do.
+    why: Someone who learns your passcode can't change your Apple Account password with it alone.
     presets: [enhanced, maximum]
     impact: low
     appleProtection: true
@@ -49,6 +52,7 @@ entries:
   - key: manual.protection.impersonationRiskDetection
     name: Impersonation Risk Detection
     explanation: Before a payment, an app can ask your phone how likely a scam is; the app gets only a risk level, and Apple learns what kind of action it was checking.
+    why: It helps an app notice a payment made while a caller poses as someone you trust.
     presets: [enhanced, maximum]
     impact: none
     appleProtection: true
@@ -62,6 +66,7 @@ entries:
   - key: manual.protection.strongPasscode
     name: A passcode with letters and numbers
     explanation: A passcode made of letters and numbers is far harder to guess than six digits.
+    why: Short number codes are easy to see over a shoulder and quick to guess.
     presets: [maximum]
     impact: noticeable
     appleProtection: true
@@ -74,6 +79,7 @@ entries:
   - key: manual.protection.automaticUpdates
     name: Automatic updates
     explanation: Your phone installs iOS updates and quick security fixes on its own, overnight while it charges.
+    why: Security fixes reach your phone soon after Apple releases them, without you remembering.
     presets: [basic, enhanced, maximum]
     impact: none
     appleProtection: true
@@ -87,6 +93,7 @@ entries:
   - key: manual.protection.findMy
     name: Find My iPhone
     explanation: You can find, lock or erase your phone from another device if you lose it.
+    why: Find My locates a lost phone and keeps anyone else from reusing it.
     presets: [basic, enhanced, maximum]
     impact: none
     appleProtection: true
@@ -101,6 +108,7 @@ entries:
   - key: manual.protection.findMyNetwork
     name: Findable even when off
     explanation: Your phone can still be found when it's switched off or has no connection.
+    why: Find My can locate a lost phone even when it has no connection.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -112,6 +120,7 @@ entries:
   - key: manual.protection.sendLastLocation
     name: Last location before the battery dies
     explanation: Your phone sends Apple its location just before the battery runs out, so you can still find it.
+    why: A flat battery is a common reason a lost phone can't be located.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -123,6 +132,7 @@ entries:
   - key: manual.protection.passcodeSet
     name: A passcode is set
     explanation: Your phone asks for a passcode or Face ID before anyone can open it.
+    why: The passcode is what encrypts the data stored on your phone.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -136,6 +146,7 @@ entries:
   - key: manual.protection.latestIos
     name: The newest iOS
     explanation: Your phone runs the newest version of iOS, which carries Apple's latest security fixes.
+    why: Older versions have security holes Apple has already fixed.
     presets: [basic, enhanced, maximum]
     impact: none
     irreversible: true
@@ -151,6 +162,7 @@ entries:
   - key: manual.protection.twoFactor
     name: Two-step sign-in for your Apple Account
     explanation: New sign-ins to your Apple Account need a code from one of your own devices.
+    why: A password alone then isn't enough for someone else to get into your account.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -162,6 +174,7 @@ entries:
   - key: manual.protection.faceIdAttention
     name: Face ID needs you to look
     explanation: Face ID only unlocks the phone when you're looking at it.
+    why: It keeps the phone from being unlocked with your face while you sleep or look away.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -173,6 +186,7 @@ entries:
   - key: manual.protection.autoLock
     name: Screen locks itself quickly
     explanation: Your screen locks itself after a minute without use.
+    why: A phone left on a table stays open to whoever picks it up until it locks.
     presets: [enhanced, maximum]
     impact: low
     manual:
@@ -184,6 +198,7 @@ entries:
   - key: manual.protection.recoveryContact
     name: A recovery contact
     explanation: Someone you trust can help you get back into your account if you forget your password.
+    why: With Advanced Data Protection on, Apple can't recover your data for you.
     presets: [maximum]
     impact: low
     manual:
@@ -198,6 +213,7 @@ entries:
   - key: manual.protection.securityKeys
     name: Physical security keys
     explanation: Signing in to your Apple Account takes a small physical key you carry, instead of a code sent to your devices.
+    why: A physical key can't be handed over by mistake on a fake sign-in page.
     presets: []
     impact: noticeable
     manual:
@@ -209,6 +225,7 @@ entries:
   - key: manual.protection.eraseAfterFailedAttempts
     name: Erase after ten wrong passcodes
     explanation: Your phone erases itself after ten wrong passcode tries in a row.
+    why: It puts a hard limit on how many guesses anyone gets at your passcode.
     presets: []
     impact: noticeable
     irreversible: true
@@ -222,6 +239,7 @@ entries:
   - key: manual.protection.developerMode
     name: Developer Mode is off
     explanation: Your phone won't run test apps that skip App Store review.
+    why: Developer Mode lets a computer load and run apps on the phone over a cable.
     presets: [basic, enhanced, maximum]
     impact: none
     note: The switch only appears if Developer Mode was ever turned on.
@@ -234,6 +252,7 @@ entries:
   - key: manual.protection.safetyCheck
     name: A look at who you share with
     explanation: Safety Check lists the people and apps that can see your information, so you can stop any you don't expect.
+    why: Anything you shared years ago stays shared until you switch it off.
     presets: [enhanced, maximum]
     impact: none
     manual:
@@ -245,6 +264,7 @@ entries:
   - key: manual.protection.signedInDevices
     name: Only your devices are signed in
     explanation: Old phones and computers you no longer use are signed out of your Apple Account.
+    why: Any device still signed in can receive your sign-in codes and synced data.
     presets: [enhanced, maximum]
     impact: none
     manual:
@@ -256,6 +276,7 @@ entries:
   - key: manual.protection.unknownManagement
     name: Nothing else manages your phone
     explanation: Remove any management you don't recognize, so only you and Phone Shade change your settings.
+    why: Whoever manages a phone can change its settings and, in some cases, route its internet traffic.
     presets: [enhanced, maximum]
     impact: low
     note: A work phone may need its employer's management, so the user decides.
@@ -268,6 +289,7 @@ entries:
   - key: restrictions.forceEncryptedBackup
     name: Computer backups are locked
     explanation: Backups of your phone made on a computer are locked with a password.
+    why: An unlocked backup on a computer can be read by anyone who uses that computer.
     presets: [enhanced, maximum]
     impact: low
     profile: { key: forceEncryptedBackup, value: true }
@@ -275,6 +297,7 @@ entries:
   - key: restrictions.forceAutomaticDateAndTime
     name: The clock sets itself
     explanation: The date and time stay set automatically, which keeps secure connections working.
+    why: A wrong clock can make expired security certificates look valid.
     presets: [enhanced, maximum]
     impact: none
     profile: { key: forceAutomaticDateAndTime, value: true }
@@ -282,6 +305,7 @@ entries:
   - key: restrictions.forceWatchWristDetection
     name: Your watch locks when you take it off
     explanation: A paired Apple Watch locks itself as soon as it leaves your wrist.
+    why: A watch that stays unlocked off your wrist shows messages and can pay with Apple Pay.
     presets: [enhanced, maximum]
     impact: none
     profile: { key: forceWatchWristDetection, value: true }
@@ -289,6 +313,7 @@ entries:
   - key: restrictions.forcePreserveESIMOnErase
     name: Your phone plan survives an erase
     explanation: If the phone is ever erased after too many wrong passcodes, your eSIM stays on it.
+    why: An erase otherwise removes your plan, and you'd need your carrier to get it back.
     presets: [enhanced, maximum]
     impact: none
     profile: { key: forcePreserveESIMOnErase, value: true }
@@ -296,6 +321,7 @@ entries:
   - key: restrictions.allowESIMOutgoingTransfers
     name: Your number stays on this phone
     explanation: Your phone number can't be moved from this phone to a different one.
+    why: Whoever controls your phone number receives your calls and texted sign-in codes.
     presets: []
     impact: noticeable
     profile: { key: allowESIMOutgoingTransfers, value: false }
@@ -303,6 +329,7 @@ entries:
   - key: manual.protection.securityDelayAlways
     name: Stolen Device Protection applies everywhere
     explanation: Stolen Device Protection asks for Face ID and waits before big changes wherever you are, not only away from home.
+    why: Normally the extra checks relax at home and work, where a phone can also go missing.
     presets: [maximum]
     impact: noticeable
     manual:

@@ -31,12 +31,21 @@ const oneSentence = z
   .refine((s) => s.endsWith("."), "ends with a period")
   .refine((s) => !/[.!?]\s+\S/.test(s), "exactly one sentence");
 
+/** Why someone would want it: the gap the setting closes, in one short sentence. */
+const shortReason = z
+  .string()
+  .min(10)
+  .max(110)
+  .refine((s) => s.endsWith("."), "ends with a period")
+  .refine((s) => !/[.!?]\s+\S/.test(s), "exactly one sentence");
+
 const presets = z.array(z.enum(PRESET_IDS)).refine((p) => new Set(p).size === p.length, "no duplicates");
 
 const commonFields = {
   key: z.string().regex(/^[a-z]+(\.[a-zA-Z0-9]+)+$/, "dotted camelCase key"),
   name: settingName,
   explanation: oneSentence,
+  why: shortReason,
   presets,
   impact: z.enum(IMPACTS),
   /** Pro users may switch this single item on or off. */
@@ -207,6 +216,8 @@ export interface CatalogEntry {
   area: string;
   name: string;
   explanation: string;
+  /** What happens without it: the reason to want the setting. */
+  why: string;
   presets: PresetId[];
   impact: Impact;
   customizable: boolean;

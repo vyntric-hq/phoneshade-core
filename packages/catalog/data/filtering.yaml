@@ -7,6 +7,7 @@ entries:
   - key: filter.trackers
     name: Trackers are blocked
     explanation: Hidden services that record what you do in apps and websites are blocked before they load.
+    why: Many apps and sites include outside code that reports your activity to other companies.
     presets: [basic, enhanced, maximum]
     impact: none
     filter: { feature: trackers }
@@ -14,6 +15,7 @@ entries:
   - key: filter.privateLookups
     name: Website lookups stay private
     explanation: Your phone looks up website addresses through Quad9, a privacy nonprofit, over an encrypted connection.
+    why: Your internet provider can normally see the name of every site your phone looks up.
     presets: [basic, enhanced, maximum]
     impact: none
     filter: { feature: encrypted-resolver }
@@ -21,6 +23,7 @@ entries:
   - key: filter.harmfulSites
     name: Known scam sites are blocked
     explanation: Sites known for scams and harmful downloads don't open.
+    why: One mistyped address or bad link is enough to land on a harmful page.
     presets: [basic, enhanced, maximum]
     impact: none
     filter: { feature: malicious }
@@ -28,6 +31,7 @@ entries:
   - key: filter.cryptomining
     name: Hidden crypto mining is blocked
     explanation: Sites that mine cryptocurrency on their visitors' phones don't load, so your battery only works for you.
+    why: Mining code uses your phone's processor and battery to earn money for someone else.
     presets: [basic, enhanced, maximum]
     impact: none
     filter: { feature: cryptomining }
@@ -35,6 +39,7 @@ entries:
   - key: filter.ads
     name: Ads are blocked
     explanation: Ads in apps and on websites are blocked before they load, which leaves the odd blank spot where one used to be.
+    why: Most ads come from networks that also record which pages and apps you use.
     presets: [enhanced, maximum]
     impact: low
     filter: { feature: ads }
@@ -42,6 +47,7 @@ entries:
   - key: filter.appMakers
     name: Apps send fewer reports to their makers
     explanation: Apps can't send detailed usage reports back to the companies that made them.
+    why: Many apps log each screen you open and each button you tap.
     presets: [enhanced, maximum]
     impact: low
     filter: { feature: telemetry }
@@ -49,6 +55,7 @@ entries:
   - key: filter.noBypass
     name: Apps can't go around the blocking
     explanation: Apps can't reach well-known outside lookup services to get around the blocking.
+    why: Some apps use their own lookup settings to skip your filter.
     presets: [enhanced, maximum]
     impact: none
     filter: { feature: resolver-bypass }
@@ -56,6 +63,7 @@ entries:
   - key: filter.socialTrackers
     name: Social media can't follow you elsewhere
     explanation: Facebook, TikTok and similar companies can't follow you into other apps and sites, which can break signing in with them.
+    why: Share buttons and sign-in boxes report your visits even if you never tap them.
     presets: [maximum]
     impact: noticeable
     filter: { feature: social-trackers }
@@ -63,6 +71,7 @@ entries:
   - key: filter.scams
     name: Fake shops and scam sites are blocked
     explanation: Lookalike shops and scam sites that copy real brands don't open.
+    why: Lookalike sites copy real brands to collect card numbers and passwords.
     presets: [maximum]
     impact: low
     filter: { feature: scams }

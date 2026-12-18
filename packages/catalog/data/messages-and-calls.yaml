@@ -5,6 +5,7 @@ entries:
   - key: manual.messages.readReceipts
     name: Read receipts are off
     explanation: People can't see when you've read their messages, so you can reply on your own schedule.
+    why: Read receipts tell the sender the exact time you opened their message.
     presets: [enhanced, maximum]
     impact: low
     manual:
@@ -16,6 +17,7 @@ entries:
   - key: manual.messages.unknownSenders
     name: Messages from strangers wait in a list
     explanation: Texts from people you don't know go to a separate list, without alerts.
+    why: Texts from unknown numbers are a common way scam links arrive.
     presets: [enhanced, maximum]
     impact: low
     manual:
@@ -28,6 +30,7 @@ entries:
   - key: manual.messages.shareNameAndPhoto
     name: Your name and photo go to contacts only
     explanation: Only people in your contacts automatically get your name and photo.
+    why: Your name and photo can otherwise be offered to anyone you message.
     presets: [enhanced, maximum]
     impact: none
     manual:
@@ -39,6 +42,7 @@ entries:
   - key: manual.messages.sharedWithYou
     name: Shared links stay in Messages
     explanation: Links and photos people send you stop turning up in Safari, Photos and other apps.
+    why: A link someone sent you can appear on screen in another app at an awkward moment.
     presets: [maximum]
     impact: low
     manual:
@@ -50,6 +54,7 @@ entries:
   - key: manual.messages.contactKeyVerification
     name: Confirm who you're texting
     explanation: You can check that you're messaging the person you think you are.
+    why: It alerts you if an unexpected device is ever added to a conversation.
     presets: [maximum]
     impact: low
     manual:
@@ -61,6 +66,7 @@ entries:
   - key: manual.messages.keepForOneYear
     name: Old messages are deleted after a year
     explanation: Messages older than a year are deleted from your phone.
+    why: Years of old conversations sit on the phone and in every backup of it.
     presets: []
     impact: noticeable
     irreversible: true
@@ -73,6 +79,7 @@ entries:
   - key: manual.mail.protectActivity
     name: Senders can't tell when you read email
     explanation: Senders can't see when you open their emails or where you are when you do.
+    why: Marketing emails often contain invisible images that report when and where you opened them.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -84,6 +91,7 @@ entries:
   - key: manual.facetime.livePhotos
     name: No Live Photos of you on FaceTime
     explanation: People on a FaceTime call can't take Live Photos of you.
+    why: A Live Photo captures a few seconds of your video and sound from the call.
     presets: [enhanced, maximum]
     impact: none
     manual:
@@ -95,6 +103,7 @@ entries:
   - key: manual.phone.silenceUnknownCallers
     name: Calls from strangers go to voicemail
     explanation: Calls from numbers you don't know go straight to voicemail.
+    why: Answering an unknown number confirms to the caller that your line is active.
     presets: []
     impact: noticeable
     note: Never in a preset, because it can hide calls from a doctor or a delivery.
@@ -107,6 +116,7 @@ entries:
   - key: restrictions.allowCallRecording
     name: Calls can't be recorded
     explanation: Call recording is switched off on this phone.
+    why: Recorded calls are saved in Notes as audio that can be shared later.
     presets: []
     impact: low
     profile: { key: allowCallRecording, value: false }

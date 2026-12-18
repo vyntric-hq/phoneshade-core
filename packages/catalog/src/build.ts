@@ -89,6 +89,7 @@ function toEntry(area: string, src: EntrySource, apple: Map<string, AppleKey>): 
     area,
     name: src.name,
     explanation: src.explanation,
+    why: src.why,
     presets: PRESET_IDS.filter((p) => src.presets.includes(p)),
     impact: src.impact,
     customizable: src.customizable,
@@ -203,7 +204,7 @@ export function validateCatalog(catalog: Catalog, apple: AppleSnapshot): string[
     }
     if (e.quickControl && e.presets.length > 0) problems.push(`${where}: quick controls are never part of a preset`);
 
-    for (const text of [e.name, e.explanation]) {
+    for (const text of [e.name, e.explanation, e.why]) {
       for (const banned of BANNED_USER_WORDS) {
         if (banned.test(text)) problems.push(`${where}: user-facing text uses "${banned.source}"`);
       }

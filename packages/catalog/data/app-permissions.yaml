@@ -6,6 +6,7 @@ entries:
   - key: manual.permissions.contacts
     name: Only the apps you choose see your contacts
     explanation: Apps with full contacts access can read every name, number and address you've saved, so switch off any that don't need them.
+    why: A contact list tells an app who you know, and it includes other people's details.
     presets: [enhanced, maximum]
     impact: low
     manual: { path: [Privacy & Security, Contacts], set: Only apps that need it, undo: Allow the app again, verify: self }
@@ -13,6 +14,7 @@ entries:
   - key: manual.permissions.photos
     name: Only the apps you choose see your photos
     explanation: Most apps only need the photo you're posting, so set them to Limited Access or None and keep the rest of the library to yourself.
+    why: Full access lets an app see every photo, including where and when each was taken.
     presets: [enhanced, maximum]
     impact: low
     manual: { path: [Privacy & Security, Photos], set: Limited Access or None, undo: Full Access, verify: self }
@@ -20,6 +22,7 @@ entries:
   - key: manual.permissions.microphone
     name: Only the apps you choose can listen
     explanation: Switch off the microphone for any app that has no reason to hear you.
+    why: An app with microphone access can record sound whenever it's open.
     presets: [enhanced, maximum]
     impact: low
     manual: { path: [Privacy & Security, Microphone], set: Only apps that need it, undo: Allow the app again, verify: self }
@@ -27,6 +30,7 @@ entries:
   - key: manual.permissions.camera
     name: Only the apps you choose see your camera
     explanation: Switch off the camera for any app you don't take photos, scan codes or make video calls with.
+    why: Camera access lets an app take pictures or video any time it's on screen.
     presets: [enhanced, maximum]
     impact: low
     manual: { path: [Privacy & Security, Camera], set: Only apps that need it, undo: Allow the app again, verify: self }
@@ -34,6 +38,7 @@ entries:
   - key: manual.permissions.bluetooth
     name: Only the apps you choose find nearby devices
     explanation: Apps with Bluetooth access can sense devices around you, so switch off any that don't need it.
+    why: Bluetooth scans can reveal where you are from the devices and beacons around you.
     presets: [enhanced, maximum]
     impact: low
     manual: { path: [Privacy & Security, Bluetooth], set: Only apps that need it, undo: Allow the app again, verify: self }
@@ -41,6 +46,7 @@ entries:
   - key: manual.permissions.localNetwork
     name: Only the apps you choose see your home network
     explanation: Apps with this access can list the devices on your Wi-Fi, so switch off any that don't need it.
+    why: The devices on your Wi-Fi give apps a detailed picture of your home.
     presets: [enhanced, maximum]
     impact: low
     manual: { path: [Privacy & Security, Local Network], set: Only apps that need it, undo: Allow the app again, verify: self }
@@ -48,6 +54,7 @@ entries:
   - key: manual.permissions.calendars
     name: Only the apps you choose see your calendar
     explanation: Switch off calendar access for any app that doesn't need to know where you'll be and who with.
+    why: Calendar entries show your plans, the places you'll be and the people you meet.
     presets: [enhanced, maximum]
     impact: low
     manual: { path: [Privacy & Security, Calendars], set: Only apps that need it, undo: Allow the app again, verify: self }
@@ -55,6 +62,7 @@ entries:
   - key: manual.permissions.reminders
     name: Only the apps you choose see your reminders
     explanation: Switch off reminders access for any app that doesn't manage your to-dos.
+    why: To-do lists often hold private notes, like medicine to take or bills to pay.
     presets: [maximum]
     impact: low
     manual: { path: [Privacy & Security, Reminders], set: Only apps that need it, undo: Allow the app again, verify: self }
@@ -62,6 +70,7 @@ entries:
   - key: manual.permissions.health
     name: Only the apps you choose see your health data
     explanation: Check which apps can read each kind of health data and switch off what they don't need.
+    why: Health records are among the most sensitive things your phone stores.
     presets: [maximum]
     impact: low
     manual: { path: [Privacy & Security, Health], set: Only data each app needs, undo: Allow the data again, verify: self }
@@ -69,6 +78,7 @@ entries:
   - key: manual.permissions.motion
     name: Only the apps you choose see your movement
     explanation: Switch off motion and fitness access for apps that don't track exercise.
+    why: Movement data shows when you walk, drive or sit still through the day.
     presets: [maximum]
     impact: low
     manual: { path: [Privacy & Security, Motion & Fitness], set: Only apps that need it, undo: Allow the app again, verify: self }
@@ -76,6 +86,7 @@ entries:
   - key: manual.permissions.media
     name: Only the apps you choose see your music
     explanation: Switch off access to your music library for apps that don't play music.
+    why: An app with this access can read your whole listening library and playlists.
     presets: [maximum]
     impact: low
     manual: { path: [Privacy & Security, Media & Apple Music], set: Only apps that need it, undo: Allow the app again, verify: self }
@@ -83,6 +94,7 @@ entries:
   - key: manual.permissions.files
     name: Only the apps you choose see your files
     explanation: Switch off access to your files and folders for apps that don't open or save documents.
+    why: Documents often hold things like tax forms, contracts and ID scans.
     presets: [maximum]
     impact: low
     manual: { path: [Privacy & Security, Files & Folders], set: Only apps that need it, undo: Allow the app again, verify: self }
@@ -90,6 +102,7 @@ entries:
   - key: manual.permissions.focus
     name: Only the apps you choose see your Focus
     explanation: Switch off Focus access for apps that don't need to know when you're busy.
+    why: Your Focus status tells an app when you've gone quiet, such as at bedtime.
     presets: [maximum]
     impact: low
     manual: { path: [Privacy & Security, Focus], set: Only apps that need it, undo: Allow the app again, verify: self }
@@ -97,6 +110,7 @@ entries:
   - key: manual.permissions.speechRecognition
     name: Only the apps you choose hear your speech
     explanation: Switch off speech recognition for apps that don't need to turn your voice into text.
+    why: Speech an app sends for recognition can be processed on Apple's servers.
     presets: [maximum]
     impact: low
     manual: { path: [Privacy & Security, Speech Recognition], set: Only apps that need it, undo: Allow the app again, verify: self }
@@ -104,6 +118,7 @@ entries:
   - key: manual.permissions.home
     name: Only the apps you choose see your home devices
     explanation: Switch off access to your smart home for apps that don't control it.
+    why: An app with Home access can see and control your locks, cameras and lights.
     presets: [maximum]
     impact: low
     manual: { path: [Privacy & Security, Home], set: Only apps that need it, undo: Allow the app again, verify: self }
@@ -111,6 +126,7 @@ entries:
   - key: manual.permissions.nearbyInteractions
     name: Only the apps you choose sense nearby phones
     explanation: Switch off nearby interaction for apps that don't need to know how close other devices are.
+    why: Precise distance to nearby devices can show who you're standing next to.
     presets: [maximum]
     impact: low
     manual: { path: [Privacy & Security, Nearby Interactions], set: Only apps that need it, undo: Allow the app again, verify: self }
@@ -118,6 +134,7 @@ entries:
   - key: manual.permissions.research
     name: Only the apps you choose get research data
     explanation: Switch off research sensor and usage data for studies you no longer take part in.
+    why: Research studies can collect detailed sensor readings and records of how you use the phone.
     presets: [maximum]
     impact: low
     manual: { path: [Privacy & Security, Research Sensor & Usage Data], set: Only studies you're in, undo: Allow the study again, verify: self }
@@ -125,6 +142,7 @@ entries:
   - key: manual.permissions.accessories
     name: Only the apps you choose find accessories
     explanation: Switch off accessory access for apps that don't connect to your gadgets.
+    why: Each connected gadget gives an app another source of information about you.
     presets: [maximum]
     impact: low
     manual: { path: [Privacy & Security, Accessories], set: Only apps that need it, undo: Allow the app again, verify: self }
@@ -132,6 +150,7 @@ entries:
   - key: manual.permissions.passkeysForBrowsers
     name: Only the browsers you choose use your passkeys
     explanation: Switch off passkey access for browsers you don't use.
+    why: A browser with this access can use the passkeys that sign you in to accounts.
     presets: [maximum]
     impact: low
     manual: { path: [Privacy & Security, Passkeys Access for Web Browsers], set: Only browsers you use, undo: Allow the browser again, verify: self }

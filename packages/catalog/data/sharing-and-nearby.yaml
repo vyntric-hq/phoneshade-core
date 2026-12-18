@@ -4,6 +4,7 @@ entries:
   - key: restrictions.allowAirDrop
     name: AirDrop is off
     explanation: AirDrop is switched off, so files and photos have to reach you some other way.
+    why: AirDrop makes your phone visible to other Apple devices close by.
     presets: [maximum]
     impact: noticeable
     profile: { key: allowAirDrop, value: false }
@@ -11,6 +12,7 @@ entries:
   - key: restrictions.allowActivityContinuation
     name: Handoff is off
     explanation: What you're doing on your phone stops showing up on your other Apple devices.
+    why: Devices on your account can open the page or message you're in the middle of.
     presets: [maximum]
     impact: noticeable
     profile: { key: allowActivityContinuation, value: false }
@@ -18,6 +20,7 @@ entries:
   - key: restrictions.allowAutoUnlock
     name: Your watch doesn't unlock other devices
     explanation: Your Apple Watch no longer unlocks your Mac or phone for you.
+    why: Whoever wears your unlocked watch near your Mac can get into the Mac too.
     presets: [maximum]
     impact: low
     profile: { key: allowAutoUnlock, value: false }
@@ -25,6 +28,7 @@ entries:
   - key: restrictions.allowProximitySetupToNewDevice
     name: No setup pop-ups from nearby phones
     explanation: Your phone stops offering to set up new devices held near it, including a new iPhone of your own.
+    why: Setting up a new device this way copies your account and settings to it.
     presets: []
     impact: low
     profile: { key: allowProximitySetupToNewDevice, value: false }
@@ -32,6 +36,7 @@ entries:
   - key: restrictions.allowiPhoneMirroring
     name: Your Mac can't show this phone
     explanation: iPhone Mirroring is off, so a Mac can't show or control this phone.
+    why: Mirroring gives a Mac full use of your phone's apps and notifications.
     presets: [maximum]
     impact: low
     profile: { key: allowiPhoneMirroring, value: false }
@@ -39,6 +44,7 @@ entries:
   - key: restrictions.allowiPhoneWidgetsOnMac
     name: Phone widgets stay off your Mac
     explanation: Widgets from this phone don't appear on Macs signed in to your account.
+    why: Widgets can put your phone's calendar, reminders and messages on a Mac's desktop.
     presets: [maximum]
     impact: low
     profile: { key: allowiPhoneWidgetsOnMac, value: false }
@@ -46,6 +52,7 @@ entries:
   - key: restrictions.forceAirPlayOutgoingRequestsPairingPassword
     name: AirPlay asks for a code
     explanation: TVs and speakers you AirPlay to must show a code before they connect.
+    why: A nearby screen with a similar name could otherwise receive what you meant for your own.
     presets: [maximum]
     impact: noticeable
     profile: { key: forceAirPlayOutgoingRequestsPairingPassword, value: true }
@@ -53,6 +60,7 @@ entries:
   - key: restrictions.allowVideoConferencingRemoteControl
     name: FaceTime remote control is off
     explanation: Requests to control your phone during a FaceTime call are switched off, so it only answers to the person holding it.
+    why: Remote control lets the other person on the call tap and type on your phone.
     presets: [enhanced, maximum]
     impact: low
     profile: { key: allowVideoConferencingRemoteControl, value: false }
@@ -60,6 +68,7 @@ entries:
   - key: restrictions.allowRemoteScreenObservation
     name: Classroom screen viewing is off
     explanation: The Classroom app, the one teachers use to see students' screens, can't view yours.
+    why: Screen viewing shows another person everything on your display as you use it.
     presets: [basic, enhanced, maximum]
     impact: none
     profile: { key: allowRemoteScreenObservation, value: false }
@@ -67,6 +76,7 @@ entries:
   - key: manual.sharing.airDropContactsOnly
     name: AirDrop from your contacts only
     explanation: Only people in your contacts can send you files with AirDrop.
+    why: Set to Everyone, AirDrop lets any nearby person send you a file preview.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -78,6 +88,7 @@ entries:
   - key: manual.sharing.bringingDevicesTogether
     name: No sharing by holding phones together
     explanation: Holding your phone near someone else's no longer starts sharing contact details.
+    why: Two phones held close together can start sharing without anyone opening an app.
     presets: [enhanced, maximum]
     impact: low
     manual:
@@ -89,6 +100,7 @@ entries:
   - key: manual.sharing.automaticAirPlay
     name: Your phone doesn't AirPlay on its own
     explanation: Your phone never connects to nearby TVs or speakers by itself.
+    why: Whatever you're playing could show up on a nearby TV you didn't pick.
     presets: [enhanced, maximum]
     impact: none
     manual:
@@ -100,6 +112,7 @@ entries:
   - key: manual.sharing.deviceName
     name: A phone name without your name
     explanation: People nearby see a plain name for your phone instead of your own name.
+    why: Your phone's name is shown to others on AirDrop, hotspots and Wi-Fi networks.
     presets: [enhanced, maximum]
     impact: low
     manual:
@@ -111,6 +124,7 @@ entries:
   - key: manual.sharing.focusStatus
     name: Your Focus stays private
     explanation: Apps and people can't see when you have notifications silenced.
+    why: A silenced phone tells contacts something about what you're doing right now.
     presets: [enhanced, maximum]
     impact: none
     manual:
@@ -122,6 +136,7 @@ entries:
   - key: manual.sharing.journalingDiscovery
     name: Nearby people don't learn you were there
     explanation: Other people's journaling suggestions can't tell you were nearby.
+    why: Nearby phones can record that their owners spent time together.
     presets: [enhanced, maximum]
     impact: none
     manual:
@@ -133,6 +148,7 @@ entries:
   - key: manual.sharing.hotspotPassword
     name: A long hotspot password
     explanation: Your Personal Hotspot uses a long password that's hard to guess.
+    why: Anyone who guesses a short password can use your data and join your network.
     presets: [maximum]
     impact: low
     manual:
@@ -144,6 +160,7 @@ entries:
   - key: manual.sharing.airDropCellular
     name: AirDrop stays off cellular
     explanation: AirDrop stops carrying on over cellular once you walk out of range.
+    why: A transfer over cellular uses your data plan and passes through the internet.
     presets: [enhanced, maximum]
     impact: low
     manual:
@@ -155,6 +172,7 @@ entries:
   - key: manual.sharing.shortcutsICloudSync
     name: Shortcuts don't sync to iCloud
     explanation: Your shortcuts stay on this phone and aren't copied to iCloud.
+    why: Shortcuts can contain addresses, phone numbers and other details you typed in.
     presets: [maximum]
     impact: low
     manual:
@@ -166,6 +184,7 @@ entries:
   - key: manual.sharing.shortcutsPrivateSharing
     name: Shortcuts only come from people you know
     explanation: Your phone stops accepting shortcuts sent privately by other people.
+    why: A shortcut is a small program, and a shared one may do more than it says.
     presets: [maximum]
     impact: low
     manual:
@@ -177,6 +196,7 @@ entries:
   - key: manual.sharing.liveListenRemoteControl
     name: Other devices can't start Live Listen
     explanation: An Apple Watch or other device on your Apple Account can no longer switch on this phone's microphone for Live Listen.
+    why: Live Listen streams what the phone's microphone hears to another device.
     presets: [enhanced, maximum]
     impact: low
     manual:

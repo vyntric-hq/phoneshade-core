@@ -4,6 +4,7 @@ entries:
   - key: manual.games.nearbyPlayers
     name: Nearby players can't find you
     explanation: Game Center stops letting players near you find you and invite you to a game.
+    why: Game Center can use Wi-Fi and Bluetooth to show you to players close by.
     presets: [enhanced, maximum]
     impact: none
     manual:
@@ -15,6 +16,7 @@ entries:
   - key: manual.games.privateActivity
     name: Your game activity stays private
     explanation: Only you can see your Game Center name, friends and achievements.
+    why: Your games and scores can be visible to friends or to everyone who plays.
     presets: [maximum]
     impact: low
     manual:
@@ -26,6 +28,7 @@ entries:
   - key: restrictions.allowAddingGameCenterFriends
     name: No new Game Center friends
     explanation: Nobody can be added as a Game Center friend.
+    why: Friend requests in Game Center can come from people you've never met.
     presets: []
     impact: low
     profile: { key: allowAddingGameCenterFriends, value: false }

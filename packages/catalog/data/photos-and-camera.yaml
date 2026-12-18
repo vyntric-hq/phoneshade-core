@@ -4,6 +4,7 @@ entries:
   - key: manual.photos.lockHiddenAlbums
     name: Hidden photos stay locked
     explanation: Your Hidden and Recently Deleted albums stay locked until Face ID sees you.
+    why: Someone you hand your unlocked phone to could otherwise open those albums.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -18,6 +19,7 @@ entries:
   - key: manual.photos.enhancedVisualSearch
     name: Photos aren't matched against Apple's landmarks
     explanation: Photos stops checking your pictures against Apple's database of places and landmarks.
+    why: To find matches, the phone sends Apple encrypted information taken from your pictures.
     presets: [maximum]
     impact: low
     manual:
@@ -32,6 +34,7 @@ entries:
   - key: restrictions.allowSharedStream
     name: Shared albums are off
     explanation: Shared albums stop working, since Apple can read them even with its strongest iCloud protection on.
+    why: Shared albums can be viewed by everyone invited, and by anyone with a public link.
     presets: [maximum]
     impact: noticeable
     profile: { key: allowSharedStream, value: false }
@@ -39,6 +42,7 @@ entries:
   - key: manual.photos.featuredContent
     name: Photos doesn't pick featured memories
     explanation: Photos stops resurfacing pictures of yours in widgets and search, so no surprise throwbacks.
+    why: Old pictures can appear in widgets where people next to you can see them.
     presets: [maximum]
     impact: low
     manual:
@@ -50,6 +54,7 @@ entries:
   - key: manual.photos.recentlyViewedShared
     name: Photos doesn't list what you just viewed
     explanation: Photos stops keeping a list of pictures you recently viewed or shared.
+    why: Anyone you hand the phone to can see which pictures you looked at last.
     presets: [maximum]
     impact: low
     manual:
@@ -64,6 +69,7 @@ entries:
   - key: manual.camera.scanQRCodes
     name: The camera doesn't read QR codes
     explanation: The camera stops opening links from QR codes it sees.
+    why: Printed QR codes can be covered with stickers that lead to a different site.
     presets: []
     impact: noticeable
     manual:

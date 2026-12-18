@@ -279,6 +279,9 @@ public struct CatalogEntry: Codable, Sendable, Equatable, Identifiable {
     public let name: String
     /// One plain sentence for the person.
     public let explanation: String
+    /// Why someone would want it: what happens without the setting. Absent in catalogs from
+    /// before it was added.
+    public let why: String?
     public let presets: [Preset]
     public let impact: Impact
     public let customizable: Bool
@@ -303,7 +306,7 @@ public struct CatalogEntry: Codable, Sendable, Equatable, Identifiable {
         guard case .manual(let step) = enforcement else { return self }
         guard step.ios?.contains(major) ?? true else { return nil }
         return CatalogEntry(
-            key: key, area: area, name: name, explanation: explanation, presets: presets, impact: impact,
+            key: key, area: area, name: name, explanation: explanation, why: why, presets: presets, impact: impact,
             customizable: customizable, appleProtection: appleProtection, irreversible: irreversible,
             quickControl: quickControl, needsSupervision: needsSupervision,
             enforcement: .manual(step.forIOS(major: major)), reversal: reversal.forIOS(major: major))

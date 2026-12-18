@@ -21,6 +21,7 @@ function entry(overrides: Partial<EntrySource> & Record<string, unknown>): Entry
     key: "manual.example.one",
     name: "An example setting",
     explanation: "This is what the setting does for you.",
+    why: "This is why you would want it.",
     presets: ["maximum"],
     impact: "none",
     customizable: true,
@@ -44,6 +45,7 @@ function sources(extra: EntrySource[] = [], opts: { exclusions?: typeof exclusio
       key: "restrictions.forceLimitAdTracking",
       name: "Apps can't ask to track you",
       explanation: "Apps can no longer ask to follow you across other apps.",
+      why: "This is why you would want it.",
       presets: ["basic", "enhanced", "maximum"],
       impact: "none",
       customizable: true,
@@ -55,6 +57,7 @@ function sources(extra: EntrySource[] = [], opts: { exclusions?: typeof exclusio
       key: "restrictions.allowAirDrop",
       name: "AirDrop is off",
       explanation: "Nobody nearby can send you files.",
+      why: "This is why you would want it.",
       presets: ["maximum"],
       impact: "noticeable",
       customizable: true,
@@ -66,6 +69,7 @@ function sources(extra: EntrySource[] = [], opts: { exclusions?: typeof exclusio
       key: "restrictions.safariAcceptCookies",
       name: "Safari keeps fewer cookies",
       explanation: "Safari only keeps cookies from sites you visit.",
+      why: "This is why you would want it.",
       presets: [],
       impact: "low",
       customizable: true,
@@ -121,6 +125,7 @@ describe("validateCatalog", () => {
       key: "restrictions.allowChat",
       name: "Messages is off",
       explanation: "Messages stops working.",
+      why: "This is why you would want it.",
       presets: ["maximum"],
       impact: "noticeable",
       customizable: true,
@@ -152,6 +157,11 @@ describe("validateCatalog", () => {
 
   it("requires every Apple key to be in the catalog or excluded with a reason", () => {
     expect(problems([], { exclusions: [] })).toContainEqual(expect.stringContaining("allowChat is neither in the catalog nor excluded"));
+  });
+
+  it("holds the reason for a setting to the same voice rules, and carries it into the catalog", () => {
+    expect(problems([entry({ key: "manual.x.y", why: "A profile can change this." })])).toEqual(expect.arrayContaining([expect.stringContaining("profiles?")]));
+    expect(problems([entry({ key: "manual.x.y" })])).toEqual([]);
   });
 
   it("enforces the brand voice in user-facing text", () => {

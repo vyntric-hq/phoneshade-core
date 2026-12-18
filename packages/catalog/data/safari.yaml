@@ -4,6 +4,7 @@ entries:
   - key: restrictions.safariForceFraudWarning
     name: Safari warns about fake websites
     explanation: Safari shows a warning before opening a site known for tricking people into giving away passwords.
+    why: Fake sign-in pages copy real ones closely enough to fool careful people.
     presets: [basic, enhanced, maximum]
     impact: none
     profile: { key: safariForceFraudWarning, value: true }
@@ -11,6 +12,7 @@ entries:
   - key: restrictions.safariAllowPopups
     name: Safari blocks pop-ups
     explanation: Pop-up windows don't open on their own, and you're unlikely to miss them.
+    why: Pop-ups are often used for ads and for misleading warnings.
     presets: [enhanced, maximum]
     impact: low
     profile: { key: safariAllowPopups, value: false }
@@ -18,6 +20,7 @@ entries:
   - key: restrictions.safariAcceptCookies
     name: Safari keeps fewer cookies
     explanation: Only websites you actually visit can store cookies, not the companies behind their ads.
+    why: Ad companies use cookies to recognize you on every site that shows their ads.
     presets: [enhanced, maximum]
     impact: low
     note: "Apple's values: 0 never, 1 current website only, 1.5 websites visited, 2 always."
@@ -26,6 +29,7 @@ entries:
   - key: restrictions.safariAllowJavaScript
     name: Websites can't run code
     explanation: Websites can't run code in Safari, which stops most tracking and breaks many sites.
+    why: Code on a web page can record your taps, scrolling and details about your phone.
     presets: []
     impact: noticeable
     profile: { key: safariAllowJavaScript, value: false }
@@ -33,6 +37,7 @@ entries:
   - key: restrictions.safariAllowAutoFill
     name: Safari doesn't fill in forms
     explanation: Safari stops filling in passwords, addresses and card numbers for you.
+    why: Saved details can be filled into a page with one tap by whoever holds the phone.
     presets: []
     impact: noticeable
     profile: { key: safariAllowAutoFill, value: false }
@@ -40,6 +45,7 @@ entries:
   - key: manual.safari.crossSiteTracking
     name: Safari stops cross-site tracking
     explanation: Companies can't follow you from one website to the next in Safari.
+    why: Advertisers work out your interests from the list of sites you visit.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -51,6 +57,7 @@ entries:
   - key: manual.safari.hideIpAddress
     name: Safari hides your internet address
     explanation: Trackers can't see your internet address, and with iCloud+ websites can't either.
+    why: Sites and trackers use your internet address to recognize you between visits.
     presets: [enhanced, maximum]
     impact: low
     manual:
@@ -62,6 +69,7 @@ entries:
   - key: manual.safari.adMeasurement
     name: Safari doesn't report ad clicks
     explanation: Safari stops telling advertisers which of their ads you clicked, even in its private form.
+    why: Ad measurement reports that an ad led to a purchase or sign-up.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -73,6 +81,7 @@ entries:
   - key: manual.safari.applePayCheck
     name: Websites can't check for Apple Pay
     explanation: Websites can't ask whether you have Apple Pay set up.
+    why: Whether Apple Pay is set up is one more detail sites can use to recognize you.
     presets: [enhanced, maximum]
     impact: low
     manual:
@@ -84,6 +93,7 @@ entries:
   - key: manual.safari.fingerprinting
     name: Safari strips tracking in every tab
     explanation: Safari removes tracking codes from links and hides details that make your phone easy to recognize, in every tab.
+    why: Screen size, fonts and similar details combine into a signature that identifies your phone.
     presets: [enhanced, maximum]
     impact: low
     manual:
@@ -96,6 +106,7 @@ entries:
   - key: manual.safari.lockPrivateTabs
     name: Private tabs stay locked
     explanation: Your private tabs stay locked until Face ID sees you.
+    why: Open private tabs are otherwise visible to anyone using your unlocked phone.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -107,6 +118,7 @@ entries:
   - key: manual.safari.searchEngine
     name: A search engine that doesn't track you
     explanation: Your searches go to DuckDuckGo, which doesn't keep a record of who searched for what.
+    why: Many search engines save your searches and use them to target ads.
     presets: [maximum]
     impact: noticeable
     manual:
@@ -119,6 +131,7 @@ entries:
   - key: manual.safari.searchSuggestions
     name: Typing isn't sent before you search
     explanation: What you type in the address bar isn't sent to the search engine until you press Go.
+    why: Each letter you type is otherwise sent to the search engine as you go.
     presets: [enhanced, maximum]
     impact: low
     manual:
@@ -130,6 +143,7 @@ entries:
   - key: manual.safari.safariSuggestions
     name: Typing isn't sent to Apple
     explanation: Safari stops sending what you type to Apple to suggest websites.
+    why: Half-typed addresses and searches can reveal more than the page you end up on.
     presets: [enhanced, maximum]
     impact: low
     manual:
@@ -141,6 +155,7 @@ entries:
   - key: manual.safari.preloadTopHit
     name: Safari doesn't load pages early
     explanation: Safari doesn't load the top search result until you tap it.
+    why: Preloading contacts a website you may never have meant to visit.
     presets: [enhanced, maximum]
     impact: none
     manual:
@@ -152,6 +167,7 @@ entries:
   - key: manual.safari.notSecureWarning
     name: Warnings on unprotected pages
     explanation: Safari warns you before you type into a page that isn't encrypted.
+    why: Anything typed into an unencrypted page can be read by others on the same network.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -163,6 +179,7 @@ entries:
   - key: manual.safari.cameraAsk
     name: Websites ask before using the camera
     explanation: No website can use your camera without asking you first.
+    why: A site set to Allow can turn on the camera whenever you visit it.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -174,6 +191,7 @@ entries:
   - key: manual.safari.microphoneAsk
     name: Websites ask before using the microphone
     explanation: No website can use your microphone without asking you first.
+    why: A site set to Allow can start listening as soon as its page opens.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -185,6 +203,7 @@ entries:
   - key: manual.safari.locationAsk
     name: Websites ask before using your location
     explanation: No website can see your location without asking you first.
+    why: A site set to Allow learns where you are every time you load it.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -196,6 +215,7 @@ entries:
   - key: manual.safari.blockAllCookies
     name: Safari blocks all cookies
     explanation: No website can store cookies, which also signs you out of most sites.
+    why: Cookies are how websites remember and recognize you between visits.
     presets: []
     impact: noticeable
     manual:
@@ -207,6 +227,7 @@ entries:
   - key: manual.safari.quickWebsiteSearch
     name: Safari doesn't search inside sites for you
     explanation: Safari stops sending what you type to a website before you choose to search it.
+    why: Typing a site's name followed by a search can send the words straight to that site.
     presets: [maximum]
     impact: low
     manual:
@@ -218,6 +239,7 @@ entries:
   - key: manual.safari.highlights
     name: Safari Highlights are off
     explanation: Safari stops reading pages to pull out summaries, places and people for you.
+    why: Highlights works by analyzing the content of pages you open.
     presets: [maximum]
     impact: low
     manual:

@@ -4,6 +4,7 @@ entries:
   - key: restrictions.forceLimitAdTracking
     name: Apps can't ask to track you
     explanation: Apps can no longer ask to follow what you do across other apps and websites.
+    why: Apps use tracking to follow what you do across other companies' apps and sites.
     presets: [basic, enhanced, maximum]
     impact: none
     profile: { key: forceLimitAdTracking, value: true }
@@ -11,6 +12,7 @@ entries:
   - key: restrictions.allowApplePersonalizedAdvertising
     name: Apple's ads aren't personalized
     explanation: Ads in the App Store, Apple News and Stocks stop using what Apple knows about you.
+    why: Apple groups you with similar people using your account details, downloads and purchases.
     presets: [basic, enhanced, maximum]
     impact: none
     profile: { key: allowApplePersonalizedAdvertising, value: false }
@@ -18,6 +20,7 @@ entries:
   - key: manual.tracking.appPrivacyReport
     name: A record of what apps do
     explanation: Your phone keeps a private record of which apps used your data and which websites they contacted.
+    why: Without the record, you can't see how often apps use your location, camera or microphone.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -29,6 +32,7 @@ entries:
   - key: manual.tracking.personalizedRecommendations
     name: Apple's stores stop personalizing
     explanation: The App Store and other Apple stores stop using your downloads and purchases to choose what to show you.
+    why: Recommendations on screen can reveal your past purchases to people nearby.
     presets: [maximum]
     impact: low
     manual:
@@ -40,6 +44,7 @@ entries:
   - key: manual.tracking.intelligenceReport
     name: A record of Apple Intelligence requests
     explanation: Your phone keeps a list of requests sent to Apple's private servers, so you can see exactly what left the phone.
+    why: The report shows which Apple Intelligence requests are processed off your phone.
     presets: [maximum]
     impact: none
     manual:

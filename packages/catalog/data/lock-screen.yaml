@@ -4,6 +4,7 @@ entries:
   - key: restrictions.allowLockScreenTodayView
     name: Widgets stay hidden until you unlock
     explanation: Your widgets and Today view only show after you unlock the phone.
+    why: Widgets can show calendar events, reminders and messages to anyone holding the phone.
     presets: [enhanced, maximum]
     impact: low
     profile: { key: allowLockScreenTodayView, value: false }
@@ -11,6 +12,7 @@ entries:
   - key: restrictions.allowPassbookWhileLocked
     name: Wallet alerts wait for an unlock
     explanation: Passes in Wallet, like tickets and boarding passes, don't pop up on the Lock Screen until you unlock the phone.
+    why: Tickets and boarding passes on a locked screen show your name and travel plans.
     presets: [enhanced, maximum]
     impact: low
     profile: { key: allowPassbookWhileLocked, value: false }
@@ -18,6 +20,7 @@ entries:
   - key: restrictions.allowLockScreenNotificationsView
     name: Older alerts stay hidden until you unlock
     explanation: Your list of past notifications only shows after you unlock the phone.
+    why: Anyone who picks up your locked phone can scroll back through earlier notifications.
     presets: [maximum]
     impact: noticeable
     profile: { key: allowLockScreenNotificationsView, value: false }
@@ -25,6 +28,7 @@ entries:
   - key: restrictions.allowLockScreenControlCenter
     name: Control Center needs an unlock
     explanation: Control Center only opens once the phone is unlocked, so Wi-Fi, airplane mode and the rest wait for you.
+    why: Someone holding your locked phone can turn on airplane mode, which hides it from Find My.
     presets: [maximum]
     impact: noticeable
     profile: { key: allowLockScreenControlCenter, value: false }
@@ -32,6 +36,7 @@ entries:
   - key: restrictions.allowAssistantWhileLocked
     name: Siri waits until you unlock
     explanation: Siri only answers after you unlock the phone, and Emergency SOS with the buttons still works.
+    why: From a locked phone, Siri can place calls and send messages for whoever asks.
     presets: []
     impact: low
     note: Kept out of every preset because some people call for help through Siri on a locked phone.
@@ -40,6 +45,7 @@ entries:
   - key: manual.lockScreen.previews
     name: Message text hides until you unlock
     explanation: Notifications on the Lock Screen show who wrote, not what they wrote, until you unlock.
+    why: Message text on a locked screen can include sign-in codes and private conversations.
     presets: [enhanced, maximum]
     impact: low
     manual:
@@ -51,6 +57,7 @@ entries:
   - key: manual.lockScreen.replyWithMessage
     name: Replies need an unlock
     explanation: Replying to a message from the Lock Screen takes an unlock first.
+    why: Otherwise a reply can be sent in your name from a phone that's still locked.
     presets: [maximum]
     impact: low
     manual:
@@ -62,6 +69,7 @@ entries:
   - key: manual.lockScreen.homeControl
     name: Home controls need an unlock
     explanation: Your smart lights, locks and cameras only respond once the phone is unlocked.
+    why: Anyone holding your locked phone could otherwise control lights and other home devices.
     presets: [enhanced, maximum]
     impact: low
     manual:
@@ -73,6 +81,7 @@ entries:
   - key: manual.lockScreen.accessories
     name: Cables wait for an unlock
     explanation: Accessories can't connect to a phone that has been locked for more than an hour.
+    why: Data can travel over a charging cable as well as power.
     presets: [basic, enhanced, maximum]
     impact: none
     manual:
@@ -85,6 +94,7 @@ entries:
   - key: manual.lockScreen.wiredAccessories
     name: New accessories ask before they connect
     explanation: Your phone asks before a cable or accessory it hasn't seen before can connect.
+    why: A borrowed cable or public charger may transfer data as well as power.
     presets: [enhanced, maximum]
     impact: low
     manual:
@@ -97,6 +107,7 @@ entries:
   - key: manual.lockScreen.screenSharingNotifications
     name: Alerts stay hidden while you share your screen
     explanation: Notifications stop appearing while other people can see your screen.
+    why: A message arriving mid-call would be seen by everyone watching your screen.
     presets: [enhanced, maximum]
     impact: low
     manual:
@@ -108,6 +119,7 @@ entries:
   - key: manual.lockScreen.standBy
     name: StandBy is off
     explanation: Your phone stops turning into a bedside clock with photos and widgets while it charges on its side.
+    why: A charging phone on its side shows photos, widgets and alerts to the whole room.
     presets: []
     impact: noticeable
     manual:
