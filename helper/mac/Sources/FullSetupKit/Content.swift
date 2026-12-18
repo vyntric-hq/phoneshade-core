@@ -133,16 +133,16 @@ public struct Content: Equatable, Sendable {
     /// The same reminders in one line, for the ending where advanced protection didn't stay on.
     static func stillOff(_ off: Screen.SwitchBackOn?) -> String {
         guard let off else {
-            return "Find My is off for now, and Wallet cards and Face ID need adding again. Switch Find My back on in **Settings › your name › Find My**, then Stolen Device Protection, if you use it, once Face ID is set up."
+            return "Find My is off for now. Add your Wallet cards and Face ID again. Switch Find My back on in **Settings › your name › Find My**. Once Face ID is set up, switch Stolen Device Protection back on if you use it."
         }
-        var line = "Wallet cards and Face ID need adding again."
+        var line = "Add your Wallet cards and Face ID again."
         if off.findMy { line += " Switch Find My back on in **Settings › your name › Find My**." }
         if off.stolenDeviceProtection {
             line += " Once Face ID is set up, switch Stolen Device Protection back on in **Settings › Face ID & Passcode**."
         } else if off.findMy {
             line += " If you switched Stolen Device Protection off, switch it back on once Face ID is set up."
         }
-        if off.lockdownMode { line += " Lockdown Mode can go back on too, in **Settings › Privacy & Security**." }
+        if off.lockdownMode { line += " Switch Lockdown Mode back on too, in **Settings › Privacy & Security**." }
         // Switched off in Phone Shade on the iPhone, which kept the list. It only asks for
         // them back by itself once advanced protection is on, so here the person asks it.
         if !off.stolenDeviceProtection && !off.lockdownMode {
@@ -194,7 +194,7 @@ public struct Content: Equatable, Sendable {
             switch blocker {
             case .managedBySomeoneElse(let name):
                 title = name.isEmpty ? "Someone else manages this iPhone" : "\(name) manages this iPhone"
-                paragraphs = ["So Phone Shade leaves it exactly as it is. Advanced protection is for an iPhone that’s all yours."]
+                paragraphs = ["So Phone Shade leaves it exactly as it is. Advanced protection is for an iPhone nobody else manages."]
                 primary = Button(label: "Quit", action: .quit)
             case .needsUpdate:
                 title = "Your iPhone needs an update first"
@@ -221,14 +221,14 @@ public struct Content: Equatable, Sendable {
                 } else {
                     paragraphs = [
                         "An iPhone can’t be erased while Find My is on. In Phone Shade on your iPhone, **Advanced protection › Get this iPhone ready** takes you to it. Or go to **Settings › your name › Find My › Find My iPhone** yourself and switch it off.",
-                        "If it won’t switch off, Stolen Device Protection is on after all. Switch that off first, in **Settings › Face ID & Passcode › Stolen Device Protection**. Your iPhone may make you wait an hour before it lets you.",
+                        "If it won’t switch off, Stolen Device Protection is on after all. Switch that off first, in **Settings › Face ID & Passcode › Stolen Device Protection**. Your iPhone may start a one-hour **Security Delay** before it lets you.",
                         "Phone Shade asks you to switch Find My back on at the end.",
                     ]
                     notes = ["Can’t open **Face ID & Passcode** or your name in Settings? Screen Time has them locked. In **Settings › Screen Time › Content & Privacy Restrictions**, allow changes to the passcode and to accounts. Set them back when setup has finished."]
                 }
             case .findMyCannotBeChecked:
                 title = "Is Find My switched off?"
-                paragraphs = ["We can’t tell from here. On your iPhone, look in **Settings › your name › Find My › Find My iPhone** and switch it off if it’s on.", "If it won’t switch off, switch off **Settings › Face ID & Passcode › Stolen Device Protection** first. Your iPhone may make you wait an hour for that."]
+                paragraphs = ["We can’t tell from here. On your iPhone, look in **Settings › your name › Find My › Find My iPhone** and switch it off if it’s on.", "If it won’t switch off, switch off **Settings › Face ID & Passcode › Stolen Device Protection** first. Your iPhone may start a one-hour **Security Delay** for that."]
                 notes = ["Can’t open **Face ID & Passcode** or your name in Settings? Screen Time has them locked. In **Settings › Screen Time › Content & Privacy Restrictions**, allow changes to the passcode and to accounts. Set them back when setup has finished."]
                 primary = Button(label: "It’s off", action: .findMyIsOff)
             case .batteryLow:
@@ -241,43 +241,43 @@ public struct Content: Equatable, Sendable {
                 secondary = Button(label: "Keep the backup on this Mac instead", action: .keepCopyOnThisMac)
             case .macStorageLow(let gigabytes):
                 title = "This Mac is short on space"
-                paragraphs = ["To hold a backup of your iPhone it needs about \(gigabytes) GB more. Free some up, then check again."]
+                paragraphs = ["A backup of your iPhone needs about \(gigabytes) GB more space on this Mac. Free some up, then check again."]
             }
 
         case .welcome:
             title = "Phone Shade Advanced Protection"
             paragraphs = [
-                "Apple keeps 40 of its strongest privacy settings for iPhones that are set up for a mobile device management server directly after a clean iOS install. Advanced protection handles this for you.",
-                "It’s made for people with more riding on their iPhone than most: confidential work, privacy focus, or a life in the public eye. Some of what you get:",
+                "Apple only allows 40 of its strongest privacy settings on iPhones that are linked to a mobile device management server directly after a clean iOS install. Advanced protection handles this for you.",
+                "It’s made for people with confidential work, a focus on privacy, or a life in the public eye. Some of what you get:",
             ]
             points = [
-                "**Only App Store apps.** Every app has been through Apple’s review. Tampered apps usually come from a link or a website, and those can’t be installed.",
-                "**Your passwords stay put.** They can’t be shared to another device, and Face ID confirms it’s you before one is filled in.",
-                "**No remote control.** It’s off on FaceTime calls and from a Mac. A caller who asks to take over your screen “to help” has nothing to ask for.",
-                "**Phone Shade does more for you.** It switches Bluetooth off when you’re not using it, so beacons in shops can’t pick up your iPhone. You can also turn Apple’s AI features off one by one.",
+                "**Only App Store apps.** Every app on your iPhone has been through Apple’s review.",
+                "**Passwords stay on your iPhone.** They can’t be shared to another device, and Face ID confirms it’s you before one is filled in.",
+                "**No remote control.** It’s off on FaceTime calls and from a Mac.",
+                "**More settings.** Turn Apple’s AI features off one by one. Have Bluetooth switch off when you’re not using it.",
             ]
             notes = ["Your level decides how many of these are on. Maximum uses the most. [See all 40 settings](https://phoneshade.app/advanced-protection) and what each one does."]
             primary = Button(label: "See how it works", action: .showPlan)
             secondary = Button(label: "Not now", action: .quit)
 
         case .plan(let copy):
-            title = "Your iPhone comes back the way you left it"
+            title = "Your photos, messages and apps come back"
             paragraphs = ["Same photos, messages and apps, now with privacy settings a standard Phone Shade setup can’t switch on. We’ll set it up for you from this app, in four steps."]
             steps = [
                 copy == .thisMac
                     ? "**Back up.** We make a complete backup of your iPhone on this Mac."
                     : "**Back up.** Your iPhone makes a fresh iCloud backup, and we confirm it’s there.",
-                "**Protect.** We erase your iPhone and, as it restarts, prepare it for Phone Shade’s mobile device management server.",
+                "**Protect.** We erase your iPhone and, as it restarts, link it to Phone Shade’s mobile device management server.",
                 copy == .thisMac
                     ? "**Restore.** Your photos, messages, apps and settings come back."
-                    : "**Restore.** You pick that backup on your iPhone and everything comes back.",
+                    : "**Restore.** You pick that backup on your iPhone, and what’s in it comes back.",
                 "**Finish.** Open Phone Shade on your iPhone and the new protections switch on.",
             ]
             cautions = Cautions(heading: "Worth knowing before you start", items: [
                 "**Apple Wallet and Face ID** need setting up again afterwards.",
                 "**Some banking apps** ask you to sign in again.",
                 "**Find My, Stolen Device Protection and Lockdown Mode** have to be off during the setup. Phone Shade on your iPhone takes you through it.",
-                "**Have a cable and some time.** Your iPhone stays plugged into this Mac throughout. Most of it runs without you.",
+                "**Connect your iPhone with a cable.** Keep it plugged in. Most of the setup runs without you.",
             ] + [
                 "**We ask once more** before anything is erased.",
             ])
@@ -299,7 +299,7 @@ public struct Content: Equatable, Sendable {
             switch need {
             case .choose:
                 title = "Pick a password for the backup"
-                paragraphs = ["With a password, the backup can include your saved passwords and Health data. You’ll need it again in the next steps, so make it one you’ll remember."]
+                paragraphs = ["With a password, the backup can include your saved passwords and Health data. You’ll need it again in the next steps, so make it something you’ll remember."]
                 notes = ["Your iPhone asks for its passcode to allow this."]
                 field = .newPassword
                 stage = .backUp
@@ -335,12 +335,12 @@ public struct Content: Equatable, Sendable {
             switch work {
             case .checking:
                 title = "Checking your iPhone"
-                doing = ["Reading your iPhone’s settings", "Looking at Find My", "Checking the battery", "Making sure there’s room for a backup"]
+                doing = ["Reading your iPhone’s settings", "Checking Find My", "Checking the battery", "Making sure there’s room for a backup"]
             case .copying:
                 title = "Backing up your iPhone"
                 paragraphs = ["Keep it plugged in and your Mac open. You can use your Mac for other things while this runs."]
                 notes = [Self.stopAnyTime]
-                doing = ["Asking your iPhone to start the backup", "Your iPhone is getting its files ready", "Working out what’s changed since last time", "This part can take a few minutes", "The bar appears once files start moving"]
+                doing = ["Asking your iPhone to start the backup", "Your iPhone is getting its files ready", "Checking what’s changed since the last backup", "This part can take a few minutes", "The progress bar appears when the backup starts"]
                 stage = .backUp
                 shade = 0.3
             case .erasing:
@@ -352,7 +352,7 @@ public struct Content: Equatable, Sendable {
             case .settingUp:
                 title = "Adding Phone Shade’s protections"
                 paragraphs = ["This part is quick. Keep it plugged in."]
-                doing = ["Activating your iPhone", "Preparing it for mobile device management", "Tidying up after ourselves"]
+                doing = ["Activating your iPhone", "Linking it to mobile device management", "Tidying up after ourselves"]
                 stage = .protect
                 shade = 0.65
             case .puttingBack:
@@ -361,22 +361,22 @@ public struct Content: Equatable, Sendable {
                     "Most restores take 10 to 30 minutes. Keep it plugged in and your Mac open.",
                     "For the first few minutes there’s no bar here. Your iPhone says **Restore in Progress** the whole time, and that’s how you know it’s working.",
                 ]
-                doing = ["Your iPhone is getting ready", "It says Restore in Progress on its screen", "No bar yet. That’s normal for a few minutes", "The bar appears once files start moving"]
+                doing = ["Your iPhone is getting ready", "It says Restore in Progress on its screen", "No bar yet. That’s normal for a few minutes", "The progress bar appears when the backup starts"]
                 stage = .restore
                 shade = 0.8
             case .restarting:
                 title = "Your iPhone is restarting"
                 paragraphs = [
-                    "Everything is back on it. Now it shows the Apple logo and a bar while it puts things in place.",
+                    "Everything is back on your iPhone. It shows the Apple logo and a progress bar while it finishes.",
                     "That takes around 10 minutes. Keep it plugged in and your Mac open, and leave its setup screens alone until we say so.",
                 ]
-                doing = ["Your iPhone shows the Apple logo and a bar", "It’s putting your things in place", "We’ll carry on when it’s back", "Nothing for you to do yet"]
+                doing = ["Your iPhone shows the Apple logo and a bar", "It’s finishing the restore", "We’ll carry on when it’s back", "Nothing for you to do yet"]
                 stage = .restore
                 shade = 0.85
             case .finishing:
                 title = "Checking everything is in place"
                 paragraphs = ["Keep it plugged in a moment longer, and leave its setup screens alone."]
-                doing = ["Reading your iPhone’s settings back", "Making sure advanced protection is on", "Nearly there"]
+                doing = ["Checking your iPhone’s settings", "Making sure advanced protection is on", "Nearly there"]
                 stage = .finish
                 shade = 0.9
             }
@@ -389,7 +389,7 @@ public struct Content: Equatable, Sendable {
                 "Tap **iCloud**, then **iCloud Backup**.",
                 "Tap **Back Up Now**.",
             ]
-            waitingFor = "We’re watching for the backup, and carry on when it’s done."
+            waitingFor = "We’ll carry on when the backup is done."
             notes = [Self.stopAnyTime]
             progress = .waiting
             secondary = Button(label: "Keep the backup on this Mac instead", action: .keepCopyOnThisMac)
@@ -425,7 +425,7 @@ public struct Content: Equatable, Sendable {
 
         case .signInOnPhone:
             title = "Sign in on your iPhone"
-            paragraphs = ["It’s asking for your Apple Account password. Type it in there, then come back here."]
+            paragraphs = ["Your iPhone is asking for your Apple Account password. Type it in on your iPhone, then come back here."]
             primary = Button(label: "Continue", action: .tryAgain)
             stage = .protect
             shade = 0.6
@@ -454,7 +454,7 @@ public struct Content: Equatable, Sendable {
                 title = "Your iPhone wasn’t erased"
                 paragraphs = ["Nothing has changed. Unlock it and try again."]
             case .copyIsSafe(let copy):
-                title = "That stopped partway"
+                title = "The setup stopped partway"
                 paragraphs = [
                     copy == .thisMac ? "Your things are safe in the backup on this Mac." : "Your things are safe in your iCloud backup.",
                     "Keep your iPhone plugged in and try again. Setup picks up where it stopped.",
@@ -471,7 +471,7 @@ public struct Content: Equatable, Sendable {
                 // Said here, where they are needed, and not left to be remembered from earlier.
                 steps = Self.leftToDo(switchBackOn)
                 let count = ["Three", "Four", "Five"][steps.count - 3]
-                paragraphs = ["That was the big one, and your iPhone took it well. \(count) things left to do, all on your iPhone."]
+                paragraphs = ["That was the big part. \(count) things left to do, all on your iPhone."]
                 stage = .finish
                 shade = 1
             case .alreadyOn:
@@ -496,14 +496,14 @@ public struct Content: Equatable, Sendable {
             primary = Button(label: "Quit", action: .quit)
             switch stop {
             case .commandMissing:
-                title = "Phone Shade Setup needs downloading again"
+                title = "Phone Shade Setup needs to be downloaded again"
                 paragraphs = ["Part of it is missing. Get a fresh copy from phoneshade.app."]
             case .alreadyRunning:
                 title = "Phone Shade Setup is already open"
                 paragraphs = ["Carry on in the other window."]
             case .failed:
                 title = "Something went wrong on this Mac"
-                paragraphs = ["Quit Phone Shade Setup and open it again. It picks up where it left off."]
+                paragraphs = ["Quit Phone Shade Setup and open it again. We’ll pick up where we left off."]
             }
         }
     }
@@ -515,7 +515,7 @@ public struct Content: Equatable, Sendable {
 /// safe.
 public struct CloseQuestion: Equatable, Sendable {
     public var title = "Close Phone Shade Setup now?"
-    public var detail = "Your iPhone is partway through, and its backup is safe. Open Phone Shade Setup again and it picks up where it stopped."
+    public var detail = "Your iPhone is partway through, and its backup is safe. Open Phone Shade Setup again and we’ll pick up where we stopped."
     /// The default answer.
     public var stay = "Keep going"
     public var close = "Close"

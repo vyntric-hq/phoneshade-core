@@ -209,7 +209,7 @@ private let bannedWords = ["profile", "supervis", "dns", "hacker", "attacker", "
         #expect(text.first?.isUppercase == true && text != text.uppercased())
     }
     #expect(question.detail.contains("backup is safe"))
-    #expect(question.detail.contains("picks up where it stopped"))
+    #expect(question.detail.contains("pick up where we stopped"))
     #expect(question.stay != question.close)
 }
 
@@ -486,7 +486,7 @@ func fullSetupThroughTheRealCommand() async throws {
     // What to have to hand is said up front, wherever the backup is kept.
     for place in [CopyPlace.thisMac, .iCloud] {
         let needs = (Content(for: .plan(place)).cautions?.items ?? []).joined(separator: " ")
-        #expect(needs.contains("cable") && needs.contains("some time"))
+        #expect(needs.contains("cable") && needs.contains("Keep it plugged in"))
         #expect(!needs.contains("hours"))
     }
     #expect(plan.notes.isEmpty, "nothing on this screen is small print")
