@@ -361,7 +361,7 @@ public struct Content: Equatable, Sendable {
                     "Most restores take 10 to 30 minutes. Keep it plugged in and your Mac open.",
                     "For the first few minutes there’s no bar here. Your iPhone says **Restore in Progress** the whole time, and that’s how you know it’s working.",
                 ]
-                doing = ["Your iPhone is getting ready", "It says Restore in Progress on its screen", "No bar yet. That’s normal for a few minutes", "The progress bar appears when the backup starts"]
+                doing = ["Your iPhone is getting ready", "It says Restore in Progress on its screen", "No bar yet. That’s normal for a few minutes", "The progress bar appears once files start moving"]
                 stage = .restore
                 shade = 0.8
             case .restarting:
