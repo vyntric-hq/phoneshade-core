@@ -54,7 +54,8 @@ public enum Screen: Equatable, Sendable {
     }
 
     /// `finishing` is the last look at the phone once everything is back.
-    public enum Work: String, Equatable, Sendable { case checking, copying, erasing, settingUp, puttingBack, finishing }
+    /// `restarting`: the backup is on the phone again and the phone is restarting to put it in place.
+    public enum Work: String, Equatable, Sendable { case checking, copying, erasing, settingUp, puttingBack, restarting, finishing }
 
     public enum Problem: Equatable, Sendable {
         /// Nothing on the phone has changed.
@@ -137,6 +138,9 @@ public struct ScreenReducer: Equatable, Sendable {
             // from here, so the window says what to tap and does not claim to be backing up.
             if event.step == "backup", copy == .iCloud { return .backUpToICloud }
             return event.step.flatMap(Self.work).map { .working($0, fraction: event.type == "progress" ? event.fraction : nil) }
+        case "phone_restarting":
+            pastErase = true
+            return .working(.restarting, fraction: nil)
         case "paused":
             return event.pause.map(screen(for:))
         case "finished":

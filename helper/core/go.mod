@@ -4,13 +4,13 @@ go 1.26.0
 
 require (
 	github.com/danielpaulus/go-ios v1.3.2
+	github.com/google/uuid v1.1.2
 	howett.net/plist v1.0.1
 )
 
 require (
 	github.com/Masterminds/semver v1.5.0 // indirect
 	github.com/cenkalti/backoff v2.2.1+incompatible // indirect
-	github.com/google/uuid v1.1.2 // indirect
 	github.com/grandcat/zeroconf v1.0.0 // indirect
 	github.com/miekg/dns v1.1.57 // indirect
 	go.mozilla.org/pkcs7 v0.9.0 // indirect

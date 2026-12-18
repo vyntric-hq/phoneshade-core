@@ -170,6 +170,11 @@ func (f *Flow) Run(ctx context.Context, req Request) (Result, error) {
 	if req.BackupPassword == "" {
 		req.BackupPassword = req.NewBackupPassword
 	}
+	if st.Step == StepDone && st.Outcome == OutcomeSupervisionLost {
+		// Not a settled ending: the phone has everything back and only
+		// supervision is missing, which the last step can ask for again.
+		st.Step, st.Outcome = StepVerify, ""
+	}
 	for st.Step != StepDone {
 		step := st.Step
 		f.send(Event{Type: EventStepStarted, Step: step, Method: st.Method})
@@ -196,7 +201,7 @@ func (f *Flow) Run(ctx context.Context, req Request) (Result, error) {
 		}
 		f.send(Event{Type: EventStepFinished, Step: step, Method: st.Method})
 	}
-	f.send(Event{Type: EventFinished, Step: StepDone, Method: st.Method, Outcome: st.Outcome, Backup: st.Backup, SwitchedOff: st.SwitchedOff.asked()})
+	f.send(Event{Type: EventFinished, Step: StepDone, Method: st.Method, Outcome: st.Outcome, Detail: st.LostDetail, Backup: st.Backup, SwitchedOff: st.SwitchedOff.asked()})
 	return Result{Outcome: st.Outcome}, nil
 }
 
@@ -720,6 +725,7 @@ func (f *Flow) restore(ctx context.Context, st *State, req Request) (*Pause, err
 	// phone has been seen to go away and come back. If the restart happened
 	// where the flow could not see it (the helper was closed), the phone is
 	// given its time and then read.
+	f.send(Event{Type: EventPhoneRestarting, Step: StepRestore, Method: st.Method})
 	settled := st.RestoredAt.Add(f.cfg.Limits.RestoreSettle)
 	for st.RestartSeenAt.IsZero() && f.clock.Now().Before(settled) {
 		_, pause := f.phone(ctx, st)
@@ -728,13 +734,21 @@ func (f *Flow) restore(ctx context.Context, st *State, req Request) (*Pause, err
 			if err := f.clock.Sleep(ctx, f.cfg.PollEvery); err != nil {
 				return &Pause{Reason: ReasonInterrupted}, nil
 			}
+		case pause.Reason == ReasonInterrupted:
+			return pause, nil
 		case pause.Reason == ReasonPhoneNotConnected || pause.Reason == ReasonPhoneNotTrusted:
 			st.RestartSeenAt = f.clock.Now()
 			if err := f.save(st); err != nil {
 				return nil, err
 			}
 		default:
-			return pause, nil
+			// Cut off in the middle of answering (the first real restore
+			// ended a read with "EOF"). The phone is on its way down, which
+			// is no problem, but it is not yet proof of the restart: only
+			// the phone going off the cable is. Keep watching.
+			if err := f.clock.Sleep(ctx, f.cfg.PollEvery); err != nil {
+				return &Pause{Reason: ReasonInterrupted}, nil
+			}
 		}
 	}
 	deadline := f.clock.Now().Add(f.cfg.Limits.RestoreReturn)
@@ -748,9 +762,33 @@ func (f *Flow) restore(ctx context.Context, st *State, req Request) (*Pause, err
 // verify reads the result from the phone. It reports what the phone says,
 // never what the flow hoped for.
 func (f *Flow) verify(ctx context.Context, st *State) (*Pause, error) {
-	facts, pause := f.phone(ctx, st)
+	// A phone that has just restarted can take a moment to answer properly.
+	facts, pause := f.waitFor(ctx, st, f.clock.Now().Add(4*f.cfg.Limits.Read), func(Facts) bool { return true })
 	if pause != nil {
 		return pause, nil
+	}
+	st.LostDetail = ""
+	if !f.supervisedByUs(facts) && !facts.Supervised && facts.Activated {
+		// The restore took supervision off with the rest of the phone's
+		// management settings. While the phone is still on its setup
+		// screens it can be given back, with everything else left as it is.
+		err := f.limited(ctx, f.cfg.Limits.Supervise, func(ctx context.Context) error {
+			return f.device.SuperviseAgain(ctx, st.Phone.ID, Supervision{Organization: f.cfg.Organization, SkipPanes: f.cfg.SkipPanes})
+		})
+		switch {
+		case err == nil:
+			if facts, pause = f.phone(ctx, st); pause != nil {
+				return pause, nil
+			}
+			if !f.supervisedByUs(facts) {
+				st.LostDetail = "the phone accepted supervision again but does not report it"
+			}
+		case ctx.Err() != nil, errors.Is(err, context.DeadlineExceeded), errors.Is(err, ErrNotConnected), errors.Is(err, ErrNotTrusted):
+			// Nothing was decided: the phone was not there to ask.
+			return f.failed(ctx, err), nil
+		default:
+			st.LostDetail = err.Error()
+		}
 	}
 	if f.supervisedByUs(facts) {
 		st.Outcome = OutcomeSupervised
@@ -817,12 +855,14 @@ func (f *Flow) waitFor(ctx context.Context, st *State, deadline time.Time, ready
 			return facts, nil
 		case pause == nil:
 			last = facts
-		case pause.Reason == ReasonPhoneNotConnected || pause.Reason == ReasonPhoneNotTrusted:
-			// A restarting phone drops off the cable, and an erased one
-			// has to trust this computer again.
-			last = Facts{}
-		default:
+		case pause.Reason == ReasonInterrupted:
 			return Facts{}, pause
+		default:
+			// A restarting phone drops off the cable, an erased one has to
+			// trust this computer again, and one caught halfway down or up
+			// fails or hangs on a read. All of it is waited out; if it lasts
+			// to the deadline, the pause says what it was.
+			last = Facts{}
 		}
 		if !f.clock.Now().Before(deadline) {
 			if pause != nil {

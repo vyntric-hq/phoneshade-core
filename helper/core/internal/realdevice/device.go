@@ -22,6 +22,7 @@ import (
 	"github.com/danielpaulus/go-ios/ios"
 	"github.com/danielpaulus/go-ios/ios/mcinstall"
 	"github.com/danielpaulus/go-ios/ios/mobileactivation"
+	"github.com/google/uuid"
 
 	"github.com/vyntric-hq/phoneshade-core/helper/core/setup"
 )
@@ -393,4 +394,89 @@ func setupFinished(activated bool, done, state any) setup.Tri {
 		return setup.Yes
 	}
 	return setup.Unknown
+}
+
+// mcInstallService is the phone's service for management settings.
+const mcInstallService = "com.apple.mobile.MCInstall"
+
+// SuperviseAgain sets the phone's management configuration to "supervised by
+// us" and nothing else. go-ios's Prepare does the same and then also sets the
+// language, the clock and a settings file, which a phone with its owner's
+// contents back must keep as they are; so the one request is sent from here.
+func (d *Device) SuperviseAgain(ctx context.Context, id setup.PhoneID, s setup.Supervision) error {
+	return do(ctx, func() error {
+		e, err := entry(id)
+		if err != nil {
+			return err
+		}
+		// As in Supervise: the key is thrown away, so nobody can later act
+		// as this phone's supervisor over a cable.
+		cert, err := ios.CreateDERFormattedSupervisionCert()
+		if err != nil {
+			return fmt.Errorf("make supervision certificate: %w", err)
+		}
+		conn, err := ios.ConnectToService(e, mcInstallService)
+		if err != nil {
+			if strings.Contains(strings.ToLower(err.Error()), "passwordprotected") {
+				return fmt.Errorf("%w: %v", setup.ErrNotTrusted, err)
+			}
+			return fmt.Errorf("open the phone's management settings: %w", err)
+		}
+		defer conn.Close()
+		codec := ios.NewPlistCodec()
+		ask := func(request map[string]any) error {
+			name, _ := request["RequestType"].(string)
+			data, err := codec.Encode(request)
+			if err != nil {
+				return fmt.Errorf("%s: %w", name, err)
+			}
+			if err := conn.Send(data); err != nil {
+				return fmt.Errorf("%s: %w", name, err)
+			}
+			reply, err := codec.Decode(conn.Reader())
+			if err != nil {
+				return fmt.Errorf("%s: %w", name, err)
+			}
+			answer, err := ios.ParsePlist(reply)
+			if err != nil {
+				return fmt.Errorf("%s: %w", name, err)
+			}
+			return refusal(name, answer)
+		}
+		for _, name := range []string{"Flush", "GetCloudConfiguration", "HelloHostIdentifier"} {
+			if err := ask(map[string]any{"RequestType": name}); err != nil {
+				return err
+			}
+		}
+		return ask(map[string]any{
+			"RequestType": "SetCloudConfiguration",
+			"CloudConfiguration": map[string]any{
+				"AllowPairing":               true,
+				"SkipSetup":                  s.SkipPanes,
+				"OrganizationName":           s.Organization,
+				"OrganizationMagic":          uuid.New().String(),
+				"SupervisorHostCertificates": [][]byte{cert.CertDER},
+				"IsSupervised":               true,
+				"IsMultiUser":                false,
+			},
+		})
+	})
+}
+
+// refusal is nil when the phone acknowledged the request, and otherwise an
+// error carrying what the phone gave as its reasons, for the log.
+func refusal(name string, answer map[string]any) error {
+	if status, _ := answer["Status"].(string); status == "Acknowledged" {
+		return nil
+	}
+	var reasons []string
+	chain, _ := answer["ErrorChain"].([]any)
+	for _, link := range chain {
+		entry, _ := link.(map[string]any)
+		reasons = append(reasons, fmt.Sprintf("%v %v: %v", entry["ErrorDomain"], entry["ErrorCode"], entry["LocalizedDescription"]))
+	}
+	if len(reasons) == 0 {
+		return fmt.Errorf("the phone refused %s (status %v)", name, answer["Status"])
+	}
+	return fmt.Errorf("the phone refused %s: %s", name, strings.Join(reasons, "; "))
 }

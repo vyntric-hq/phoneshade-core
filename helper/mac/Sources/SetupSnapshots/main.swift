@@ -38,6 +38,8 @@ let screens: [(String, Screen)] = [
     ("confirm-erase", .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac, backupFolder: "/tmp/backup")),
     ("confirm-erase-icloud", .confirmErase(phoneName: "Sam's iPhone", copy: .iCloud, backupFolder: nil, backedUpAt: Date())),
     ("erasing", .working(.erasing, fraction: nil)),
+    ("putting-back", .working(.puttingBack, fraction: nil)),
+    ("restarting-after-restore", .working(.restarting, fraction: nil)),
     ("restore-on-phone", .restoreOnPhone(askPerson: true)),
     ("finishing", .working(.finishing, fraction: nil)),
     ("problem", .problem(.copyIsSafe(.thisMac))),

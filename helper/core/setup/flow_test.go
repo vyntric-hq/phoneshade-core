@@ -538,7 +538,7 @@ func TestEraseThatNeverStartedAsksAgain(t *testing.T) {
 
 func TestSupervisionLostAfterRestoreIsReportedNotHidden(t *testing.T) {
 	r := newRig(t, fakedevice.OrdinaryPhone(phoneA, password))
-	r.dev.Edit(func(w *fakedevice.World) { w.RestoreDropsSupervision = true })
+	r.dev.Edit(func(w *fakedevice.World) { w.RestoreDropsSupervision, w.RefusesSupervisionAgain = true, true })
 	r.toConfirmation()
 	r.wantOutcome(r.run(confirm), setup.OutcomeSupervisionLost)
 	p := r.phone(phoneA)
@@ -827,7 +827,9 @@ func TestSupervisionIsReadOnlyAfterTheRestoredPhoneHasRestarted(t *testing.T) {
 	// The restore undoes supervision, but only once the phone restarts, and
 	// the phone stays reachable for a moment first.
 	r := newRig(t, fakedevice.OrdinaryPhone(phoneA, password))
-	r.dev.Edit(func(w *fakedevice.World) { w.RestoreDropsSupervision, w.LingerBeforeRestart = true, 3 })
+	r.dev.Edit(func(w *fakedevice.World) {
+		w.RestoreDropsSupervision, w.RefusesSupervisionAgain, w.LingerBeforeRestart = true, true, 3
+	})
 	r.toConfirmation()
 	r.wantOutcome(r.run(confirm), setup.OutcomeSupervisionLost)
 	if got := r.phone(phoneA).Contents; got != contents {
@@ -1059,4 +1061,87 @@ func TestAnEraseThatNeverStartedDoesNotSayThePhoneMayBeEmpty(t *testing.T) {
 	if res.Pause.PhoneMayBeErased {
 		t.Fatal("the phone was seen still in use: it is not empty")
 	}
+}
+
+// The first real restore (2026-12-17, iOS 27) brought everything back and took
+// supervision off, and the flow ended there with nothing to show for the erase.
+func TestSupervisionARestoreTookOffIsPutBack(t *testing.T) {
+	r := newRig(t, fakedevice.OrdinaryPhone(phoneA, password))
+	r.dev.Edit(func(w *fakedevice.World) { w.RestoreDropsSupervision = true })
+	r.toConfirmation()
+	r.wantOutcome(r.run(confirm), setup.OutcomeSupervised)
+	p := r.phone(phoneA)
+	if !p.Facts.Supervised || p.Contents != contents {
+		t.Fatalf("want a supervised phone with its contents, got %+v %q", p.Facts, p.Contents)
+	}
+	if n := r.dev.Count(fakedevice.OpSuperviseAgain); n != 1 {
+		t.Fatalf("asked the phone to take supervision back %d times, want 1", n)
+	}
+}
+
+func TestAPhoneThatKeptSupervisionIsNotAskedAgain(t *testing.T) {
+	r := newRig(t, fakedevice.OrdinaryPhone(phoneA, password))
+	r.toConfirmation()
+	r.wantOutcome(r.run(confirm), setup.OutcomeSupervised)
+	if n := r.dev.Count(fakedevice.OpSuperviseAgain); n != 0 {
+		t.Fatalf("asked a supervised phone %d times, want 0", n)
+	}
+}
+
+func TestAFlowThatEndedWithSupervisionLostTriesAgainOnTheNextRun(t *testing.T) {
+	r := newRig(t, fakedevice.OrdinaryPhone(phoneA, password))
+	r.dev.Edit(func(w *fakedevice.World) { w.RestoreDropsSupervision, w.RefusesSupervisionAgain = true, true })
+	r.toConfirmation()
+	r.wantOutcome(r.run(confirm), setup.OutcomeSupervisionLost)
+	last := r.events[len(r.events)-1]
+	if last.Detail == "" {
+		t.Fatal("the end does not say what the phone answered")
+	}
+	// A later version, or a phone in a better mood: the same saved flow, run again.
+	r.dev.Edit(func(w *fakedevice.World) { w.RefusesSupervisionAgain = false })
+	r.wantOutcome(r.run(setup.Request{}), setup.OutcomeSupervised)
+	if n := r.dev.Count(fakedevice.OpErase); n != 1 {
+		t.Fatalf("erased %d times, want 1", n)
+	}
+	if got := r.phone(phoneA).Contents; got != contents {
+		t.Fatalf("contents %q", got)
+	}
+}
+
+func TestAPhoneCutOffMidAnswerAfterTheRestoreIsRestartingNotBroken(t *testing.T) {
+	r := newRig(t, fakedevice.OrdinaryPhone(phoneA, password))
+	r.dev.Edit(func(w *fakedevice.World) { w.LingerBeforeRestart = 2 })
+	r.toConfirmation()
+	// Straight after the restore the phone drops a read halfway, as the real one did.
+	r.dev.Before(fakedevice.OpRestore, func() error {
+		fails := 2
+		r.dev.Before(fakedevice.OpFacts, func() error {
+			if fails > 0 {
+				fails--
+				return errors.New("read supervision: EOF")
+			}
+			return nil
+		})
+		return nil
+	})
+	r.wantOutcome(r.run(confirm), setup.OutcomeSupervised)
+	saw := false
+	for _, e := range r.events {
+		saw = saw || e.Type == setup.EventPhoneRestarting
+	}
+	if !saw {
+		t.Fatal("the shell was never told the phone is restarting")
+	}
+}
+
+func TestAPhoneThatDoesNotAnswerAboutSupervisionIsAskedAgainNotGivenUpOn(t *testing.T) {
+	r := newRig(t, fakedevice.OrdinaryPhone(phoneA, password))
+	r.dev.Edit(func(w *fakedevice.World) { w.RestoreDropsSupervision = true })
+	r.toConfirmation()
+	r.cfg.Limits.Supervise = 20 * time.Millisecond
+	r.dev.Hang(fakedevice.OpSuperviseAgain)
+	r.wantPause(r.run(confirm), setup.ReasonTimedOut, setup.StepVerify)
+	r.dev.Before(fakedevice.OpSuperviseAgain, nil)
+	r.cfg.Limits.Supervise = time.Minute
+	r.wantOutcome(r.run(setup.Request{}), setup.OutcomeSupervised)
 }

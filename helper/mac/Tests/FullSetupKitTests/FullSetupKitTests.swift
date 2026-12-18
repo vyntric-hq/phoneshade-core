@@ -160,7 +160,7 @@ private let everyScreen: [Screen] = [
     .blocked(.managedBySomeoneElse("Acme")), .blocked(.managedBySomeoneElse("")), .blocked(.needsUpdate), .blocked(.notSetUp),
     .askSettings, .blocked(.lockdownModeOn), .blocked(.findMyOn()), .blocked(.findMyOn(stolenDeviceProtection: true)), .blocked(.findMyCannotBeChecked), .blocked(.batteryLow), .blocked(.iCloudBackupOff), .blocked(.macStorageLow(gigabytes: 12)),
     .welcome(.thisMac), .plan(.thisMac), .plan(.iCloud), .password(.choose), .password(.enter), .password(.forgotten), .password(.wrong(copySafe: false)), .password(.wrong(copySafe: true)),
-    .working(.checking, fraction: nil), .working(.copying, fraction: 0.3), .working(.erasing, fraction: nil), .working(.settingUp, fraction: nil), .working(.puttingBack, fraction: 0.9), .working(.finishing, fraction: nil),
+    .working(.checking, fraction: nil), .working(.copying, fraction: 0.3), .working(.erasing, fraction: nil), .working(.settingUp, fraction: nil), .working(.puttingBack, fraction: 0.9), .working(.puttingBack, fraction: nil), .working(.restarting, fraction: nil), .working(.finishing, fraction: nil),
     .backUpToICloud, .confirmErase(phoneName: "Sam's iPhone", copy: .thisMac, backupFolder: "/x"), .confirmErase(phoneName: "", copy: .iCloud, backupFolder: nil),
     .signInOnPhone, .restoreOnPhone(askPerson: true), .restoreOnPhone(askPerson: false),
     .problem(.nothingChanged), .problem(.eraseDidNotStart), .problem(.copyIsSafe(.thisMac)), .problem(.copyIsSafe(.iCloud)),
@@ -195,7 +195,7 @@ private let bannedWords = ["profile", "supervis", "dns", "hacker", "attacker", "
 }
 
 @Test func closingAsksOnlyWhileThePhoneIsPartWayThrough() {
-    let asks: [Screen] = [.working(.erasing, fraction: nil), .working(.settingUp, fraction: nil), .working(.puttingBack, fraction: 0.9)]
+    let asks: [Screen] = [.working(.erasing, fraction: nil), .working(.settingUp, fraction: nil), .working(.puttingBack, fraction: 0.9), .working(.puttingBack, fraction: nil), .working(.restarting, fraction: nil)]
     for screen in everyScreen {
         #expect((CloseQuestion(for: screen) != nil) == asks.contains(screen), "\(screen)")
     }
@@ -700,7 +700,7 @@ func fullSetupThroughTheRealCommand() async throws {
 @Test func aTurningRingAlwaysSaysWhatIsGoingOn() {
     // Every screen that only shows the ring while we work has lines to turn through, so
     // the person is never left watching a ring with no idea what it is doing.
-    for work in [Screen.Work.checking, .copying, .erasing, .settingUp, .puttingBack, .finishing] {
+    for work in [Screen.Work.checking, .copying, .erasing, .settingUp, .puttingBack, .restarting, .finishing] {
         let content = Content(for: .working(work, fraction: nil))
         #expect(content.progress == .waiting && content.doing.count >= 3, "\(work) says nothing while it waits")
         #expect(Set(content.doing).count == content.doing.count)
@@ -711,4 +711,23 @@ func fullSetupThroughTheRealCommand() async throws {
     let support = URL(fileURLWithPath: "/Users/sam/Library/Application Support")
     #expect(SetupLog.url(environment: [:], applicationSupport: support).path == "/Users/sam/Library/Application Support/Phone Shade/Full Setup/setup.log")
     #expect(SetupLog.url(environment: ["PHONESHADE_SETUP_STATE_DIR": "/tmp/demo"], applicationSupport: support).path == "/tmp/demo/setup.log")
+}
+
+/// The first real restore ended with the iPhone on its Apple logo and this window saying
+/// something had stopped.
+@Test func anIPhoneRestartingAfterItsRestoreIsShownAsRestarting() throws {
+    var reducer = ScreenReducer()
+    let line = #"{"v":1,"type":"phone_restarting","step":"restore","method":"local"}"#
+    let screen = reducer.screen(after: try JSONDecoder().decode(SetupEvent.self, from: Data(line.utf8)))
+    #expect(screen == .working(.restarting, fraction: nil))
+    let content = Content(for: screen!)
+    #expect(content.title == "Your iPhone is restarting")
+    #expect(content.primary == nil)
+    #expect(CloseQuestion(for: screen!) != nil)
+}
+
+@Test func theRestoreScreenSaysHowLongAndWhatTheIPhoneShowsBeforeTheBarAppears() {
+    let words = Content(for: .working(.puttingBack, fraction: nil)).paragraphs.joined(separator: " ")
+    #expect(words.contains("10 to 30 minutes"))
+    #expect(words.contains("Restore in Progress"))
 }

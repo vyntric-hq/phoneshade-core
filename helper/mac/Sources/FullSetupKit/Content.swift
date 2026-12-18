@@ -357,14 +357,26 @@ public struct Content: Equatable, Sendable {
                 shade = 0.65
             case .puttingBack:
                 title = "Restoring your iPhone"
-                paragraphs = ["Your iPhone restarts when it’s done. Keep it plugged in and your Mac open until then."]
-                doing = ["Asking your iPhone to start the restore", "Opening the backup", "The bar appears once files start moving"]
+                paragraphs = [
+                    "Most restores take 10 to 30 minutes. Keep it plugged in and your Mac open.",
+                    "For the first few minutes there’s no bar here. Your iPhone says **Restore in Progress** the whole time, and that’s how you know it’s working.",
+                ]
+                doing = ["Your iPhone is getting ready", "It says Restore in Progress on its screen", "No bar yet. That’s normal for a few minutes", "The bar appears once files start moving"]
                 stage = .restore
                 shade = 0.8
+            case .restarting:
+                title = "Your iPhone is restarting"
+                paragraphs = [
+                    "Everything is back on it. Now it shows the Apple logo and a bar while it puts things in place.",
+                    "That takes around 10 minutes. Keep it plugged in and your Mac open, and leave its setup screens alone until we say so.",
+                ]
+                doing = ["Your iPhone shows the Apple logo and a bar", "It’s putting your things in place", "We’ll carry on when it’s back", "Nothing for you to do yet"]
+                stage = .restore
+                shade = 0.85
             case .finishing:
                 title = "Checking everything is in place"
-                paragraphs = ["Keep it plugged in a moment longer."]
-                doing = ["Waiting for your iPhone to restart", "Reading its settings back", "Checking advanced protection stayed on"]
+                paragraphs = ["Keep it plugged in a moment longer, and leave its setup screens alone."]
+                doing = ["Reading your iPhone’s settings back", "Making sure advanced protection is on", "Nearly there"]
                 stage = .finish
                 shade = 0.9
             }
@@ -514,7 +526,7 @@ public struct CloseQuestion: Equatable, Sendable {
         guard case .working(let work, _) = screen else { return nil }
         switch work {
         case .checking, .copying, .finishing: return nil
-        case .erasing, .settingUp, .puttingBack: break
+        case .erasing, .settingUp, .puttingBack, .restarting: break
         }
     }
 }

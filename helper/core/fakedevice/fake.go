@@ -28,6 +28,7 @@ const (
 	OpSupervise      Op = "supervise"
 	OpRemoveProfile  Op = "remove_setup_profile"
 	OpRestore        Op = "restore"
+	OpSuperviseAgain Op = "supervise_again"
 )
 
 // Phone is one pretend iPhone.
@@ -71,8 +72,10 @@ type World struct {
 	Phones  []*Phone           `json:"phones"`
 	Backups map[string]*Backup `json:"backups"`
 	// RestoreDropsSupervision makes a restore put back the phone's old
-	// unsupervised state, as iOS before 27 does.
+	// unsupervised state. The first real iPhone on iOS 27 did exactly this.
 	RestoreDropsSupervision bool `json:"restore_drops_supervision"`
+	// RefusesSupervisionAgain makes the restored phone turn SuperviseAgain down.
+	RefusesSupervisionAgain bool `json:"refuses_supervision_again"`
 	// LingerBeforeRestart is how many listings a restored phone stays
 	// reachable before it restarts. A restore only takes effect, and only
 	// then can undo supervision, once the phone has restarted.
@@ -430,6 +433,24 @@ func (d *Device) Supervise(ctx context.Context, id setup.PhoneID, s setup.Superv
 	p.Facts.Activated = true
 	p.Facts.Supervised, p.Facts.Organization = true, s.Organization
 	p.SetupProfile = true
+	d.persist()
+	return nil
+}
+
+func (d *Device) SuperviseAgain(ctx context.Context, id setup.PhoneID, s setup.Supervision) error {
+	if err := d.begin(ctx, OpSuperviseAgain); err != nil {
+		return err
+	}
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	p, err := d.cabled(id)
+	if err != nil {
+		return err
+	}
+	if d.world.RefusesSupervisionAgain {
+		return fmt.Errorf("the phone is past its setup screens and refuses supervision")
+	}
+	p.Facts.Supervised, p.Facts.Organization = true, s.Organization
 	d.persist()
 	return nil
 }

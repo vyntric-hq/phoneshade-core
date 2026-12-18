@@ -96,7 +96,7 @@ var (
 // Device is everything the flow does to, or asks of, a phone.
 //
 // Phones and Facts only read. BackUp reads the phone and writes to this
-// computer. Erase, Supervise, RemoveSetupProfile and Restore change the phone; the flow is the only
+// computer. Erase, Supervise, SuperviseAgain, RemoveSetupProfile and Restore change the phone; the flow is the only
 // caller and decides when each is allowed. Every method must honour ctx:
 // when it is cancelled or times out the call returns promptly with ctx.Err().
 type Device interface {
@@ -125,6 +125,13 @@ type Device interface {
 	// Supervise takes a freshly erased phone, activates it and supervises
 	// it. Calling it on a phone that is already supervised is harmless.
 	Supervise(ctx context.Context, id PhoneID, s Supervision) error
+	// SuperviseAgain puts supervision back on a phone that has just had its
+	// contents restored and is still on its setup screens. Restoring a copy
+	// replaces the phone's management settings with the copy's, which hold
+	// none, so the supervision set on the empty phone goes with them. It
+	// changes nothing else: no language, no clock, no settings file. A phone
+	// that is past its setup screens refuses, and the error says so.
+	SuperviseAgain(ctx context.Context, id PhoneID, s Supervision) error
 	// RemoveSetupProfile takes off the temporary settings file that
 	// supervising leaves on the phone, which lets accessories connect while
 	// the phone is locked. It succeeds when the file is not there, so the

@@ -92,6 +92,9 @@ type State struct {
 	RestartSeenAt time.Time `json:"restart_seen_at,omitzero"`
 
 	Outcome Outcome `json:"outcome,omitempty"`
+	// LostDetail is what the phone said when it would not take supervision
+	// back after the restore.
+	LostDetail string `json:"lost_detail,omitempty"`
 }
 
 // SwitchedOff is what had to come off the phone before the setup could run,

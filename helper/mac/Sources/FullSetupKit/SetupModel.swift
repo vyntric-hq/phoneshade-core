@@ -154,7 +154,7 @@ public final class SetupModel {
         let copy = reducer.copy
         switch live {
         case .starting, .welcome, .stopped, .done, .signInOnPhone, .restoreOnPhone, .working(.erasing, _), .working(.settingUp, _),
-             .working(.puttingBack, _), .working(.finishing, _), .problem(.copyIsSafe):
+             .working(.puttingBack, _), .working(.restarting, _), .working(.finishing, _), .problem(.copyIsSafe):
             return []
         case .plan:
             return [.welcome(copy)]

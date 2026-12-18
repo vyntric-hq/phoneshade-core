@@ -13,6 +13,10 @@ const (
 	EventStepFinished EventType = "step_finished"
 	// EventProgress: how far through a long step the flow is.
 	EventProgress EventType = "progress"
+	// EventPhoneRestarting: the copy is back on the phone and the phone is
+	// restarting to put it in place. That takes minutes, the phone drops off
+	// the cable while it does, and none of it is a problem.
+	EventPhoneRestarting EventType = "phone_restarting"
 	// EventPaused: the flow has stopped and says why. Running it again
 	// carries on from the same place.
 	EventPaused EventType = "paused"
@@ -95,6 +99,9 @@ type Event struct {
 	Pause    *Pause        `json:"pause,omitempty"`
 	Outcome  Outcome       `json:"outcome,omitempty"`
 	Backup   *BackupRecord `json:"backup,omitempty"`
+	// Detail, on a flow that ended with supervision lost, is what the phone
+	// said when asked to take it back. For logs and support only.
+	Detail string `json:"detail,omitempty"`
 	// SwitchedOff is on pauses and at the end, once the person has answered.
 	SwitchedOff *SwitchedOff `json:"switched_off,omitempty"`
 }

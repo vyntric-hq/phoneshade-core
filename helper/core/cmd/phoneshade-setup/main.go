@@ -269,7 +269,7 @@ func record(stderr io.Writer, path string, e setup.Event, phoneIDs []string) {
 	case setup.EventPaused:
 		line = fmt.Sprintf("paused step=%s reason=%s may_be_erased=%t detail=%q", e.Pause.Step, e.Pause.Reason, e.Pause.PhoneMayBeErased, e.Pause.Detail)
 	case setup.EventFinished:
-		line = fmt.Sprintf("finished outcome=%s", e.Outcome)
+		line = fmt.Sprintf("finished outcome=%s detail=%q", e.Outcome, e.Detail)
 	default:
 		return
 	}
@@ -365,7 +365,7 @@ func openFake(path, scenario string, personSaysRestored, wantsCloud bool) (*fake
 			world.Phones[0].Facts.CloudBackupOn = setup.Yes
 			world.CloudBackupTakes = 40 * time.Second
 		case "lost":
-			world.RestoreDropsSupervision = true
+			world.RestoreDropsSupervision, world.RefusesSupervisionAgain = true, true
 		case "icloud":
 			fakedevice.FinishCloudBackup(&world, id, time.Now())
 		case "findmy":

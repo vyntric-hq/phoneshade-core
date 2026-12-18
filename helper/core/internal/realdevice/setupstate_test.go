@@ -2,6 +2,7 @@ package realdevice
 
 import (
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/vyntric-hq/phoneshade-core/helper/core/setup"
@@ -40,5 +41,20 @@ func TestAFailedSupervisionReadOnlyCountsAsNoneOnAPhoneThatIsNotActivated(t *tes
 	supervised, org, err = supervisionOrNone(true, true, "Phone Shade", nil)
 	if err != nil || !supervised || org != "Phone Shade" {
 		t.Fatalf("a good read must pass through, got %v %q %v", supervised, org, err)
+	}
+}
+
+func TestARefusalCarriesThePhonesReasons(t *testing.T) {
+	if err := refusal("SetCloudConfiguration", map[string]any{"Status": "Acknowledged"}); err != nil {
+		t.Fatalf("an acknowledged request is not a refusal: %v", err)
+	}
+	err := refusal("SetCloudConfiguration", map[string]any{"Status": "Error", "ErrorChain": []any{
+		map[string]any{"ErrorDomain": "MCCloudConfigErrorDomain", "ErrorCode": uint64(33001), "LocalizedDescription": "The device is already configured."},
+	}})
+	if err == nil || !strings.Contains(err.Error(), "33001") || !strings.Contains(err.Error(), "already configured") {
+		t.Fatalf("the reasons were lost: %v", err)
+	}
+	if err := refusal("Flush", map[string]any{}); err == nil {
+		t.Fatal("an answer without a status is a refusal")
 	}
 }
