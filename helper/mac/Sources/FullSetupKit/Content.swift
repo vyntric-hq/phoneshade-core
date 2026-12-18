@@ -256,7 +256,7 @@ public struct Content: Equatable, Sendable {
                 "**No remote control.** It’s off on FaceTime calls and from a Mac. A caller who asks to take over your screen “to help” has nothing to ask for.",
                 "**Phone Shade does more for you.** It switches Bluetooth off when you’re not using it, so beacons in shops can’t pick up your iPhone. You can also turn Apple’s AI features off one by one.",
             ]
-            notes = ["Your level decides how many of these are on. Maximum uses the most."]
+            notes = ["Your level decides how many of these are on. Maximum uses the most. [See all 40 settings](https://phoneshade.app/advanced-protection) and what each one does."]
             primary = Button(label: "See how it works", action: .showPlan)
             secondary = Button(label: "Not now", action: .quit)
 
