@@ -247,14 +247,14 @@ public struct Content: Equatable, Sendable {
 
         case .welcome:
             title = "Advanced protection for your iPhone"
-            paragraphs = ["Choose which features can use your passwords and share your screen. Your level sets the starting point."]
+            paragraphs = ["Set up once on your Mac. Then pick a level on your iPhone and Phone Shade handles the extra settings."]
             points = [
-                "**Enhanced and Maximum** require Face ID before filling passwords and turn off remote control during FaceTime calls.",
-                "**Maximum** also turns off password sharing and iPhone Mirroring.",
-                "**Your choice.** Switch off individual Apple Intelligence features, such as Mail summaries.",
+                "**Enhanced** requires Face ID before passwords fill in and turns off FaceTime remote control.",
+                "**Maximum** includes Enhanced and keeps passwords off AirDrop.",
+                "**Keep what you use.** You can change individual settings in Phone Shade.",
             ]
             cautions = Cautions(heading: "Before you decide", items: [
-                "You need **Pro or a free trial**. Basic adds no extra settings by default.",
+                "Requires **Pro or a free trial**. Basic starts with no extra settings.",
                 "We back up your iPhone, erase it with your permission and restore your backup. You’ll be without your phone for part of setup.",
             ])
             notes = ["Before you start, [preview your settings](https://phoneshade.app/advanced-protection)"]
@@ -494,7 +494,7 @@ public struct Content: Equatable, Sendable {
                 shade = 1
             case .alreadyOn:
                 title = "Your iPhone is ready for Phone Shade"
-                paragraphs = ["There’s nothing to do here. Open Phone Shade on your iPhone."]
+                paragraphs = ["Open Phone Shade on your iPhone to see which settings are on."]
                 shade = 1
             case .didNotStay:
                 title = "Advanced protection needs attention"
