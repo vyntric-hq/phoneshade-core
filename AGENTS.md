@@ -4,7 +4,7 @@ Public repo: the settings catalog (`packages/catalog`), the management server, a
 
 ## Customer-facing words
 
-The catalog's `name`, `explanation` and `why`, and every string in the Mac app, are read by customers and follow one owner-approved voice. The full guide is `docs/voice.md` in the private app repo, normally checked out beside this one at `../phoneshade-app`; read it and follow its process when you have it. The copy check there (`pnpm copy:gate`) reads this repo's Mac strings and catalog, and the `mac` surface is locked until the owner approves changes.
+The catalog's `name`, `explanation` and `why`, and every string in the Mac app, are read by customers and follow one owner-approved voice. The full guide is `docs/voice.md` in the private app repo, normally checked out beside this one at `../phoneshade-app`; read it and follow its process when you have it. The copy gate there (`pnpm copy:gate`) reads this repo's Mac strings, and the `mac` surface is locked until the owner approves changes. Catalog words are checked by the catalog build here, and by `pnpm copy:check` in the app repo after `pnpm catalog:sync`; that surface is not locked yet, so the build passing is not approval.
 
 If you don't have that repo, hold to these:
 
