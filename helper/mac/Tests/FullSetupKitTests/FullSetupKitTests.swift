@@ -68,8 +68,8 @@ private func settle(_ model: SetupModel, until done: @MainActor () -> Bool) asyn
     #expect(pause("step_failed", "backup") == .problem(.nothingChanged))
     #expect(pause("timed_out", "erase") == .problem(.nothingChanged))
     #expect(pause("erase_did_not_start", "erase") == .problem(.eraseDidNotStart))
-    #expect(pause("step_failed", "supervise") == .problem(.copyIsSafe(.iCloud)))
-    #expect(pause("timed_out", "restore") == .problem(.copyIsSafe(.iCloud)))
+    #expect(pause("step_failed", "supervise") == .problem(.copyIsSafe(.iCloud, during: .settingUp)))
+    #expect(pause("timed_out", "restore") == .problem(.copyIsSafe(.iCloud, during: .puttingBack)))
     #expect(pause("backup_password_wrong", "backup") == .password(.wrong(copySafe: false)))
     #expect(pause("backup_password_wrong", "restore") == .password(.wrong(copySafe: true)))
     #expect(pause("some_reason_from_a_newer_command", "check") == .problem(.nothingChanged))
@@ -84,7 +84,7 @@ private func settle(_ model: SetupModel, until done: @MainActor () -> Bool) asyn
         reducer.screen(after: SetupEvent(type: "paused", pause: .init(reason: reason, step: "erase", phoneMayBeErased: true)))
     }
     for reason in ["step_failed", "timed_out", "interrupted", "some_reason_from_a_newer_command"] {
-        #expect(pause(reason) == .problem(.copyIsSafe(.thisMac)), "\(reason)")
+        #expect(pause(reason) == .problem(.copyIsSafe(.thisMac, during: .erasing)), "\(reason)")
     }
     #expect(reducer.pastErase)
     // An iPhone showing Hello has nothing to unlock.
@@ -139,7 +139,7 @@ private func settle(_ model: SetupModel, until done: @MainActor () -> Bool) asyn
     let screen = reducer.screen(after: SetupEvent(type: "finished", outcome: "supervision_lost", backup: .init(method: "local", folder: "/backups/one")))
     #expect(screen == .done(.didNotStay, backupFolder: "/backups/one"))
     let content = Content(for: screen!)
-    #expect(content.title == "Everything is back, but advanced protection didn’t stay on")
+    #expect(content.title == "Advanced protection needs attention")
     #expect(content.secondary?.action == .removeCopy)
     #expect(content.shade < 0.5, "the shade must not show advanced protection as on")
 }
@@ -230,8 +230,8 @@ private let bannedWords = ["profile", "supervis", "dns", "hacker", "attacker", "
 
     let paused = SetupModel(runner: ScriptedRunner([paused("step_failed", step: "restore")]), pause: { _ in })
     paused.begin()
-    await settle(paused) { paused.screen == .problem(.copyIsSafe(.thisMac)) }
-    #expect(paused.screen == .problem(.copyIsSafe(.thisMac)))
+    await settle(paused) { paused.screen == .problem(.copyIsSafe(.thisMac, during: .puttingBack)) }
+    #expect(paused.screen == .problem(.copyIsSafe(.thisMac, during: .puttingBack)))
     #expect(paused.closeQuestion == nil, "at a pause the command is not running")
 }
 
@@ -240,19 +240,19 @@ private let bannedWords = ["profile", "supervis", "dns", "hacker", "attacker", "
     #expect(content.primary?.action == .erase)
     let said = content.paragraphs.joined(separator: " ")
     #expect(said.contains("Sam's iPhone"), "the phone about to be erased is named")
-    #expect(said.contains("confirmed"))
+    #expect(said.contains("verified that your password opens"))
     // The person is told the backup is brought up to date before the erase.
-    #expect(said.contains("Before the erase, we’ll update the backup"))
+    #expect(said.contains("update it before the erase"))
     // What joining is, who stays in charge, and that it erases the phone.
     #expect(said.contains("mobile device management"))
-    #expect(said.contains("We don’t manage your iPhone"))
-    #expect(said.contains("we erase your iPhone once"))
+    #expect(said.contains("You choose the settings"))
+    #expect(said.contains("We erase your iPhone") && content.primary?.label == "Erase and restore iPhone")
     // What has to be set up again is set apart, above the box.
     let cautions: String = (content.cautions?.items ?? []).joined(separator: " ")
     #expect(cautions.contains("Wallet"))
     #expect(cautions.contains("Banking"))
     let agreement: String = content.agreement ?? ""
-    #expect(agreement.contains("I understand"))
+    #expect(agreement.contains("I agree to erase my iPhone") && agreement.contains("restore it from this backup"))
     #expect(content.reveal?.folder == "/backups/one")
     let cloud = Content(for: .confirmErase(phoneName: "", copy: .iCloud, backupFolder: nil))
     #expect(cloud.reveal == nil, "an iCloud backup has no folder on this Mac")
@@ -298,7 +298,7 @@ private let bannedWords = ["profile", "supervis", "dns", "hacker", "attacker", "
     #expect(model.content.steps.contains { $0.contains("Find My") }, "the end says to switch Find My back on, without relying on memory")
 
     // The backup that is still here is named, with a way to see it and a way to remove it.
-    #expect(model.content.notes.contains { $0.contains("/backups/one") })
+    #expect(model.content.notes.contains { $0.contains("Keep your backup") && !$0.contains("/backups/one") })
     #expect(model.content.reveal?.folder == "/backups/one")
     #expect(model.content.secondary?.action == .removeCopy)
 
@@ -486,7 +486,7 @@ func fullSetupThroughTheRealCommand() async throws {
     // What to have to hand is said up front, wherever the backup is kept.
     for place in [CopyPlace.thisMac, .iCloud] {
         let needs = (Content(for: .plan(place)).cautions?.items ?? []).joined(separator: " ")
-        #expect(needs.contains("cable") && needs.contains("Keep it plugged in"))
+        #expect(Content(for: .plan(place)).cautions?.heading.contains("connected by cable") == true)
         #expect(!needs.contains("hours"))
     }
     #expect(plan.notes.isEmpty, "nothing on this screen is small print")
@@ -509,7 +509,7 @@ func fullSetupThroughTheRealCommand() async throws {
     // The way to Get ready in Phone Shade, and one button: nothing to tick here.
     let handOver = model.content
     #expect(handOver.steps.joined().contains("Advanced protection") && handOver.steps.joined().contains("Get this iPhone ready"))
-    #expect(handOver.primary?.label == "It’s ready")
+    #expect(handOver.primary?.label == "Check my iPhone")
     #expect(handOver.agreement == nil)
 
     model.send(.iPhoneIsReady)
@@ -531,7 +531,7 @@ func fullSetupThroughTheRealCommand() async throws {
     #expect(Content(for: .blocked(.findMyOn(stolenDeviceProtection: true))).steps.count == 2)
     // The iPhone has no record of what such a run switched off, so the end still names it, in order.
     let end = Content(for: .done(.fullSetupOn, backupFolder: nil, switchBackOn: .init(findMy: true, stolenDeviceProtection: true, lockdownMode: true)))
-    #expect(end.paragraphs[0].contains("Five things left to do"))
+    #expect(end.paragraphs[0].contains("Five steps remain"))
     let order = ["Find My", "Face ID again", "Stolen Device Protection back on", "Lockdown Mode back on"].map { phrase in end.steps.firstIndex { $0.contains(phrase) } ?? -1 }
     #expect(order == order.sorted() && !order.contains(-1))
 }
@@ -563,7 +563,7 @@ func fullSetupThroughTheRealCommand() async throws {
     #expect(model.screen == .welcome(.thisMac) && model.canGoForward && !model.canGoBack)
     model.send(.showPlan)
     #expect(model.screen == .plan(.thisMac))
-    #expect(model.content.primary?.label == "Start")
+    #expect(model.content.primary?.label == "Check my iPhone")
 
     model.send(.start)
     await settle(model) { model.screen == .askSettings }
@@ -638,7 +638,7 @@ func fullSetupThroughTheRealCommand() async throws {
     #expect(runner.invocations[1].method == "icloud" && runner.invocations[1].password == nil)
     // Nothing is being copied from here: the screen says what to tap and how to leave.
     #expect(model.content.steps.last == "Tap **Back Up Now**.")
-    #expect(model.content.notes.contains { $0.contains("Quit Phone Shade Setup") })
+    #expect(model.content.notes.contains { $0.contains("Cancel setup") })
 
     model.send(.keepCopyOnThisMac)
     await settle(model) { model.screen == .password(.enter) }
@@ -702,7 +702,7 @@ func fullSetupThroughTheRealCommand() async throws {
     // the person is never left watching a ring with no idea what it is doing.
     for work in [Screen.Work.checking, .copying, .erasing, .settingUp, .puttingBack, .restarting, .finishing] {
         let content = Content(for: .working(work, fraction: nil))
-        #expect(content.progress == .waiting && content.doing.count >= 3, "\(work) says nothing while it waits")
+        #expect(content.progress == .waiting && (content.doing.count >= 3 || content.waitingFor?.contains("Hello") == true), "\(work) says nothing while it waits")
         #expect(Set(content.doing).count == content.doing.count)
     }
 }

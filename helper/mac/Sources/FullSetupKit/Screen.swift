@@ -20,7 +20,7 @@ public enum Screen: Equatable, Sendable {
     /// `backedUpAt` is when iCloud finished the backup the erase relies on, when it is kept there.
     case confirmErase(phoneName: String, copy: CopyPlace, backupFolder: String?, backedUpAt: Date? = nil)
     case signInOnPhone
-    case restoreOnPhone(askPerson: Bool)
+    case restoreOnPhone(askPerson: Bool, phoneName: String = "", backedUpAt: Date? = nil)
     case problem(Problem)
     /// `backupFolder` is where the backup still sits on this Mac, when it was kept here.
     /// `switchBackOn` is what came off the phone for the setup; nil when the person was never asked.
@@ -62,7 +62,7 @@ public enum Screen: Equatable, Sendable {
         case nothingChanged
         case eraseDidNotStart
         /// The phone is erased; its copy is intact.
-        case copyIsSafe(CopyPlace)
+        case copyIsSafe(CopyPlace, during: Work? = nil)
     }
 
     /// What the person switched off for the setup and is reminded to switch back on.
@@ -204,10 +204,11 @@ public struct ScreenReducer: Equatable, Sendable {
         case "confirm_erase": return .confirmErase(phoneName: phone?.name ?? "", copy: copy, backupFolder: copy == .thisMac ? backupFolder : nil,
                                                          backedUpAt: copy == .iCloud ? cloudBackupAt : nil)
         case "activation_locked": return .signInOnPhone
-        case "restore_on_phone": return .restoreOnPhone(askPerson: pause.detail == "unknown")
+        case "restore_on_phone": return .restoreOnPhone(askPerson: pause.detail == "unknown", phoneName: phone?.name ?? "", backedUpAt: cloudBackupAt)
         case "erase_did_not_start": return .problem(.eraseDidNotStart)
         default:
-            return .problem(erased ? .copyIsSafe(copy) : .nothingChanged)
+            let work = Self.work(for: pause.step)
+            return .problem(erased ? .copyIsSafe(copy, during: work) : .nothingChanged)
         }
     }
 }

@@ -6,6 +6,7 @@ export function entry(partial: Partial<CatalogEntry> & Pick<CatalogEntry, "key" 
     area: "test",
     name: "Test item",
     explanation: "A test item.",
+    why: "This fixture exercises a catalog rule.",
     presets: [],
     impact: "none",
     customizable: true,

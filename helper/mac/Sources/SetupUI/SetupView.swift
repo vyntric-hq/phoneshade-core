@@ -39,6 +39,8 @@ public struct ScreenView: View {
     @State private var typed = ""
     @State private var typedAgain = ""
     @State private var agreed = false
+    @State private var confirmRemoval = false
+    @State private var confirmStop = false
     @FocusState private var fieldFocused: Bool
 
     /// Off only to measure: the words then take the height they ask for, so a test can tell
@@ -61,6 +63,14 @@ public struct ScreenView: View {
         let theme = Theme.current(colorScheme)
         HStack(spacing: 0) {
             WallView(position: content.shade, theme: theme)
+                .overlay(alignment: .bottom) {
+                    VStack(spacing: Spacing.small) {
+                        Text(content.stage?.label ?? "Phone Shade Setup").font(.title2.weight(.semibold))
+                        Text(orientation).font(Typography.body).multilineTextAlignment(.center)
+                    }
+                    .foregroundStyle(Palette.offWhite)
+                    .padding(Spacing.large)
+                }
             VStack(alignment: .leading, spacing: 0) {
                 StageTrail(current: content.stage, theme: theme)
                     .frame(height: Layout.trailHeight, alignment: .top)
@@ -89,14 +99,32 @@ public struct ScreenView: View {
         .frame(minHeight: Layout.windowHeight, maxHeight: scrolls ? .infinity : nil)
         .background(theme.ground)
         .animation(Motion.fade, value: content.title)
-        .onChange(of: content.title) {
+        .onChange(of: screen) {
             // A new screen starts clean: no leftover tick, no leftover password.
             typed = ""
             typedAgain = ""
             agreed = false
             fieldFocused = content.field != .none
         }
+        .alert("Remove this backup from your Mac?", isPresented: $confirmRemoval) {
+            Button("Keep backup", role: .cancel) {}
+            Button("Remove backup", role: .destructive) { if content.secondary?.action == .removeCopy { send(.removeCopy, "") } }
+        } message: { Text("Make sure you’ve finished restoring your iPhone and checked your apps. You can’t undo this.") }
+        .alert("Stop setup?", isPresented: $confirmStop) {
+            Button("Continue setup", role: .cancel) {}
+            Button("Stop setup") { if case .working(.copying, _) = screen { send(.quit, "") } }
+        } message: { Text("Nothing has been erased. Open Phone Shade on your iPhone and tap Cancel setup to switch your settings back on.") }
         .onAppear { fieldFocused = content.field != .none }
+    }
+
+    private var orientation: String {
+        switch screen {
+        case .askSettings, .restoreOnPhone, .signInOnPhone, .backUpToICloud, .done: "On your iPhone"
+        case .working, .connect(.restarting): "Keep your iPhone connected"
+        case .confirmErase: "Review your backup"
+        case .password: "On your Mac"
+        default: "Advanced protection"
+        }
     }
 
     private func words(_ content: Content, theme: Theme) -> some View {
@@ -116,13 +144,20 @@ public struct ScreenView: View {
             if !content.steps.isEmpty { StepList(steps: content.steps, theme: theme) }
             progress(content, theme: theme)
             fields(content.field, theme: theme)
+            if let help = content.secondary, help.action == .forgotPassword {
+                Button(help.label) { send(.forgotPassword, "") }.buttonStyle(.link)
+            }
             if let cautions = content.cautions { CautionBox(cautions: cautions, theme: theme) }
             if let agreement = content.agreement {
                 Toggle(agreement, isOn: $agreed)
                     .toggleStyle(TickStyle(theme: theme))
                     .padding(.top, Spacing.hair)
             }
-            if !content.notes.isEmpty { notes(content.notes, theme: theme) }
+            if !content.notes.isEmpty {
+                if case .blocked(.findMyOn) = screen {
+                    DisclosureGroup("I can’t change this setting") { notes(content.notes, theme: theme) }
+                } else { notes(content.notes, theme: theme) }
+            }
         }
         .fixedSize(horizontal: false, vertical: true)
         .textSelection(.enabled)
@@ -216,8 +251,12 @@ public struct ScreenView: View {
                 .foregroundStyle(theme.accent)
             }
             Spacer(minLength: Spacing.snug)
-            if let secondary = content.secondary {
-                Button(secondary.label) { send(secondary.action, typed) }
+            if let secondary = content.secondary, secondary.action != .forgotPassword {
+                Button(secondary.label) {
+                    if secondary.action == .removeCopy { confirmRemoval = true }
+                    else if case .working(.copying, _) = screen { confirmStop = true }
+                    else { send(secondary.action, "") }
+                }
                     .buttonStyle(ShadeButtonStyle(theme: theme, prominent: false))
             }
             if let primary = content.primary {

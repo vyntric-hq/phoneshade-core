@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentHash": "07f17eae28ad74ce1d645284f90296e64e2a8f7e7eb07d69c22e4cc4e9ae40b0",
+  "contentHash": "2a90792a35eec25f3322e57840c59583247d58682f16cd45b7a9613162a0c522",
   "appleSchema": {
     "source": "https://github.com/apple/device-management",
     "commit": "9e7fdbe23990b2551c4b29b39bc8b0de956805eb"
@@ -116,7 +116,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -146,7 +146,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -176,7 +176,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -206,7 +206,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -236,7 +236,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -264,7 +264,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -296,7 +296,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -1708,7 +1708,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -1736,7 +1736,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -1764,7 +1764,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -1792,7 +1792,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -2754,7 +2754,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -2785,7 +2785,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -2816,7 +2816,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -2847,7 +2847,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -2875,7 +2875,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -2945,7 +2945,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -2975,7 +2975,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -3005,7 +3005,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -3035,14 +3035,14 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
       "key": "filter.trackers",
       "area": "filtering",
-      "name": "Trackers are blocked",
-      "explanation": "Hidden services that record what you do in apps and websites are blocked before they load.",
+      "name": "Known trackers are blocked",
+      "explanation": "Known trackers are blocked before they load in apps and websites.",
       "why": "Many apps and sites include outside code that reports your activity to other companies.",
       "presets": [
         "basic",
@@ -3061,7 +3061,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Turns off when you turn off filtering, use Shades Up, or remove Phone Shade."
+        "how": "Pause filtering on this iPhone or use Shades Up. With Pro, change this rule in Customize Phone Shade."
       }
     },
     {
@@ -3087,7 +3087,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Turns off when you turn off filtering, use Shades Up, or remove Phone Shade."
+        "how": "Pause filtering on this iPhone or use Shades Up. With Pro, change this rule in Customize Phone Shade."
       }
     },
     {
@@ -3113,13 +3113,13 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Turns off when you turn off filtering, use Shades Up, or remove Phone Shade."
+        "how": "Pause filtering on this iPhone or use Shades Up. With Pro, change this rule in Customize Phone Shade."
       }
     },
     {
       "key": "filter.cryptomining",
       "area": "filtering",
-      "name": "Hidden crypto mining is blocked",
+      "name": "Known crypto mining sites are blocked",
       "explanation": "Sites that mine cryptocurrency on their visitors' phones don't load, so your battery only works for you.",
       "why": "Mining code uses your phone's processor and battery to earn money for someone else.",
       "presets": [
@@ -3139,14 +3139,14 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Turns off when you turn off filtering, use Shades Up, or remove Phone Shade."
+        "how": "Pause filtering on this iPhone or use Shades Up. With Pro, change this rule in Customize Phone Shade."
       }
     },
     {
       "key": "filter.ads",
       "area": "filtering",
-      "name": "Ads are blocked",
-      "explanation": "Ads in apps and on websites are blocked before they load, which leaves the odd blank spot where one used to be.",
+      "name": "Ads from known networks are blocked",
+      "explanation": "Ads from known ad networks are blocked across apps and websites.",
       "why": "Most ads come from networks that also record which pages and apps you use.",
       "presets": [
         "enhanced",
@@ -3164,14 +3164,14 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Turns off when you turn off filtering, use Shades Up, or remove Phone Shade."
+        "how": "Pause filtering on this iPhone or use Shades Up. With Pro, change this rule in Customize Phone Shade."
       }
     },
     {
       "key": "filter.appMakers",
       "area": "filtering",
       "name": "Apps send fewer reports to their makers",
-      "explanation": "Apps can't send detailed usage reports back to the companies that made them.",
+      "explanation": "Phone Shade blocks connections to known services that collect app usage reports.",
       "why": "Many apps log each screen you open and each button you tap.",
       "presets": [
         "enhanced",
@@ -3189,13 +3189,13 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Turns off when you turn off filtering, use Shades Up, or remove Phone Shade."
+        "how": "Pause filtering on this iPhone or use Shades Up. With Pro, change this rule in Customize Phone Shade."
       }
     },
     {
       "key": "filter.noBypass",
       "area": "filtering",
-      "name": "Apps can't go around the blocking",
+      "name": "Known ways around the filter are blocked",
       "explanation": "Apps can't reach well-known outside lookup services to get around the blocking.",
       "why": "Some apps use their own lookup settings to skip your filter.",
       "presets": [
@@ -3214,14 +3214,14 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Turns off when you turn off filtering, use Shades Up, or remove Phone Shade."
+        "how": "Pause filtering on this iPhone or use Shades Up. With Pro, change this rule in Customize Phone Shade."
       }
     },
     {
       "key": "filter.socialTrackers",
       "area": "filtering",
-      "name": "Social media can't follow you elsewhere",
-      "explanation": "Facebook, TikTok and similar companies can't follow you into other apps and sites, which can break signing in with them.",
+      "name": "Known social media trackers are blocked",
+      "explanation": "Blocking these trackers can also stop you signing in to other apps and sites with a social media account.",
       "why": "Share buttons and sign-in boxes report your visits even if you never tap them.",
       "presets": [
         "maximum"
@@ -3238,14 +3238,14 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Turns off when you turn off filtering, use Shades Up, or remove Phone Shade."
+        "how": "Pause filtering on this iPhone or use Shades Up. With Pro, change this rule in Customize Phone Shade."
       }
     },
     {
       "key": "filter.scams",
       "area": "filtering",
-      "name": "Fake shops and scam sites are blocked",
-      "explanation": "Lookalike shops and scam sites that copy real brands don't open.",
+      "name": "Known fake shops and scam sites are blocked",
+      "explanation": "Phone Shade blocks sites on its list of fake shops and scams.",
       "why": "Lookalike sites copy real brands to collect card numbers and passwords.",
       "presets": [
         "maximum"
@@ -3262,7 +3262,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Turns off when you turn off filtering, use Shades Up, or remove Phone Shade."
+        "how": "Pause filtering on this iPhone or use Shades Up. With Pro, change this rule in Customize Phone Shade."
       }
     },
     {
@@ -3369,7 +3369,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -3400,7 +3400,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -3431,7 +3431,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -3505,7 +3505,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -3533,7 +3533,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -3561,7 +3561,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -4189,7 +4189,7 @@
       "key": "restrictions.allowFindMyFriends",
       "area": "location",
       "name": "Location sharing with people is off",
-      "explanation": "Find My stops sharing your location with friends and family, and you can't turn it back on yourself.",
+      "explanation": "To allow sharing in Find My again, remove this rule in Phone Shade or remove Phone Shade’s settings in Settings.",
       "why": "Live location shows people when you leave, where you go and when you get back.",
       "presets": [],
       "impact": "noticeable",
@@ -4210,7 +4210,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -4323,7 +4323,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -4354,7 +4354,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -4384,7 +4384,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -4414,7 +4414,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -4442,7 +4442,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -5123,7 +5123,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -5154,7 +5154,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -5471,7 +5471,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -5501,7 +5501,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -5531,7 +5531,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -5728,7 +5728,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -5897,7 +5897,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use the same control on Home to switch it back."
       }
     },
     {
@@ -5929,7 +5929,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -5960,7 +5960,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -5991,7 +5991,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -6019,7 +6019,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -6047,7 +6047,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -6800,7 +6800,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -6830,7 +6830,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -6860,7 +6860,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -6888,7 +6888,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -6918,7 +6918,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -6948,7 +6948,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -6978,7 +6978,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -7009,7 +7009,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -7041,7 +7041,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -7528,7 +7528,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -7559,7 +7559,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -7590,7 +7590,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -7620,7 +7620,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -7963,7 +7963,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -7991,7 +7991,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -8019,7 +8019,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -8047,7 +8047,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -8075,7 +8075,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -8103,7 +8103,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -8131,7 +8131,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -8159,7 +8159,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -8187,7 +8187,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -8215,7 +8215,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -8243,7 +8243,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -8271,7 +8271,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -8299,7 +8299,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -8409,7 +8409,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {
@@ -8441,7 +8441,7 @@
       },
       "reversal": {
         "kind": "automatic",
-        "how": "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings."
+        "how": "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings."
       }
     },
     {

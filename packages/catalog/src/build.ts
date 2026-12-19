@@ -77,10 +77,10 @@ export function readCatalogSources(dataDir: string): CatalogSources {
 }
 
 function automaticReversal(entry: EntrySource): string {
-  if ("filter" in entry) {
-    return "Turns off when you turn off filtering, use Shades Up, or remove Phone Shade.";
-  }
-  return "Lifted when you switch presets, use Shades Up, or remove Phone Shade from Settings.";
+  if (entry.quickControl) return "Use the same control on Home to switch it back.";
+  if ("filter" in entry) return "Pause filtering on this iPhone or use Shades Up. With Pro, change this rule in Customize Phone Shade.";
+  if (entry.customizable) return "Use Shades Up to pause. With Pro, remove this rule in Customize Phone Shade. You can always remove Phone Shade’s settings in Settings.";
+  return "Use Shades Up to pause or remove Phone Shade’s settings in Settings.";
 }
 
 function toEntry(area: string, src: EntrySource, apple: Map<string, AppleKey>): CatalogEntry {

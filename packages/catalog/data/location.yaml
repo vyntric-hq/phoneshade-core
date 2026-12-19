@@ -176,7 +176,7 @@ entries:
 
   - key: restrictions.allowFindMyFriends
     name: Location sharing with people is off
-    explanation: Find My stops sharing your location with friends and family, and you can't turn it back on yourself.
+    explanation: To allow sharing in Find My again, remove this rule in Phone Shade or remove Phone Shade’s settings in Settings.
     why: Live location shows people when you leave, where you go and when you get back.
     presets: []
     impact: noticeable

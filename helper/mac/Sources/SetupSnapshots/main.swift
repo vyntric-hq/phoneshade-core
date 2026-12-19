@@ -42,7 +42,7 @@ let screens: [(String, Screen)] = [
     ("restarting-after-restore", .working(.restarting, fraction: nil)),
     ("restore-on-phone", .restoreOnPhone(askPerson: true)),
     ("finishing", .working(.finishing, fraction: nil)),
-    ("problem", .problem(.copyIsSafe(.thisMac))),
+    ("problem", .problem(.copyIsSafe(.thisMac, during: .puttingBack))),
     ("done", .done(.fullSetupOn, backupFolder: NSHomeDirectory() + "/Library/Application Support/Phone Shade/Full Setup/Copies/00008140-000A1C2E3F4B801C")),
     ("done-all-off", .done(.fullSetupOn, backupFolder: NSHomeDirectory() + "/Library/Application Support/Phone Shade/Full Setup/Copies/00008140-000A1C2E3F4B801C",
                            switchBackOn: .init(findMy: true, stolenDeviceProtection: true, lockdownMode: true))),

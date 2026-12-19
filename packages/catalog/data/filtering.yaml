@@ -5,8 +5,8 @@ area: filtering
 title: Blocking trackers and ads
 entries:
   - key: filter.trackers
-    name: Trackers are blocked
-    explanation: Hidden services that record what you do in apps and websites are blocked before they load.
+    name: Known trackers are blocked
+    explanation: Known trackers are blocked before they load in apps and websites.
     why: Many apps and sites include outside code that reports your activity to other companies.
     presets: [basic, enhanced, maximum]
     impact: none
@@ -29,7 +29,7 @@ entries:
     filter: { feature: malicious }
 
   - key: filter.cryptomining
-    name: Hidden crypto mining is blocked
+    name: Known crypto mining sites are blocked
     explanation: Sites that mine cryptocurrency on their visitors' phones don't load, so your battery only works for you.
     why: Mining code uses your phone's processor and battery to earn money for someone else.
     presets: [basic, enhanced, maximum]
@@ -37,8 +37,8 @@ entries:
     filter: { feature: cryptomining }
 
   - key: filter.ads
-    name: Ads are blocked
-    explanation: Ads in apps and on websites are blocked before they load, which leaves the odd blank spot where one used to be.
+    name: Ads from known networks are blocked
+    explanation: Ads from known ad networks are blocked across apps and websites.
     why: Most ads come from networks that also record which pages and apps you use.
     presets: [enhanced, maximum]
     impact: low
@@ -46,14 +46,14 @@ entries:
 
   - key: filter.appMakers
     name: Apps send fewer reports to their makers
-    explanation: Apps can't send detailed usage reports back to the companies that made them.
+    explanation: Phone Shade blocks connections to known services that collect app usage reports.
     why: Many apps log each screen you open and each button you tap.
     presets: [enhanced, maximum]
     impact: low
     filter: { feature: telemetry }
 
   - key: filter.noBypass
-    name: Apps can't go around the blocking
+    name: Known ways around the filter are blocked
     explanation: Apps can't reach well-known outside lookup services to get around the blocking.
     why: Some apps use their own lookup settings to skip your filter.
     presets: [enhanced, maximum]
@@ -61,16 +61,16 @@ entries:
     filter: { feature: resolver-bypass }
 
   - key: filter.socialTrackers
-    name: Social media can't follow you elsewhere
-    explanation: Facebook, TikTok and similar companies can't follow you into other apps and sites, which can break signing in with them.
+    name: Known social media trackers are blocked
+    explanation: Blocking these trackers can also stop you signing in to other apps and sites with a social media account.
     why: Share buttons and sign-in boxes report your visits even if you never tap them.
     presets: [maximum]
     impact: noticeable
     filter: { feature: social-trackers }
 
   - key: filter.scams
-    name: Fake shops and scam sites are blocked
-    explanation: Lookalike shops and scam sites that copy real brands don't open.
+    name: Known fake shops and scam sites are blocked
+    explanation: Phone Shade blocks sites on its list of fake shops and scams.
     why: Lookalike sites copy real brands to collect card numbers and passwords.
     presets: [maximum]
     impact: low
