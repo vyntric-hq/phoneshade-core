@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <!-- The app icon: the website's mark (packages/web/public/logo-mark.svg in the app repository)
        with a pale phone, so it shows on the indigo square. The shade runs edge to edge. -->
-  <rect fill="#363366" width="1024" height="1024" rx="229"/>
+  <rect fill="#342E79" width="1024" height="1024" rx="229"/>
   <defs><clipPath id="screen"><path d="M416 196H608A64 64 0 0 1 672 260V764A64 64 0 0 1 608 828H416A64 64 0 0 1 352 764V260A64 64 0 0 1 416 196Z"/></clipPath></defs>
   <path fill="#F6F1E7" d="M416 156H608A104 104 0 0 1 712 260V764A104 104 0 0 1 608 868H416A104 104 0 0 1 312 764V260A104 104 0 0 1 416 156Z"/>
   <g clip-path="url(#screen)">
-    <rect fill="#F5D98B" x="352" y="196" width="320" height="632"/>
+    <rect fill="#FFDA72" x="352" y="196" width="320" height="632"/>
     <circle fill="#F6F1E7" opacity="0.35" cx="512" cy="718" r="200"/>
     <circle fill="#F6F1E7" opacity="0.6" cx="512" cy="718" r="104"/>
-    <rect fill="#5B5794" x="352" y="196" width="320" height="300"/>
-    <rect fill="#363366" opacity="0.18" x="352" y="296" width="320" height="4"/>
-    <rect fill="#363366" opacity="0.18" x="352" y="396" width="320" height="4"/>
-    <rect fill="#363366" x="352" y="496" width="320" height="26"/>
-    <rect fill="#363366" x="503" y="522" width="18" height="44"/>
-    <path fill="#363366" fill-rule="evenodd" d="M512 560A33 33 0 1 1 512 626A33 33 0 1 1 512 560ZM512 577A16 16 0 1 0 512 609A16 16 0 1 0 512 577Z"/>
+    <rect fill="#554DA5" x="352" y="196" width="320" height="300"/>
+    <rect fill="#342E79" opacity="0.18" x="352" y="296" width="320" height="4"/>
+    <rect fill="#342E79" opacity="0.18" x="352" y="396" width="320" height="4"/>
+    <rect fill="#342E79" x="352" y="496" width="320" height="26"/>
+    <rect fill="#342E79" x="503" y="522" width="18" height="44"/>
+    <path fill="#342E79" fill-rule="evenodd" d="M512 560A33 33 0 1 1 512 626A33 33 0 1 1 512 560ZM512 577A16 16 0 1 0 512 609A16 16 0 1 0 512 577Z"/>
   </g>
 </svg>

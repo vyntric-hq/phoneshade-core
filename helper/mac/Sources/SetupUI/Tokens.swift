@@ -4,11 +4,11 @@ import SwiftUI
 /// colours or numbers.
 enum Palette {
     /// Primary dark: text on light, backgrounds in dark mode.
-    static let indigo = Color(red: 0x36 / 255, green: 0x33 / 255, blue: 0x66 / 255)
+    static let indigo = Color(red: 0x34 / 255, green: 0x2E / 255, blue: 0x79 / 255)
     /// The shade fabric: buttons and selected surfaces.
-    static let blueViolet = Color(red: 0x5B / 255, green: 0x57 / 255, blue: 0x94 / 255)
+    static let blueViolet = Color(red: 0x55 / 255, green: 0x4D / 255, blue: 0xA5 / 255)
     /// The light behind the shade. Never text, never a large background.
-    static let butter = Color(red: 0xF5 / 255, green: 0xD9 / 255, blue: 0x8B / 255)
+    static let butter = Color(red: 0xFF / 255, green: 0xDA / 255, blue: 0x72 / 255)
     /// Ground in light mode, text on indigo.
     static let offWhite = Color(red: 0xF6 / 255, green: 0xF1 / 255, blue: 0xE7 / 255)
     /// Dividers and disabled states on off-white.
